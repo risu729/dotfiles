@@ -28,8 +28,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
       cf:
-        specifier: 1.0.0-rc.8
-        version: 1.0.0-rc.8(@types/node@26.6.11)
+        specifier: 1.0.0-rc.9
+        version: 1.0.0-rc.9(@types/node@26.6.11)
       diff:
         specifier: 9.0.0
         version: 9.0.0
@@ -736,8 +736,8 @@ packages:
   bun-types@1.4.5:
     resolution: {integrity: sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg==}
 
-  cf@1.0.0-rc.8:
-    resolution: {integrity: sha512-6oUUCjrWMPZrw6PCxVq6RpSCQSjkwoifwiCLiJTzoD3G4rVwdRXOphy185h3pQvlHeOLig9+hO2REZON/VCFhA==}
+  cf@1.0.0-rc.9:
+    resolution: {integrity: sha512-IyCW2ezB2h0irwhRc8KRBj/c6JSYyjgnTdVisgJwi9P8kzLMyG03u7Paft45+3cloxrjGOJeAfT/YH9N+7rMgQ==}
     engines: {node: ^22.23.0 || ^24.22.0 || ^26.12.0}
     hasBin: true
 
@@ -1587,7 +1587,7 @@ snapshots:
       '@types/node': 26.6.11
       undici-types: 8.14.0
 
-  cf@1.0.0-rc.8(@types/node@26.6.11):
+  cf@1.0.0-rc.9(@types/node@26.6.11):
     dependencies:
       '@cloudflare/build-output-utils': 1.0.0-rc.9
       '@cloudflare/config': 1.0.0-rc.8
