@@ -178,7 +178,10 @@ main() {
 	fi
 
 	local dotfiles_dir
-	dotfiles_dir=$(clone_or_update_dotfiles_repo "${git_ref}")
+	dotfiles_dir=$(
+		set -e
+		clone_or_update_dotfiles_repo "${git_ref}"
+	)
 
 	log_info "Bootstrapping packages, dotfiles, and tools with mise..."
 	trust_configs "${dotfiles_dir}"
