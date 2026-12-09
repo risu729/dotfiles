@@ -505,38 +505,38 @@ url = "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powersh
 url_api = "https://api.github.com/repos/PowerShell/PowerShell/releases/assets/851857800"
 
 [[tools.rumdl]]
-version = "v0.4.0"
+version = "v0.4.1"
 backend = "aqua:rvben/rumdl"
-specifiers = ["v0.4.0"]
+specifiers = ["v0.4.1"]
 
 [tools.rumdl."platforms.linux-x64"]
-checksum = "sha256:1ed1fdab8cfa4fc46f40721504d3ffb752ace08f3ae6a79bb7d2cc3bf5cde1c0"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.0/rumdl-v0.4.0-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/849520794"
+checksum = "sha256:0cdea597f8cf360dca0ff7fb63976d6d96cc4b072c732c7947cd2c5d8f631ce7"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474614"
 provenance = "github-attestations"
 
 [tools.rumdl."platforms.linux-x64-baseline"]
-checksum = "sha256:1ed1fdab8cfa4fc46f40721504d3ffb752ace08f3ae6a79bb7d2cc3bf5cde1c0"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.0/rumdl-v0.4.0-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/849520794"
+checksum = "sha256:0cdea597f8cf360dca0ff7fb63976d6d96cc4b072c732c7947cd2c5d8f631ce7"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474614"
 provenance = "github-attestations"
 
 [tools.rumdl."platforms.linux-x64-musl"]
-checksum = "sha256:f88de483f2cf9c5938c4fae7193ee225f01bfa2d6e2e5d6de8ba20f04ac2b497"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.0/rumdl-v0.4.0-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/849520796"
+checksum = "sha256:072564aed37f4d5484f7b70a9df54ec4db0feff5588737e33041fa564858f361"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474619"
 provenance = "github-attestations"
 
 [tools.rumdl."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:f88de483f2cf9c5938c4fae7193ee225f01bfa2d6e2e5d6de8ba20f04ac2b497"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.0/rumdl-v0.4.0-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/849520796"
+checksum = "sha256:072564aed37f4d5484f7b70a9df54ec4db0feff5588737e33041fa564858f361"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474619"
 provenance = "github-attestations"
 
 [tools.rumdl."platforms.macos-arm64"]
-checksum = "sha256:ca6e4e938bcc816ea1dc3ae5964ea990e87bf2c7390c61f9a8e998130072b4d8"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.0/rumdl-v0.4.0-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/849520805"
+checksum = "sha256:fde2dc181670bf091d2f197317aa8414c423fdbc93427c3add91466413472e5f"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474622"
 provenance = "github-attestations"
 
 [[tools.shellcheck]]
