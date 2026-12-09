@@ -1,11 +1,13 @@
 name: Delete Action Cache
-on:
+"on":
   pull_request:
     types:
       - closed
-  workflow_dispatch:
+  workflow_dispatch: {}
 concurrency:
-  group: ${{ github.workflow }}-${{ case(github.event_name == 'pull_request', github.event.pull_request.number, github.ref) }}
+  group: >-
+    ${{ github.workflow }}-${{ case(github.event_name == 'pull_request',
+    github.event.pull_request.number, github.ref) }}
   cancel-in-progress: true
 permissions: {}
 jobs:

@@ -1,8 +1,9 @@
 name: CodeQL
-on:
-  pull_request:
+"on":
+  pull_request: {}
   push:
-    branches: [main]
+    branches:
+      - main
   schedule:
     - cron: "18 3 * * 2"
 # A newer PR push cancels the older analysis; every main push and scheduled run finishes, so
@@ -25,7 +26,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [javascript-typescript, actions]
+        language:
+          - javascript-typescript
+          - actions
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
