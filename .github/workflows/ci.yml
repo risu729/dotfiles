@@ -83,7 +83,7 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.5
+          version: 2026.12.6
           cache: false
       - name: Run check
         if: ${{ !inputs.health }}
@@ -147,7 +147,7 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.5
+          version: 2026.12.6
           cache: false
       - name: Run Bats tests
         run: mise run test:bats
@@ -309,7 +309,7 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.5
+          version: 2026.12.6
           cache: false
       - name: Install Worker dependencies
         # The Worker tasks need only the Worker dependencies, so skip the root ones.
@@ -376,7 +376,7 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.5
+          version: 2026.12.6
           cache: false
       - name: Install deployment CLI from the lockfile
         run: mise deps aube-worker
@@ -437,7 +437,7 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.5
+          version: 2026.12.6
           cache: false
       - name: Check current PR state and credentials
         id: current
@@ -537,7 +537,7 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.5
+          version: 2026.12.6
           # Production uses verified downloads, never a restored tool cache.
           cache: false
       - name: Install deployment CLI from the lockfile
