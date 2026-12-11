@@ -27,10 +27,10 @@ project paths continue to work normally.
 ## Automatic Agent Updates
 
 Bootstrap merges Codex and Claude overrides into the regular machine-owned
-`config.local.toml`. Their `auto_update = "24h"` setting checks at most once per
-day and preserves their existing zero release-age overrides. Other global tools
-and project pins do not opt in. No separate update daemon or package-manager
-self-update is enabled.
+`config.local.toml`. Their `auto_update = true` setting checks at most once per
+`tool_update.check_duration` (24h by default) and preserves their existing zero
+release-age overrides. Other global tools and project pins do not opt in. No
+separate update daemon or package-manager self-update is enabled.
 
 Mise updates an installed agent before shim/exec launches, or in the background
 at an activated shell prompt. Offline, CI, locked execution, and project tool

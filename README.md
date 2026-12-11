@@ -143,19 +143,55 @@ shims.
 
 ## Customization
 
-Shared packages and dotfile mappings are in [`mise.toml`](mise.toml), with
-platform overrides in [`mise.linux.toml`](mise.linux.toml) and
-[`mise.macos.toml`](mise.macos.toml). Personal additions are in
-[`mise.personal.toml`](mise.personal.toml). Edit these when adapting the setup
-for your own machines.
+Shared packages, macOS preferences and bootstrap hooks are in
+[`bootstrap.toml`](.config/mise/conf.d/bootstrap.toml) and
+[`bootstrap-hooks.toml`](.config/mise/conf.d/bootstrap-hooks.toml) under
+`.config/mise/conf.d/`. Tools and dotfile mappings are in
+[`mise.toml`](mise.toml), with platform overrides in
+[`mise.linux.toml`](mise.linux.toml) and [`mise.macos.toml`](mise.macos.toml).
+Personal additions are in [`mise.personal.toml`](mise.personal.toml). Edit these
+when adapting the setup for your own machines.
+
+Dotfile groups own their file overrides as well as their directory trees. The
+`codex` group includes shared, MCP, and Windows config merges; `config` includes
+the shared discovery template, machine-local profile merge, and personal/OS
+variants. The `local` group includes Linux launchers and desktop integration.
+All groups apply by default. To select complete groups, set this in
+machine-local mise config:
+
+```toml
+[bootstrap]
+dotfile_groups = ["codex", "config"]
+```
+
+Entries outside group targets, such as SSH and Claude
+Code settings, still apply independently. Deselecting a group leaves its files
+and merged keys in place; it stops applying that group on later runs.
 
 On macOS, machine-local Claude Code credentials can go in
 `/Library/Application Support/ClaudeCode/managed-settings.d/*.json`; the
 installer manages `~/.claude/settings.json`.
 
-For the personal WSL Cloudflare Tunnel, place the remotely managed tunnel token
-at `~/.config/cloudflared/tunnel-token`. The systemd user service connects once
-the token is present.
+For the personal WSL Cloudflare Tunnel, provision or rotate the remotely managed
+tunnel token from the repository root:
+
+```bash
+mise -E personal,cloudflare-tunnel dot apply --prompt-secrets --yes --force \
+  '~/.config/cloudflared/tunnel-token'
+systemctl --user restart cloudflared.service
+```
+
+mise prompts for the token without echoing it, or reads
+`CLOUDFLARE_TUNNEL_TOKEN` if supplied by a secret manager. Its secret template
+writes a regular file at `~/.config/cloudflared/tunnel-token` with permissions
+`0600`. `--force` allows replacing an existing manually provisioned token. A
+missing or empty input fails without replacing the file. Restart the service
+after a successful apply so it reads the new token.
+
+The `cloudflare-tunnel` profile is only for this explicit token operation; do
+not persist it in `miserc.toml` or use it for normal installation. Ordinary bare
+and personal bootstraps neither require a token nor change an existing one. The
+template is selected only on Linux with both profiles enabled.
 
 The personal profile includes `glab`. To authenticate with UNSW CSE GitLab:
 
