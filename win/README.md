@@ -14,7 +14,7 @@ apps. WSL's Linux mise cannot run the WinGet bootstrap manager.
 .\win\packages.ps1 -Action Status
 .\win\packages.ps1 -Action Apply -DryRun
 
-# Explicit managed update: preview, then update the four eligible apps.
+# Explicit managed update: preview, then update the one eligible app.
 .\win\packages.ps1 -Action Upgrade -DryRun
 .\win\packages.ps1 -Action Upgrade
 ```
@@ -42,8 +42,8 @@ mise. An unregistered/portable app that WinGet cannot identify is not adopted:
 inspect status before applying to avoid a second installation.
 
 During **Upgrade**, the wrapper loads only `win/mise.toml`, so only these
-four packages are eligible: CrystalDiskInfo Aoi, GIMP Nightly, Inkscape, and
-Microsoft Edit. The other 17 declarations live in `win/mise.apps.toml`, which
+one package is eligible: CrystalDiskInfo Aoi. The other 13 declarations live
+in `win/mise.apps.toml`, which
 only Apply/Status load. Caller `MISE_ENV` and global/system declarations cannot
 add them back. Missing apps are skipped by Upgrade. There is no `--all`,
 version pin, force, downgrade, or upgrade-unknown flag. Review the preview
@@ -71,7 +71,8 @@ winget upgrade --id jdx.mise --exact --source winget
 
 ## Update Ownership by Application
 
-Checked against vendor documentation and the WinGet manifests on 2026-09-26.
+Checked against vendor documentation and the WinGet manifests on 2026-09-26
+(Claude and ChatGPT on 2026-12-11).
 "Excluded" means our managed Upgrade never invokes an upgrade for that app,
 **even if its automatic updater is disabled**. Review its settings after
 install; exclusion alone does not enable an updater. Optional or externally
@@ -84,9 +85,11 @@ controlled updaters are conservatively excluded too.
 - **Discord.Discord.Canary** (Excluded): App updater;
   [Discord's updater documentation][s2].
 
-- **Discord.Discord.PTB** (Excluded): Same updater; its
-  [manifest][s3]
-  also denies WinGet upgrades.
+- **Anthropic.Claude** (Excluded): The desktop app
+  [updates itself][s23]; restart may be needed.
+
+- **OpenAI.ChatGPT** (Excluded conservatively): The vendor ships the app's
+  [updates][s24]; verify after install.
 
 - **Bitwarden.Bitwarden** (Excluded):
   [Installed desktop distributions auto-update][s5];
@@ -117,30 +120,9 @@ controlled updaters are conservatively excluded too.
   [Windows integrated updater][s11];
   user setup updates are disabled when running elevated.
 
-- **JetBrains.Toolbox** (Excluded):
-  [Toolbox self-update][s12],
-  independently of IDE updates.
-
-- **Figma.Figma** (Excluded):
-  [Desktop app prompts for updates][s13];
-  user may need to accept/restart.
-
 - **Google.GoogleDrive** (Excluded):
   [Google Update][s14]; policy can
   disable it.
-
-- **TheDocumentFoundation.LibreOffice** (Excluded): Windows MAR updater since
-  [24.8][s15];
-  verify automatic-update settings.
-
-- **GIMP.GIMP.Nightly** (Included):
-  [Development builds require downloading/installing][s16];
-  no integrated installer updater. The existing Nightly ID is preserved, even
-  though its catalog can lag actual nightly builds.
-
-- **Inkscape.Inkscape** (Included):
-  [Windows installer distribution][s17]; no
-  integrated app updater in this distribution (Store is separate).
 
 - **Cloudflare.Warp** (Excluded conservatively): Consumer/Zero Trust settings
   differ.
@@ -148,18 +130,9 @@ controlled updaters are conservatively excluded too.
   are available for recent Windows clients. Verify assigned version/updater;
   otherwise update manually.
 
-- **Tailscale.Tailscale** (Excluded):
-  [Optional automatic Windows updates][s19];
-  tailnet/device policy controls them. Canonical ID casing matters to mise's
-  parser.
-
 - **CrystalDewWorld.CrystalDiskInfo.AoiEdition** (Included):
   [Manual replacement/installer][s20],
   not a self-updater.
-
-- **Valve.Steam** (Excluded):
-  [Steam client updates download automatically][s21];
-  restart may be needed.
 
 - **Logitech.OptionsPlus** (Excluded):
   [Automatic update setting][s22];
@@ -174,7 +147,7 @@ verifying that managed upgrades are appropriate.
 
 ## WinGet Source Selection and Troubleshooting
 
-Unlike the old JSON import, mise 2026.11.5 does **not** pass `--source winget`.
+Unlike the old JSON import, mise 2026.12.6 does **not** pass `--source winget`.
 It searches configured sources with `--id --exact`, accepts source agreements
 before mutations, and may refresh all sources on Upgrade. These declarations are
 catalog IDs for Microsoft's community `winget` source, not Store product IDs.
@@ -188,12 +161,12 @@ duplicates an ID, or you require strict source provenance, do not apply through
 mise yet. Use a narrow command for a missing app, retaining the no-upgrade rule:
 
 ```powershell
-winget install --id Microsoft.Edit --exact --source winget --no-upgrade
+winget install --id Bitwarden.Bitwarden --exact --source winget --no-upgrade
 ```
 
 For a managed update under that constraint, use an explicit ID and source only
-for one of the four eligible apps, for example
-`winget upgrade --id Microsoft.Edit --exact --source winget`. Do not use
+for the eligible app, for example
+`winget upgrade --id CrystalDewWorld.CrystalDiskInfo.AoiEdition --exact --source winget`. Do not use
 `--all`. Full source selection needs upstream mise support.
 
 Status/dry-run do not accept source agreements, install apps, or refresh
@@ -202,7 +175,7 @@ once:
 
 ```powershell
 winget source list
-winget list --id Microsoft.Edit --exact `
+winget list --id Bitwarden.Bitwarden --exact `
   --accept-source-agreements --disable-interactivity
 ```
 
@@ -226,7 +199,6 @@ logs outside the checkout and delete them when no longer needed.
 
 [s1]: https://support.google.com/chrome/answer/95414
 [s2]: https://support.discord.com/hc/en-us/articles/115001670071-How-do-I-fix-a-failed-update-loop
-[s3]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/d/Discord/Discord/PTB
 [s5]: https://bitwarden.com/help/desktop-app-feature-support/
 [s6]: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0063814
 [s7]: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0058493
@@ -234,14 +206,9 @@ logs outside the checkout and delete them when no longer needed.
 [s9]: https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows
 [s10]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/t/Termius/Termius
 [s11]: https://code.visualstudio.com/docs/setup/windows
-[s12]: https://youtrack.jetbrains.com/issue/TBX-12615/Toolbox-App-self-update-flow
-[s13]: https://help.figma.com/hc/en-us/articles/5601429983767-Guide-to-the-Figma-desktop-app
 [s14]: https://support.google.com/a/answer/7491144
-[s15]: https://wiki.documentfoundation.org/ReleaseNotes/24.8#Automatic_updates
-[s16]: https://www.gimp.org/downloads/devel/
-[s17]: https://inkscape.org/release/
 [s18]: https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/download/update/
-[s19]: https://tailscale.com/docs/features/client/update
 [s20]: https://crystalmark.info/en/software/crystaldiskinfo/crystaldiskinfo-install/
-[s21]: https://steamcommunity.com/app/593110/eventcomments/603020746117092092?l=english
 [s22]: https://support.logi.com/hc/en-us/articles/26554436904727-How-do-I-update-Logi-Options
+[s23]: https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows
+[s24]: https://developers.openai.com/docs/enterprise/windows-deployment

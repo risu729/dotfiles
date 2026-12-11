@@ -32,11 +32,11 @@ try {
 enter = "exit 99"
 '@ | Set-Content $env:MISE_GLOBAL_CONFIG_FILE
 	$script = "$repo/win/packages.ps1"
-	$expected = @('CrystalDewWorld.CrystalDiskInfo.AoiEdition', 'GIMP.GIMP.Nightly', 'Inkscape.Inkscape', 'Microsoft.Edit')
+	$expected = @('CrystalDewWorld.CrystalDiskInfo.AoiEdition')
 
 	& $script -Action Status
 	$lines = @(Get-Content $env:WINGET_TEST_LOG)
-	Assert-True ($lines.Count -eq 21) 'Status must inspect all 21 apps, excluding global/Unix configs.'
+	Assert-True ($lines.Count -eq 14) 'Status must inspect all 14 apps, excluding global/Unix configs.'
 	Assert-True (@($lines | Where-Object { $_ -notlike 'list *' }).Count -eq 0) 'Status mutated WinGet.'
 	Assert-True ($env:MISE_ENV -eq 'apps,personal') 'Environment was not restored.'
 	Assert-True ($env:MISE_GLOBAL_CONFIG_FILE -eq "$fixture/poison.toml") 'Config override leaked.'
@@ -60,7 +60,7 @@ enter = "exit 99"
 	Clear-Content $env:WINGET_TEST_LOG
 	& $script -Action Upgrade
 	$upgrades = @(Get-Content $env:WINGET_TEST_LOG | Where-Object { $_ -like 'upgrade *' })
-	Assert-True ($upgrades.Count -eq 4) 'Upgrade must target exactly four managed apps.'
+	Assert-True ($upgrades.Count -eq 1) 'Upgrade must target exactly the one managed app.'
 	foreach ($id in $expected) {
 		Assert-True (@($upgrades | Where-Object { $_ -like "upgrade --id $id --exact *" }).Count -eq 1) "Wrong upgrade target: $id"
 	}
@@ -70,7 +70,7 @@ enter = "exit 99"
 	# case-insensitive ID matching. The real config uses canonical casing.
 	Copy-Item $script "$fixture/packages.ps1"
 	Copy-Item "$repo/win/mise.toml" "$fixture/mise.toml"
-	(Get-Content "$repo/win/mise.apps.toml" -Raw).Replace('Tailscale.Tailscale', 'tailscale.tailscale') |
+	(Get-Content "$repo/win/mise.apps.toml" -Raw).Replace('Termius.Termius', 'termius.termius') |
 		Set-Content "$fixture/mise.apps.toml"
 	$caseFailed = $false
 	try { & "$fixture/packages.ps1" -Action Status } catch { $caseFailed = $true }
