@@ -22,17 +22,20 @@ restart_sec = "5s"
 "apt:google-chrome-stable" = "latest"
 
 [bootstrap.repos]
-"~/.ghr/github.com/risu729/aqua" = { url = "https://github.com/risu729/aqua.git" }
-"~/.ghr/github.com/risu729/aqua-registry" = { url = "https://github.com/risu729/aqua-registry.git" }
-"~/.ghr/github.com/risu729/biwa" = { url = "https://github.com/risu729/biwa.git" }
-"~/.ghr/github.com/risu729/hk" = { url = "https://github.com/risu729/hk.git" }
-"~/.ghr/github.com/risu729/hk-config" = { url = "https://github.com/risu729/hk-config.git" }
-"~/.ghr/github.com/risu729/kuebiko" = { url = "https://github.com/risu729/kuebiko.git" }
-"~/.ghr/github.com/risu729/mikoto" = { url = "https://github.com/risu729/mikoto.git" }
-"~/.ghr/github.com/risu729/mise" = { url = "https://github.com/risu729/mise.git" }
-"~/.ghr/github.com/risu729/mise-action" = { url = "https://github.com/risu729/mise-action.git" }
-"~/.ghr/github.com/risu729/renovate-config" = { url = "https://github.com/risu729/renovate-config.git" }
-"~/.ghr/github.com/risu729/tsconfigs" = { url = "https://github.com/risu729/tsconfigs.git" }
+# Working copies only: a failed clone or fast-forward (offline, or a branch that
+# diverged from origin) warns instead of stopping dotfiles and tools. A checkout
+# with local changes still stops the run.
+"~/.ghr/github.com/risu729/aqua" = { url = "https://github.com/risu729/aqua.git", optional = true }
+"~/.ghr/github.com/risu729/aqua-registry" = { url = "https://github.com/risu729/aqua-registry.git", optional = true }
+"~/.ghr/github.com/risu729/biwa" = { url = "https://github.com/risu729/biwa.git", optional = true }
+"~/.ghr/github.com/risu729/hk" = { url = "https://github.com/risu729/hk.git", optional = true }
+"~/.ghr/github.com/risu729/hk-config" = { url = "https://github.com/risu729/hk-config.git", optional = true }
+"~/.ghr/github.com/risu729/kuebiko" = { url = "https://github.com/risu729/kuebiko.git", optional = true }
+"~/.ghr/github.com/risu729/mikoto" = { url = "https://github.com/risu729/mikoto.git", optional = true }
+"~/.ghr/github.com/risu729/mise" = { url = "https://github.com/risu729/mise.git", optional = true }
+"~/.ghr/github.com/risu729/mise-action" = { url = "https://github.com/risu729/mise-action.git", optional = true }
+"~/.ghr/github.com/risu729/renovate-config" = { url = "https://github.com/risu729/renovate-config.git", optional = true }
+"~/.ghr/github.com/risu729/tsconfigs" = { url = "https://github.com/risu729/tsconfigs.git", optional = true }
 
 # ref: https://pkg.cloudflare.com/
 [bootstrap.apt.sources.cloudflared]

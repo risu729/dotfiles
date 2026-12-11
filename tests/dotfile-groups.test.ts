@@ -1,4 +1,4 @@
-/* oxlint-disable node/no-sync node/no-process-env vitest/prefer-importing-vitest-globals */
+/* oxlint-disable node/no-sync node/no-process-env */
 // Synchronous fixtures and isolated child environments keep planner tests deterministic.
 import { afterAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -28,6 +28,7 @@ const nativeOS =
 		["darwin", "macos"],
 		["win32", "windows"],
 	]).get(process.platform) ?? "linux";
+
 afterAll(() => rmSync(scratch, { force: true, recursive: true }));
 
 // Redirect only destinations and OS selectors; keep actual source trees and declaration modes.
@@ -135,7 +136,9 @@ const plan = (config: DotfilesConfig, selection: Selection): string[] => {
 		{ env: fixtureEnv(fixture, selection.profile) },
 	);
 	const output = result.stdout.toString() + result.stderr.toString();
+
 	expect(result.exitCode, output).toBe(0);
+
 	return result.stdout
 		.toString()
 		.split(/\r?\n/u)
@@ -167,6 +170,7 @@ test.each(planSelections)(
 	({ selection, personal, linux, pitchfork }) => {
 		const before = plan(legacy, selection);
 		const after = plan(current, selection);
+
 		expect(before.length).toBeGreaterThan(10);
 		expect(after).toEqual(
 			[
@@ -187,6 +191,7 @@ test.each(planSelections)(
 test("group selection retains standalone entries and excludes other groups", () => {
 	const selected = plan(current, { groups: ["codex"], os: "linux", profile: "personal" });
 	const copies = selected.filter((line) => line.startsWith("cp -r "));
+
 	expect(copies).toHaveLength(0);
 	expect(selected.some((line) => line.includes(".codex/* into"))).toBe(true);
 	expect(selected.some((line) => line.includes(".config/* into"))).toBe(false);
@@ -199,11 +204,14 @@ const checkSelection = (selection: Selection): void => {
 		const selected = plan(current, { ...selection, groups: [group] });
 		const containsTarget = (suffix: string): boolean =>
 			selected.some((line) => line.includes(target + suffix));
+
 		expect(containsTarget("/.codex/config.toml")).toBe(group === "codex");
+
 		for (const file of ["miserc.toml", "miserc.local.toml"]) {
 			expect(containsTarget(`/.config/mise/${file}`)).toBe(group === "config");
 			expect(containsTarget(`/.config/mise/${file}.tera`)).toBe(false);
 		}
+
 		expect(containsTarget("/.config/git/personal.gitconfig")).toBe(
 			group === "config" && selection.profile === "personal",
 		);
@@ -226,14 +234,18 @@ const apply = (fixture: string, profile: string): void => {
 		],
 		{ env: fixtureEnv(fixture, profile) },
 	);
+
 	expect(result.exitCode, result.stdout.toString() + result.stderr.toString()).toBe(0);
 };
 
 const expectCodexConfig = (config: string): void => {
 	const applied = Bun.TOML.parse(readFileSync(config, "utf8")) as Record<string, unknown>;
+
 	expect(applied["local_state"]).toEqual({ keep: true });
+
 	for (const source of ["unix/codex/config.toml", "unix/codex/mcp.toml"]) {
 		const fragment = Bun.TOML.parse(readFileSync(join(repo, source), "utf8"));
+
 		expect(applied).toMatchObject(fragment);
 	}
 };
@@ -256,6 +268,7 @@ const expectDiscovery = (env: readonly string[], localPath: string): void => {
 	) as Record<string, unknown>;
 	const localText = readFileSync(localPath, "utf8");
 	const local = Bun.TOML.parse(localText) as Record<string, unknown>;
+
 	expect(shared["env"]).toBeUndefined();
 	expect(shared["auto_env"]).toBe(true);
 	expect(local["env"]).toEqual(env);
