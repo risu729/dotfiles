@@ -303,7 +303,7 @@ jobs:
         run: mise run --no-deps worker:build
       - name: Validate production build
         if: ${{ needs.changes.outputs.worker == 'true' }}
-        uses: risu729/wrangler-deploy-action@52b0bb0f6c0969897cb84b47f4d5ebc3650f2d0c # v4.0.1
+        uses: risu729/wrangler-deploy-action@377b1ef6f89a76f11ef536d7d3333d913be14860 # v4.0.2
         with:
           mode: dry-run
           working-directory: worker
@@ -360,7 +360,7 @@ jobs:
         env:
           EXPECTED_REVISION: ${{ github.sha }}
       - name: Validate Worker version
-        uses: risu729/wrangler-deploy-action@52b0bb0f6c0969897cb84b47f4d5ebc3650f2d0c # v4.0.1
+        uses: risu729/wrangler-deploy-action@377b1ef6f89a76f11ef536d7d3333d913be14860 # v4.0.2
         with:
           mode: dry-run
           working-directory: worker
@@ -430,7 +430,7 @@ jobs:
         id: preview
         if: ${{ steps.current.outputs.run == 'true' }}
         # cf previews deploy builds with Preview context, which drops production domains.
-        uses: risu729/wrangler-deploy-action@52b0bb0f6c0969897cb84b47f4d5ebc3650f2d0c # v4.0.1
+        uses: risu729/wrangler-deploy-action@377b1ef6f89a76f11ef536d7d3333d913be14860 # v4.0.2
         with:
           mode: worker-preview
           working-directory: worker
@@ -510,7 +510,7 @@ jobs:
         env:
           EXPECTED_REVISION: ${{ github.sha }}
       - name: Deploy Worker version
-        uses: risu729/wrangler-deploy-action@52b0bb0f6c0969897cb84b47f4d5ebc3650f2d0c # v4.0.1
+        uses: risu729/wrangler-deploy-action@377b1ef6f89a76f11ef536d7d3333d913be14860 # v4.0.2
         with:
           mode: production
           working-directory: worker
