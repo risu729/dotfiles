@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo_name="risu729/dotfiles"
 # Keep the installer on the version validated by CI; Renovate updates the pin.
-mise_version="2026.11.5"
+mise_version="2026.12.6"
 # might be edited by the worker to checkout a specific ref
 git_ref=""
 # Direct invocations can select the same revision as the Worker ref parameter.
@@ -43,9 +43,6 @@ prepare_macos_tools() {
 		done
 		log_info "Xcode Command Line Tools installed."
 	fi
-
-	# mise needs Ruby from the Homebrew prefix to evaluate third-party casks.
-	export PATH="/opt/homebrew/bin:${PATH}"
 }
 
 install_mise_binary() {
@@ -181,7 +178,10 @@ main() {
 	fi
 
 	local dotfiles_dir
-	dotfiles_dir=$(clone_or_update_dotfiles_repo "${git_ref}")
+	dotfiles_dir=$(
+		set -e
+		clone_or_update_dotfiles_repo "${git_ref}"
+	)
 
 	log_info "Bootstrapping packages, dotfiles, and tools with mise..."
 	trust_configs "${dotfiles_dir}"
