@@ -1684,10 +1684,10 @@ url_api = "https://api.github.com/repos/johnkerl/miller/releases/assets/58927781
 version = "12.3.1"
 backend = "pypi:mitmproxy"
 specifiers = ["latest"]
-uv = { path = "locks/mitmproxy/12.3.1~402915c3", digest = "sha256:57e5c82e9f73d80b116c96629cbc3c4c6288860dd34fc2366075004defacadb6" }
+uv = { path = "locks/mitmproxy/12.3.1~a755a65b", digest = "sha256:d8b6e07f5abf65b5b5933ced99e1a071a4a869c40ebb5d2a14c7e55707838a3c" }
 
 [tools.mitmproxy.options]
-python = "3.14"
+python = "3.15"
 
 [[tools.mr-boxington]]
 version = "1.22.0"
@@ -2122,7 +2122,10 @@ specifiers = ["latest"]
 [[tools.python]]
 version = "3.15.3"
 backend = "core:python"
-specifiers = ["latest"]
+specifiers = [
+    "3.15",
+    "latest",
+]
 
 [tools.python."platforms.linux-arm64"]
 checksum = "sha256:55653115ec673794ad91536ff7f2b1dbf12dc9094fb9fe980b9528b8d434a96c"
