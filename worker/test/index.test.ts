@@ -14,6 +14,7 @@ describe("worker", () => {
 		const response = await SELF.fetch("https://dot.risunosu.com/", {
 			redirect: "manual",
 		});
+
 		expect(response.headers.get("location")).toBe("https://github.com/risu729/dotfiles#readme");
 		expect(response.status).toBe(307);
 	});
@@ -21,6 +22,7 @@ describe("worker", () => {
 	describe("return 200 status code", () => {
 		it.each(["/mac", "/win", "/wsl"])("return %s with 200 status code", async (path) => {
 			const response = await SELF.fetch(`https://dot.risunosu.com${path}`);
+
 			expect(response.status).toBe(200);
 		});
 	});
@@ -36,6 +38,7 @@ describe("worker", () => {
 				const response = await SELF.fetch(
 					`https://dot.risunosu.com${path}?ref=${import.meta.env.DEFAULT_BRANCH}`,
 				);
+
 				await expect(response.text()).resolves.toMatch(
 					new RegExp(`^.?git(?:_r|R)ef *= *["']${import.meta.env.DEFAULT_BRANCH}["']`, "gmu"),
 				);
@@ -52,6 +55,7 @@ describe("worker", () => {
 			},
 			async () => {
 				const response = await SELF.fetch("https://dot.risunosu.com/win");
+
 				await expect(response.text()).resolves.toMatch(
 					/^.?script(?:_o|O)rigin *= *["']https:\/\/dot\.risunosu\.com["']/gmu,
 				);
@@ -66,6 +70,7 @@ describe("worker", () => {
 			},
 			async () => {
 				const response = await SELF.fetch("http://localhost:8080/win");
+
 				await expect(response.text()).resolves.toMatch(
 					/^.?script(?:_o|O)rigin *= *["']http:\/\/localhost:8080["']/gmu,
 				);
@@ -82,6 +87,7 @@ describe("worker", () => {
 			},
 			async (path) => {
 				const response = await SELF.fetch(`https://dot.risunosu.com${path}`);
+
 				await expect(response.text()).resolves.toMatch(/^#!(?:\/\w+)+/u);
 			},
 		);
@@ -96,12 +102,14 @@ describe("worker", () => {
 			},
 			async (path) => {
 				const response = await SELF.fetch(`https://dot.risunosu.com${path}?profile=personal`);
+
 				await expect(response.text()).resolves.toMatch(/^profile *= *["']personal["']/gmu);
 			},
 		);
 
 		it("ignore the profile for /win", async () => {
 			const response = await SELF.fetch("https://dot.risunosu.com/win?profile=personal");
+
 			expect(response.status).toBe(200);
 		});
 
@@ -109,6 +117,7 @@ describe("worker", () => {
 			const response = await SELF.fetch(
 				`https://dot.risunosu.com${path}?ref=main%2Funix%2Finstall.sh%3Fx%3D%24(id)`,
 			);
+
 			expect(response.status).toBe(400);
 		});
 
@@ -116,11 +125,13 @@ describe("worker", () => {
 			const response = await SELF.fetch(
 				`https://dot.risunosu.com${path}?ref=..%2F..%2Fjdx%2Fmise%2Fmain`,
 			);
+
 			expect(response.status).toBe(400);
 		});
 
 		it.each(["/mac", "/win", "/wsl"])("return 400 for an unknown profile on %s", async (path) => {
 			const response = await SELF.fetch(`https://dot.risunosu.com${path}?profile=%22%3Bid%3B%22`);
+
 			expect(response.status).toBe(400);
 		});
 	});
@@ -130,6 +141,7 @@ describe("worker", () => {
 			const response = await SELF.fetch(`https://dot.risunosu.com${path}`);
 			const script = await response.text();
 			const sourceUrl = [...script.matchAll(/# source: (?<url>.+)/gu)].at(0)?.groups?.["url"];
+
 			expect(sourceUrl).toBe(
 				`https://raw.githubusercontent.com/risu729/dotfiles/${import.meta.env.DEFAULT_BRANCH}/${scriptPath(path)}`,
 			);
@@ -141,6 +153,7 @@ describe("worker", () => {
 			);
 			const script = await response.text();
 			const sourceUrl = [...script.matchAll(/# source: (?<url>.+)/gu)].at(0)?.groups?.["url"];
+
 			expect(sourceUrl).toBe(
 				`https://raw.githubusercontent.com/risu729/dotfiles/${import.meta.env.DEFAULT_BRANCH}/${scriptPath(path)}`,
 			);
@@ -165,6 +178,7 @@ describe("worker", () => {
 		it.each(["/mac", "/win", "/wsl"])("return %s with default branch", async (path) => {
 			const response = await SELF.fetch(`https://dot.risunosu.com${path}`);
 			const diff = await getDiffLines(response);
+
 			// Source URL and script origin must be different
 			expect(diff.filter((change) => change.added)).toHaveLength(path === "/win" ? 2 : 1);
 		});
@@ -174,6 +188,7 @@ describe("worker", () => {
 				`https://dot.risunosu.com${path}?ref=${import.meta.env.DEFAULT_BRANCH}`,
 			);
 			const diff = await getDiffLines(response);
+
 			// Source URL, git ref, and script origin must be different
 			expect(diff.filter((change) => change.added)).toHaveLength(path === "/win" ? 3 : 2);
 		});
@@ -182,6 +197,7 @@ describe("worker", () => {
 	describe("return 404 for other paths", () => {
 		it.each(["/linux", "/linux/ubuntu"])("return 404 for %s", async (path) => {
 			const response = await SELF.fetch(`https://dot.risunosu.com${path}`);
+
 			expect(response.status).toBe(404);
 		});
 	});
