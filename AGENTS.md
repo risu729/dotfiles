@@ -72,7 +72,8 @@ it, and `mise tasks history --summary` for recent timings and failures. Use
 `mise run --output interleave test` when you need live output. For a structured
 result, pass `--report-file` with a path outside the checkout, for example
 `mise run --report-file /tmp/dotfiles-tests.json test`. Dev servers and watchers
-keep streaming their output.
+keep streaming their output, and CI passes `--output interleave` to keep the
+full test output in its logs.
 
 Installer integration tests perform a real bootstrap. On a disposable machine,
 use `TEST_PROFILE=bare mise run test:installer-linux` or

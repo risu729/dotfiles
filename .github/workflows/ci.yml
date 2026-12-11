@@ -128,7 +128,7 @@ jobs:
       - name: Prepare repository tools
         uses: $/.github/actions/setup-mise
       - name: Run Bats tests
-        run: mise run test:bats
+        run: mise run --output interleave test:bats
   test-linux:
     needs: changes
     if: ${{ needs.changes.outputs.installers == 'true' }}
@@ -282,7 +282,7 @@ jobs:
         # The Worker tasks need only the Worker dependencies, so skip the root ones.
         run: mise deps aube-worker
       - name: Run tests
-        run: mise run --no-deps worker:test
+        run: mise run --no-deps --output interleave worker:test
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Build Worker
