@@ -9,6 +9,20 @@ import { describe, expect, it } from "vitest";
 const scriptPath = (path: string): string =>
 	path === "/win" ? "win/install.ps1" : "unix/install.sh";
 
+const getDiffLines = async (response: Response): Promise<ChangeObject<string>[]> => {
+	const script = await response.text();
+	const sourceUrl = [...script.matchAll(/# source: (?<url>.+)/gu)].at(0)?.groups?.["url"];
+	if (!sourceUrl) {
+		throw new Error("source URL not found (covered by the previous test)");
+	}
+	const sourceResponse = await fetch(sourceUrl);
+	if (!sourceResponse.ok) {
+		throw new Error(`failed to fetch source script: ${sourceResponse.statusText}`);
+	}
+	const sourceScript = await sourceResponse.text();
+	return diffLines(sourceScript, script);
+};
+
 describe("worker", () => {
 	it("redirect / to repository readme with 307 status code", async () => {
 		const response = await SELF.fetch("https://dot.risunosu.com/", {
@@ -161,20 +175,6 @@ describe("worker", () => {
 	});
 
 	describe("installer script is almost the same as the source", () => {
-		const getDiffLines = async (response: Response): Promise<ChangeObject<string>[]> => {
-			const script = await response.text();
-			const sourceUrl = [...script.matchAll(/# source: (?<url>.+)/gu)].at(0)?.groups?.["url"];
-			if (!sourceUrl) {
-				throw new Error("source URL not found (covered by the previous test)");
-			}
-			const sourceResponse = await fetch(sourceUrl);
-			if (!sourceResponse.ok) {
-				throw new Error(`failed to fetch source script: ${sourceResponse.statusText}`);
-			}
-			const sourceScript = await sourceResponse.text();
-			return diffLines(sourceScript, script);
-		};
-
 		it.each(["/mac", "/win", "/wsl"])("return %s with default branch", async (path) => {
 			const response = await SELF.fetch(`https://dot.risunosu.com${path}`);
 			const diff = await getDiffLines(response);
