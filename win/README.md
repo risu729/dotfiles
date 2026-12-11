@@ -165,9 +165,14 @@ winget install --id Bitwarden.Bitwarden --exact --source winget --no-upgrade
 ```
 
 For a managed update under that constraint, use an explicit ID and source only
-for the eligible app, for example
-`winget upgrade --id CrystalDewWorld.CrystalDiskInfo.AoiEdition --exact --source winget`. Do not use
-`--all`. Full source selection needs upstream mise support.
+for the eligible app, for example:
+
+```powershell
+winget upgrade --id CrystalDewWorld.CrystalDiskInfo.AoiEdition `
+  --exact --source winget
+```
+
+Do not use `--all`. Full source selection needs upstream mise support.
 
 Status/dry-run do not accept source agreements, install apps, or refresh
 sources. On a fresh account, inspect and accept the configured source agreements
