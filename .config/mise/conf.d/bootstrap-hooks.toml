@@ -3,56 +3,19 @@
 # Hooks are Tera templates, so Linux-only steps are skipped on other platforms
 # and my own infrastructure is only set up with the personal profile.
 [bootstrap.hooks.pre-packages]
+description = "Remove Linux APT sources that duplicate mise-managed repositories"
 run = '''
 {% if os() == "linux" %}
-# Persist passwordless sudo and replace the legacy repository symlink if present.
-sudo mkdir --parents /etc/sudoers.d
-sudoers_path=/etc/sudoers.d/01-users-nopasswd
-sudoers_temporary_path=/etc/sudoers.d/.01-users-nopasswd.tmp
-printf '%s\n' 'ALL ALL=(ALL:ALL) NOPASSWD: ALL' |
-  sudo tee "${sudoers_temporary_path}" >/dev/null
-sudo chmod 0440 "${sudoers_temporary_path}"
-sudo mv --force "${sudoers_temporary_path}" "${sudoers_path}"
-
-sudo install --directory --mode=0755 /etc/apt/keyrings
-
-arch=$(dpkg --print-architecture)
-# shellcheck source=/dev/null
-codename=$(. /etc/os-release && echo "${UBUNTU_CODENAME:-${VERSION_CODENAME}}")
-
-# ref: https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository
-curl --fail-with-body --silent --show-error --location https://download.docker.com/linux/ubuntu/gpg |
-  sudo tee /etc/apt/keyrings/docker.asc >/dev/null
-echo "deb [arch=${arch} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${codename} stable" |
-  sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+{% if mise_env is defined and "personal" in mise_env %}
+bash "{{ config_root }}/unix/apt/prepare-vendor-sources.sh" personal
+{% else %}
+bash "{{ config_root }}/unix/apt/prepare-vendor-sources.sh" bare
 {% endif %}
-{% if os() == "linux" and mise_env is defined and "personal" in mise_env %}
-# ref: https://pkg.cloudflare.com/
-curl --fail-with-body --silent --show-error --location https://pkg.cloudflare.com/cloudflare-main.gpg |
-  sudo tee /etc/apt/keyrings/cloudflare-main.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main" |
-  sudo tee /etc/apt/sources.list.d/cloudflared.list >/dev/null
-# ref: https://www.google.com/linuxrepositories/
-# The package's postinst writes this same file for the same source, so nothing
-# conflicts once it is installed. The key is inlined because the postinst
-# installs its own keyring and gpg may be missing before bootstrap.
-{
-  cat <<'SOURCES'
-X-Repolib-Name: Google Chrome
-Types: deb
-URIs: https://dl.google.com/linux/chrome-stable/deb/
-Suites: stable
-Components: main
-Architectures: amd64
-Signed-By:
-SOURCES
-  curl --fail-with-body --silent --show-error --location https://dl.google.com/linux/linux_signing_key.pub |
-    sed -e 's/^$/./' -e 's/^/ /'
-} | sudo tee /etc/apt/sources.list.d/google-chrome.sources >/dev/null
 {% endif %}
 '''
 
 [bootstrap.hooks.post-packages]
+description = "Grant Linux Docker access, enable user lingering and validate sshd"
 run = '''
 {% if os() == "linux" %}
 username=$(whoami)
@@ -63,30 +26,16 @@ fi
 {% endif %}
 {% if os() == "linux" and mise_env is defined and "personal" in mise_env %}
 username=$(whoami)
-dotfiles_root=$(git rev-parse --show-toplevel)
-sudo install --mode=0644 \
-  "${dotfiles_root}/unix/systemd/wsl-cloudflare-ip.service" \
-  /etc/systemd/system/wsl-cloudflare-ip.service
-sudo install --directory --mode=0755 /etc/ssh/sshd_config.d
-sudo install --mode=0644 \
-  "${dotfiles_root}/unix/ssh/ca.pub" \
-  /etc/ssh/ca.pub
-sudo install --mode=0644 \
-  "${dotfiles_root}/unix/ssh/10-cloudflare-access.conf" \
-  /etc/ssh/sshd_config.d/10-cloudflare-access.conf
-
 if [ -d /run/systemd/system ]; then
   sudo loginctl enable-linger "${username}"
-  sudo systemctl daemon-reload
-  sudo systemctl enable --now wsl-cloudflare-ip.service
+  # Managed files apply in pre-packages; validate them before native services.
   sudo /usr/sbin/sshd -t
-  sudo systemctl enable --now ssh.service
-  sudo systemctl reload ssh.service
 fi
 {% endif %}
 '''
 
 [bootstrap.hooks.post-dotfiles]
+description = "Refresh Linux desktop entries and migrate Codex configuration"
 run = '''
 {% if os() == "linux" %}
 sudo update-desktop-database
@@ -95,6 +44,7 @@ bash "{{ config_root }}/unix/codex/migrate-system-config.sh"
 '''
 
 [bootstrap.hooks.post-defaults]
+description = "Configure macOS brightness and keyboard remapping"
 run = '''
 {% if os() == "macos" %}
 /bin/sh "{{ config_root }}/macos/disable-auto-brightness.sh"
@@ -108,9 +58,10 @@ run = '''
 run = 'bash "{{ config_root }}/unix/mise/seed-agent-lock.sh" "$HOME/.config/mise"'
 
 [bootstrap.hooks.post-tools]
+description = "Sync vendor skills and install the gh-stack extension and agent integrations"
 run = '''
 # Explicitly refresh vendor skills in the shared home directory after bootstrap.
-mise --cd "$HOME" skills sync --global --prune
+mise --cd "$HOME" skills sync --global
 
 mise exec -- gh extension install github/gh-stack --force
 
@@ -121,6 +72,7 @@ done
 '''
 
 [bootstrap.hooks.final]
+description = "Configure Git interactively when a terminal is available"
 run = '''
 if [ -t 0 ] && [ -t 1 ]; then
   dotfiles_root=$(git rev-parse --show-toplevel)
