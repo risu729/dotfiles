@@ -69,3 +69,37 @@ INSTALLER
 	[[ ${status} == 1 ]]
 	[[ ${output} == *"Expected mise ${mise_version}, but found 9999.1.1"* ]]
 }
+
+@test "macOS installs the Command Line Tools with mise" {
+	# shellcheck disable=SC2034 # Read by the sourced installer.
+	os=Darwin
+	install_mise_binary() {
+		mkdir -p "$(dirname "$1")"
+		printf '#!/bin/sh\necho "$*" >> "%s"\n' "${INSTALLER_LOG}" >"$1"
+		chmod +x "$1"
+		PATH="$(dirname "$1"):${PATH}"
+		export PATH
+	}
+	HOME="${BATS_TEST_TMPDIR}/home" install_mise
+	run cat "${INSTALLER_LOG}"
+	[[ ${status} == 0 ]]
+	[[ ${output} == '--no-config bootstrap macos command-line-tools apply' ]]
+}
+
+@test "a failed Command Line Tools install stops the macOS installer" {
+	# shellcheck disable=SC2034 # Read by the sourced installer.
+	os=Darwin
+	install_mise_binary() { :; }
+	mise() { return 3; }
+	run install_mise
+	[[ ${status} == 3 ]]
+}
+
+@test "Linux skips the Command Line Tools" {
+	# shellcheck disable=SC2034 # Read by the sourced installer.
+	os=Linux
+	install_mise_binary() { :; }
+	mise() { echo "$*" >>"${INSTALLER_LOG}"; }
+	install_mise
+	[[ ! -e ${INSTALLER_LOG} ]]
+}

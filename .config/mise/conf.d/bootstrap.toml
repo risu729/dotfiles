@@ -1,5 +1,11 @@
 # ref: https://mise.jdx.dev/bootstrap.html
 
+# Install the Xcode Command Line Tools (git, clang) headlessly when missing,
+# before system packages. Ignored on Linux. The installer does the same before
+# cloning this repository.
+[bootstrap.macos]
+command_line_tools = true
+
 # macOS preferences. They are inert on Linux and can be applied alone with
 # `mise bootstrap macos defaults apply`.
 [bootstrap.settings.macos.defaults.NSGlobalDomain]
