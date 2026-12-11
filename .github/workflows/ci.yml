@@ -43,6 +43,7 @@ jobs:
     outputs:
       installers: ${{ steps.select.outputs.installers }}
       worker: ${{ steps.select.outputs.worker }}
+      windows: ${{ steps.select.outputs.windows }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -152,7 +153,9 @@ jobs:
       - name: Run Bats tests
         run: mise run test:bats
   test-windows-packages:
-    name: Windows packages (latest mise)
+    needs: changes
+    if: ${{ needs.changes.outputs.windows == 'true' }}
+    name: Windows packages
     runs-on: windows-2025
     timeout-minutes: 20
     permissions:
@@ -168,7 +171,7 @@ jobs:
       - name: Install native mise without Unix repository tools
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          # Omit version to test the latest stable mise release only.
+          version: 2026.12.6
           install: false
           cache: false
           env: false

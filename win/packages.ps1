@@ -1,7 +1,7 @@
 # Compatible with Windows PowerShell 5.1 and PowerShell 7.
 [CmdletBinding()]
 param(
-	[ValidateSet('Apply', 'Status', 'Upgrade')]
+	[ValidateSet('Apply', 'Status')]
 	[string]$Action = 'Status',
 	[switch]$DryRun,
 	[switch]$BootstrapMise
@@ -14,7 +14,7 @@ $InformationPreference = 'Continue'
 function Invoke-WindowsPackage {
 	[CmdletBinding()]
 	param(
-		[ValidateSet('Apply', 'Status', 'Upgrade')]
+		[ValidateSet('Apply', 'Status')]
 		[string]$Action,
 		[switch]$DryRun,
 		[switch]$BootstrapMise
@@ -55,21 +55,15 @@ function Invoke-WindowsPackage {
 		throw 'mise.exe is still missing from PATH. Reopen PowerShell and rerun; no apps were changed.'
 	}
 
-	# Global/system overrides prevent other package declarations from entering an
-	# upgrade. A unique project filename prevents loading the Unix parent config.
+	# Load only this directory's config: it replaces the global and system
+	# configs, and a unique project filename skips the Unix parent config.
 	# Restore all process settings even if mise fails; do not persist any of them.
 	$config = Join-Path $PSScriptRoot 'mise.toml'
-	$appsConfig = Join-Path $PSScriptRoot 'mise.apps.toml'
-	if ($Action -eq 'Upgrade') {
-		$appsConfig = $config
-	}
-	foreach ($file in @($config, $appsConfig)) {
-		if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
-			throw "Windows package configuration is missing: $file"
-		}
+	if (-not (Test-Path -LiteralPath $config -PathType Leaf)) {
+		throw "Windows package configuration is missing: $config"
 	}
 	$settings = @{
-		MISE_GLOBAL_CONFIG_FILE = $appsConfig
+		MISE_GLOBAL_CONFIG_FILE = $config
 		MISE_SYSTEM_CONFIG_FILE = $config
 		MISE_OVERRIDE_CONFIG_FILENAMES = "dotfiles-$([guid]::NewGuid()).toml"
 		MISE_OVERRIDE_TOOL_VERSIONS_FILENAMES = 'none'
@@ -84,26 +78,14 @@ function Invoke-WindowsPackage {
 			$previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 			[Environment]::SetEnvironmentVariable($name, $settings[$name], 'Process')
 		}
-		$version = & mise.exe --version
-		if ($LASTEXITCODE -ne 0 -or $version -notmatch '^(\d+\.\d+\.\d+)') {
-			throw 'Cannot determine the native mise version.'
-		}
-		if ([version]$Matches[1] -lt [version]'2026.9.3') {
-			throw 'mise 2026.9.3+ is required. Upgrade mise explicitly; this script will not upgrade it.'
-		}
-
 		$miseArgs = @('--no-hooks', '--no-env', 'bootstrap', 'packages', $Action.ToLowerInvariant())
-		if ($Action -ne 'Status') {
-			$miseArgs += @('--manager', 'winget')
+		if ($Action -eq 'Apply') {
+			$miseArgs += @('--manager', 'winget', '--yes')
 		}
 		if ($DryRun) {
 			$miseArgs += '--dry-run'
 		}
-		if ($Action -eq 'Apply') {
-			$miseArgs += '--yes'
-		}
-		# Upgrade deliberately retains mise's confirmation prompt.
-		Write-Information "Windows packages: $Action (config: $appsConfig)."
+		Write-Information "Windows packages: $Action (config: $config)."
 		& mise.exe @miseArgs
 		if ($LASTEXITCODE -ne 0) {
 			throw "mise packages $Action failed (exit $LASTEXITCODE). See win/README.md."

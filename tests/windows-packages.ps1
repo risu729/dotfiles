@@ -32,7 +32,6 @@ try {
 enter = "exit 99"
 '@ | Set-Content $env:MISE_GLOBAL_CONFIG_FILE
 	$script = "$repo/win/packages.ps1"
-	$expected = @('CrystalDewWorld.CrystalDiskInfo.AoiEdition')
 
 	& $script -Action Status
 	$lines = @(Get-Content $env:WINGET_TEST_LOG)
@@ -54,34 +53,35 @@ enter = "exit 99"
 	Assert-True ($installs.Count -eq 1 -and $installs[0] -like 'install --id Google.Chrome.Beta --exact *') 'Missing self-updating app was not installed exactly once.'
 	Remove-Item Env:WINGET_TEST_MISSING
 
-	Clear-Content $env:WINGET_TEST_LOG
-	& $script -Action Upgrade -DryRun
-	Assert-True (@(Get-Content $env:WINGET_TEST_LOG | Where-Object { $_ -notlike 'list *' }).Count -eq 0) 'Upgrade dry-run mutated WinGet.'
-	Clear-Content $env:WINGET_TEST_LOG
-	& $script -Action Upgrade
-	$upgrades = @(Get-Content $env:WINGET_TEST_LOG | Where-Object { $_ -like 'upgrade *' })
-	Assert-True ($upgrades.Count -eq 1) 'Upgrade must target exactly the one managed app.'
-	foreach ($id in $expected) {
-		Assert-True (@($upgrades | Where-Object { $_ -like "upgrade --id $id --exact *" }).Count -eq 1) "Wrong upgrade target: $id"
+	# The documented CrystalDiskInfo upgrade, run outside the checkout while a
+	# config declares every app: only the named package may be upgraded.
+	$upgradeId = 'CrystalDewWorld.CrystalDiskInfo.AoiEdition'
+	$env:MISE_GLOBAL_CONFIG_FILE = "$repo/win/mise.toml"
+	Push-Location $fixture
+	try {
+		Clear-Content $env:WINGET_TEST_LOG
+		& mise.exe bootstrap packages upgrade "winget:$upgradeId" --dry-run
+		if ($LASTEXITCODE -ne 0) { throw "Upgrade dry-run failed (exit $LASTEXITCODE)." }
+		Assert-True (@(Get-Content $env:WINGET_TEST_LOG | Where-Object { $_ -like 'upgrade *' -or $_ -like 'install *' }).Count -eq 0) 'Upgrade dry-run mutated WinGet.'
+		Clear-Content $env:WINGET_TEST_LOG
+		& mise.exe bootstrap packages upgrade "winget:$upgradeId"
+		if ($LASTEXITCODE -ne 0) { throw "Upgrade failed (exit $LASTEXITCODE)." }
 	}
+	finally {
+		Pop-Location
+		$env:MISE_GLOBAL_CONFIG_FILE = "$fixture/poison.toml"
+	}
+	$upgrades = @(Get-Content $env:WINGET_TEST_LOG | Where-Object { $_ -like 'upgrade *' })
+	Assert-True ($upgrades.Count -eq 1 -and $upgrades[0] -like "upgrade --id $upgradeId --exact *") 'Upgrade must target exactly the named app.'
 	Assert-True (@($upgrades | Where-Object { $_ -match '--all|--force|--version|--include-unknown' }).Count -eq 0) 'Unsafe upgrade flags.'
-
-	# Reproduce upstream's case-sensitive row parsing, despite WinGet's
-	# case-insensitive ID matching. The real config uses canonical casing.
-	Copy-Item $script "$fixture/packages.ps1"
-	Copy-Item "$repo/win/mise.toml" "$fixture/mise.toml"
-	(Get-Content "$repo/win/mise.apps.toml" -Raw).Replace('Termius.Termius', 'termius.termius') |
-		Set-Content "$fixture/mise.apps.toml"
-	$caseFailed = $false
-	try { & "$fixture/packages.ps1" -Action Status } catch { $caseFailed = $true }
-	Assert-True $caseFailed 'Upstream now handles case differences; revisit the documented workaround.'
+	Assert-True (@(Get-Content $env:WINGET_TEST_LOG | Where-Object { $_ -like 'install *' }).Count -eq 0) 'Upgrade installed an app.'
 
 	$env:WINGET_TEST_FAIL = '1'
 	$failed = $false
 	try { & $script -Action Apply } catch { $failed = $true }
 	Assert-True $failed 'A WinGet failure was swallowed.'
 	Assert-True ($env:MISE_ENV -eq 'apps,personal') 'Environment leaked after failure.'
-	Write-Output 'PASS: native mise policy, isolation, adoption, dry-run and failure propagation (fake WinGet).'
+	Write-Output 'PASS: native mise policy, isolation, adoption, dry-run, named upgrade and failure propagation (fake WinGet).'
 }
 finally {
 	$env:PATH = $originalPath

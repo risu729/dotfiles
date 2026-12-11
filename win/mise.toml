@@ -1,9 +1,21 @@
 # Native Windows only; packages.ps1 isolates this from the Unix root config.
 min_version = "2026.9.3"
 
-[settings]
-experimental = true
-
 [bootstrap.packages]
-# Managed upgrades: this distribution has no integrated application updater.
+# packages.ps1 installs missing apps and never upgrades. README.md records who
+# owns each app's updates and the named upgrade command for CrystalDiskInfo.
+# Do not use brew-cask's adopt option: winget does not implement it.
+"winget:Anthropic.Claude" = { os = "windows" }
+"winget:Bitwarden.Bitwarden" = { os = "windows" }
+"winget:Cloudflare.Warp" = { os = "windows" }
 "winget:CrystalDewWorld.CrystalDiskInfo.AoiEdition" = { os = "windows" }
+"winget:Discord.Discord.Canary" = { os = "windows" }
+"winget:Google.Chrome.Beta" = { os = "windows" }
+"winget:Google.GoogleDrive" = { os = "windows" }
+"winget:Logitech.OptionsPlus" = { os = "windows" }
+"winget:Microsoft.PowerShell.Preview" = { os = "windows" }
+"winget:Microsoft.PowerToys" = { os = "windows" }
+"winget:Microsoft.VisualStudioCode.Insiders" = { os = "windows" }
+"winget:OpenAI.ChatGPT" = { os = "windows" }
+"winget:Termius.Termius" = { os = "windows" }
+"winget:Zoom.Zoom" = { os = "windows" }

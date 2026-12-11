@@ -59,6 +59,6 @@ steps = (picked) {
     // ScriptAnalyzer scans `win/` and `tests/` recursively, so the command has no `{{ files }}`.
     glob = List("win/**/*.ps1", "win/**/*.psd1", "win/**/*.psm1", "tests/**/*.ps1")
     check =
-      "pwsh -NoProfile -Command '$ErrorActionPreference = \"Stop\"; $issues = foreach ($path in @(\"win\", \"tests\")) { Invoke-ScriptAnalyzer -Path $path -Recurse -Settings win/PSScriptAnalyzerSettings.psd1 }; $issues; if (@($issues | Where-Object Severity -EQ Error).Count) { exit 1 }'"
+      "pwsh -NoProfile -Command '$ErrorActionPreference = \"Stop\"; $issues = foreach ($path in @(\"win\", \"tests\")) { Invoke-ScriptAnalyzer -Path $path -Recurse -Settings win/PSScriptAnalyzerSettings.psd1 }; $issues; if (@($issues).Count) { exit 1 }'"
   }
 }

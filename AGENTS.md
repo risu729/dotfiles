@@ -15,10 +15,6 @@
 
 ## Development
 
-Only the latest stable mise release is supported. Do not add compatibility
-matrices or workarounds solely for older mise releases. `min_version` values
-are feature guards, not promises of support for those versions.
-
 From the repository root, `mise install` installs the pinned tools, and mise
 installs the root and Worker dependencies with Aube (see
 [Dependencies](#dependencies)). Bun remains the runtime for Bun-specific

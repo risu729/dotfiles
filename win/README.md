@@ -13,20 +13,14 @@ apps. WSL's Linux mise cannot run the WinGet bootstrap manager.
 # Read-only status and preview (require winget.exe and native mise.exe on PATH).
 .\win\packages.ps1 -Action Status
 .\win\packages.ps1 -Action Apply -DryRun
-
-# Explicit managed update: preview, then update the one eligible app.
-.\win\packages.ps1 -Action Upgrade -DryRun
-.\win\packages.ps1 -Action Upgrade
 ```
 
-`packages.ps1` loads only [`mise.toml`](mise.toml) and, for Apply/Status,
-[`mise.apps.toml`](mise.apps.toml). It suppresses hooks and config
-environment directives, and restores its process configuration after success or
-failure. It does not execute the Unix root bootstrap, install development tools,
-or modify the user's mise configuration. **Only the latest stable native mise
-release is supported.** Windows CI resolves that release on every run; it does
-not test older-version compatibility. The 2026.9.3 minimum is only a feature
-guard for WinGet support, not a promise to support older mise releases.
+`packages.ps1` loads only [`mise.toml`](mise.toml). It suppresses hooks and
+config environment directives, and restores its process configuration after
+success or failure. It does not execute the Unix root bootstrap, install
+development tools, or modify the user's mise configuration. The config's
+`min_version` (2026.9.3) guards the WinGet manager; Windows CI tests the mise
+version pinned in the workflow.
 
 The full Windows installer invokes `Apply -BootstrapMise` after WSL setup and
 still configures the PowerToys backup path, persists WSLENV, and removes desktop
@@ -41,29 +35,32 @@ recognition, not brew-cask's bundle adoption; WinGet has no `adopt` option in
 mise. An unregistered/portable app that WinGet cannot identify is not adopted:
 inspect status before applying to avoid a second installation.
 
-During **Upgrade**, the wrapper loads only `win/mise.toml`, so only these
-one package is eligible: CrystalDiskInfo Aoi. The other 13 declarations live
-in `win/mise.apps.toml`, which
-only Apply/Status load. Caller `MISE_ENV` and global/system declarations cannot
-add them back. Missing apps are skipped by Upgrade. There is no `--all`,
-version pin, force, downgrade, or upgrade-unknown flag. Review the preview
-before updating; WinGet/installer failures stop the command and are not
-suppressed.
+CrystalDiskInfo Aoi is the one app whose updates this repository manages (see
+[Update Ownership by Application](#update-ownership-by-application)). Upgrade it
+by name with native mise, from outside the checkout so that the Unix root config
+is not loaded. Preview first:
 
-Do not substitute an unrestricted `mise bootstrap packages upgrade` with the
-`apps` config loaded, or `winget upgrade --all`: these bypass this policy. No
-WinGet pins are created, so other package managers remain outside this policy.
-`mise upgrade` updates development tools, not these apps. mise's packages
-`apply --update` refreshes source metadata when installing missing packages; it
-is **not** an app-upgrade command. Upgrade refreshes metadata itself.
+```powershell
+Set-Location ~
+$app = 'winget:CrystalDewWorld.CrystalDiskInfo.AoiEdition'
+mise.exe bootstrap packages upgrade $app --dry-run
+mise.exe bootstrap packages upgrade $app
+```
+
+A named package is upgraded only if it is installed, and no other package is
+touched. WinGet/installer failures stop the command and are not suppressed.
+
+Do not run `mise bootstrap packages upgrade` without a package name against
+`win/mise.toml`, or `winget upgrade --all`: these also upgrade the excluded
+apps. No WinGet pins are created, so other package managers remain outside this
+policy. `mise upgrade` updates development tools, not these apps. mise's
+packages `apply --update` refreshes source metadata when installing missing
+packages; it is **not** an app-upgrade command. Upgrade refreshes metadata
+itself.
 
 mise itself is bootstrapped separately with exact `jdx.mise`, `--source winget`
-and `--no-upgrade`. Neither Apply nor Upgrade updates it. If the existing native
-mise is not the latest stable release, update it deliberately using its original
-installation method. WinGet catalog updates can lag behind GitHub releases;
-check the [latest mise release](https://github.com/jdx/mise/releases/latest)
-before native verification. A catalog lag does not extend support to older mise.
-For a WinGet installation:
+and `--no-upgrade`. The commands above never update it. Update it deliberately
+using its original installation method; for a WinGet installation:
 
 ```powershell
 winget upgrade --id jdx.mise --exact --source winget
@@ -73,10 +70,10 @@ winget upgrade --id jdx.mise --exact --source winget
 
 Checked against vendor documentation and the WinGet manifests on 2026-09-26
 (Claude and ChatGPT on 2026-12-11).
-"Excluded" means our managed Upgrade never invokes an upgrade for that app,
-**even if its automatic updater is disabled**. Review its settings after
-install; exclusion alone does not enable an updater. Optional or externally
-controlled updaters are conservatively excluded too.
+"Excluded" means no command here upgrades that app, **even if its automatic
+updater is disabled**. Review its settings after install; exclusion alone does
+not enable an updater. Optional or externally controlled updaters are
+conservatively excluded too.
 
 - **Google.Chrome.Beta** (Excluded):
   [Google updater][s1]; relaunch to
@@ -130,7 +127,7 @@ controlled updaters are conservatively excluded too.
   are available for recent Windows clients. Verify assigned version/updater;
   otherwise update manually.
 
-- **CrystalDewWorld.CrystalDiskInfo.AoiEdition** (Included):
+- **CrystalDewWorld.CrystalDiskInfo.AoiEdition** (Included, named upgrade):
   [Manual replacement/installer][s20],
   not a self-updater.
 
@@ -141,9 +138,9 @@ controlled updaters are conservatively excluded too.
 - **jdx.mise** (Explicit separate update only): Bootstrap prerequisite, outside
   the app declarations.
 
-When adding an app, establish who owns its updates first. Place self-updating or
-uncertain distributions in `mise.apps.toml`; add to `mise.toml` only after
-verifying that managed upgrades are appropriate.
+When adding an app to `mise.toml`, establish who owns its updates first and
+record it here. Document a named upgrade command only after verifying that
+managed upgrades are appropriate.
 
 ## WinGet Source Selection and Troubleshooting
 
@@ -192,9 +189,9 @@ status-parser error.
 
 If App Installer or mise was just installed, open a new PowerShell session and
 check `Get-Command winget.exe,mise.exe` and `mise.exe --version`. The wrapper
-also refreshes process PATH when mise is missing. An existing too-old mise on
-PATH is not silently replaced. Dry-run requires both executables already
-installed.
+also refreshes process PATH when mise is missing. An existing mise older than
+`min_version` fails with mise's own error and is not replaced. Dry-run requires
+both executables already installed.
 
 Operations are incremental, not transactional. On partial failure, repair the
 reported problem and rerun Apply; already recognized apps remain untouched.

@@ -16,9 +16,6 @@ public class WingetFixture
             string id = args[Array.IndexOf(args, "--id") + 1];
             if (id == Environment.GetEnvironmentVariable("WINGET_TEST_MISSING"))
                 return unchecked((int)0x8A150014);
-            // WinGet matches case-insensitively but returns the canonical ID.
-            if (id.Equals("termius.termius", StringComparison.OrdinalIgnoreCase))
-                id = "Termius.Termius";
             Console.WriteLine("Name Id Version Available Source");
             Console.WriteLine("--------------------------------");
             Console.WriteLine("App " + id + " 999.0 1000.0 winget");
