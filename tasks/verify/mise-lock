@@ -15,7 +15,7 @@ done
 export HOME="${temporary}/home"
 export XDG_CONFIG_HOME="${HOME}/.config" XDG_DATA_HOME="${HOME}/.local/share"
 export XDG_CACHE_HOME="${HOME}/.cache" XDG_STATE_HOME="${HOME}/.local/state"
-export MISE_AUTO_ENV=true MISE_DISABLE_UPDATE_WARNING=1 NO_COLOR=1
+export MISE_AUTO_ENV=true NO_COLOR=1
 # CONFIG_DIR loads config.personal.toml and platform siblings as well; a
 # GLOBAL_CONFIG_FILE override would silently omit those configurations.
 export MISE_CONFIG_DIR="${root}/unix/home/.config/mise"
