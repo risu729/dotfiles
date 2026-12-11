@@ -147,6 +147,29 @@ sources (`package.json`, `pnpm-lock.yaml`, `.npmrc`) are unchanged and
 - `[deps]` is experimental in mise, so `experimental = true` stays in
   `[settings]` while the repository uses it.
 
+## Bootstrap Inspection
+
+Inspect the same repository and profile used by the installer before applying
+changes. From this checkout, use `mise -E personal bootstrap status --json`
+for the personal profile, or `MISE_ENV='' mise bootstrap status --json` for the
+shared profile. Omitting `-E` alone can retain the machine's personal default.
+Add `--missing` when drift should make the command exit unsuccessfully.
+
+Use `mise -E personal bootstrap plan --json --detailed-exitcode` for the
+resource change plan: exit 0 means no changes, 2 means changes, and 1 means an
+error or unknown state. The plan covers packages, accounts, files, services,
+firewall rules, Compose resources, and Git repositories; it lists hooks but
+never counts them as changes. It does not plan dotfiles, shell activation,
+macOS defaults, LaunchAgents and LaunchDaemons, systemd user units, the login
+shell, tools, or the `bootstrap` task. Use
+`mise -E personal bootstrap --dry-run` to preview the whole bootstrap, and
+`mise -E personal dot diff` to review managed dotfile content separately.
+
+These are native mise inspection commands; do not run them through a task that
+prepares dependencies first. Inspecting trusted templates can evaluate their
+`exec()` expressions. Keep secret prompting opt-in; ordinary inspection should
+not provision the Cloudflare Tunnel token.
+
 ## Worker Maintenance
 
 Run tasks from the repository root: `mise run worker:dev` starts the local
