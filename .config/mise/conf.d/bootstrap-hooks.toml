@@ -57,8 +57,11 @@ run = '''
 '''
 
 [bootstrap.hooks.post-tools]
-description = "Install the gh-stack extension and agent integrations"
+description = "Sync vendor skills and install the gh-stack extension and agent integrations"
 run = '''
+# Explicitly refresh vendor skills in the shared home directory after bootstrap.
+mise --cd "$HOME" skills sync --global
+
 mise exec -- gh extension install github/gh-stack --force
 
 for integration in claude codex; do
