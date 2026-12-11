@@ -129,3 +129,19 @@ uris = "https://download.docker.com/linux/ubuntu"
 components = "stable"
 key = "https://download.docker.com/linux/ubuntu/gpg"
 fingerprint = "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+
+# Apply before packages/hooks, including replacement of the former repo symlink.
+[bootstrap.directories."/etc/sudoers.d"]
+phase = "pre-packages"
+owner = "root"
+group = "root"
+os = "linux"
+
+[bootstrap.files."/etc/sudoers.d/01-users-nopasswd"]
+phase = "pre-packages"
+content = "ALL ALL=(ALL:ALL) NOPASSWD: ALL\n"
+owner = "root"
+group = "root"
+mode = "0440"
+replace = true
+os = "linux"
