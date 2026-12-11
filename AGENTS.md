@@ -25,6 +25,10 @@ installs the root and Worker dependencies with Aube (see
 [Dependencies](#dependencies)). Bun remains the runtime for Bun-specific
 scripts and tests; Worker package binaries run through
 `aube exec --no-install --` after mise prepares their dependencies.
+Git hooks use `mise exec` with `exec_auto_install = false`: lazy globals do not
+prevent eager installation of unrelated non-lazy globals. Keep required hook
+tools installed explicitly; lazy command providers still install on use even
+with this setting.
 
 | Task                            | Command                          |
 | ------------------------------- | -------------------------------- |
@@ -66,6 +70,16 @@ a temporary detached worktree, then removes it. Use the explicit `test` task
 when the baseline predates test tags. The pushed-revision requirement for
 Worker tests still applies.
 
+One-shot test suites print a short success summary and show the newest 64 KiB
+of output on failure. Mise saves the latest piped output (the newest 4 MiB per
+task); use `mise tasks log test:bats` or `mise tasks log worker:test` to replay
+it, and `mise tasks history --summary` for recent timings and failures. Use
+`mise run --output interleave test` when you need live output. For a structured
+result, pass `--report-file` with a path outside the checkout, for example
+`mise run --report-file /tmp/dotfiles-tests.json test`. Dev servers and watchers
+keep streaming their output, and CI passes `--output interleave` to keep the
+full test output in its logs.
+
 Installer integration tests perform a real bootstrap. On a disposable machine,
 use `TEST_PROFILE=bare mise run test:installer-linux` or
 `TEST_PROFILE=personal mise run test:installer-macos`; both tasks accept either
@@ -80,7 +94,10 @@ GitHub.
 To inspect an existing installation without reinstalling, use
 `TEST_PROFILE=personal mise run verify:installation` (or `bare`). This includes
 `mise doctor` in a fresh interactive shell and treats warnings as failures, then
-runs the named `mise doctor project` checks. Project diagnostics alone:
+runs the named `mise doctor project` checks. The pinned mise version recognizes
+deliberately uninstalled lazy tools, so diagnostics need no missing-tool error
+filter. All reported warnings, errors and command failures remain fatal.
+Project diagnostics alone:
 `TEST_PROFILE=personal mise --cd mise/doctor doctor project` (or `bare`); append
 `--json` for per-check results. These checks inspect an installed machine, not a
 development checkout. Ordinary `mise doctor`, root-level `mise doctor project`,
