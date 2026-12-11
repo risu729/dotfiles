@@ -56,12 +56,10 @@ fingerprint = "EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796"
 phase = "pre-packages"
 owner = "root"
 group = "root"
-mode = "0755"
 os = "linux"
 
 [bootstrap.directories."/etc/systemd/system"]
 phase = "pre-packages"
 owner = "root"
 group = "root"
-mode = "0755"
 os = "linux"
