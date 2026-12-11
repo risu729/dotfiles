@@ -29,15 +29,16 @@ prevent eager installation of unrelated non-lazy globals. Keep required hook
 tools installed explicitly; lazy command providers still install on use even
 with this setting.
 
-| Task                            | Command                         |
-| ------------------------------- | ------------------------------- |
-| Lint and format with fixes      | `mise run check`                |
-| Lint without fixes              | `mise run check --lint`         |
-| Check selected files            | `mise exec -- hk check <files>` |
-| Check current registry backends | `mise run verify:mise-backends` |
-| Bats shell regressions          | `mise run test:bats`            |
-| Worker tests                    | `mise run worker:test`          |
-| Both test suites                | `mise run test`                 |
+| Task                            | Command                          |
+| ------------------------------- | -------------------------------- |
+| Lint and format with fixes      | `mise run check`                 |
+| Lint without fixes              | `mise run check --lint`          |
+| Check selected files            | `mise exec -- hk check <files>`  |
+| Check current registry backends | `mise run verify:mise-backends`  |
+| Bats shell regressions          | `mise run test:bats`             |
+| Worker tests                    | `mise run worker:test`           |
+| Both test suites                | `mise run test`                  |
+| Affected test suites            | `mise run --affected --tag test` |
 
 The backend check reads both the repository and installed-global configuration
 sources, for bare and personal profiles. CI runs it on Linux and macOS with the
@@ -52,12 +53,42 @@ that commit must be pushed before running them. Bats tests use local fixtures.
 For one shell suite, use
 `mise exec -- bats tests/installer-revisions.bats`.
 
+The `test` tag selects only the one-shot Bats and Worker suites. To check a
+branch, run `mise run --affected --affected-base origin/main --tag test`. This
+includes committed, uncommitted, and untracked changes; add
+`--affected-explain --dry-run` to inspect the selection. Source paths include
+the installer scripts and shared tool pins. Changes confined to root
+documentation files select neither suite. Explicit `mise run test` and
+individual test commands always execute, even after a successful run with
+unchanged inputs. Installer tasks and watchers are deliberately outside the tag;
+CI retains its full validations and separate installer-job selection.
+
+To compare with a fetched baseline without changing your checkout, use
+`mise run --at origin/main test`. Mise runs that revision's own configuration in
+a temporary detached worktree, then removes it. Use the explicit `test` task
+when the baseline predates test tags. The pushed-revision requirement for
+Worker tests still applies.
+
+One-shot test suites print a short success summary and show the newest 64 KiB
+of output on failure. Mise saves the latest piped output (the newest 4 MiB per
+task); use `mise tasks log test:bats` or `mise tasks log worker:test` to replay
+it, and `mise tasks history --summary` for recent timings and failures. Use
+`mise run --output interleave test` when you need live output. For a structured
+result, pass `--report-file` with a path outside the checkout, for example
+`mise run --report-file /tmp/dotfiles-tests.json test`. Dev servers and watchers
+keep streaming their output, and CI passes `--output interleave` to keep the
+full test output in its logs.
+
 Installer integration tests perform a real bootstrap. On a disposable machine,
 use `TEST_PROFILE=bare mise run test:installer-linux` or
 `TEST_PROFILE=personal mise run test:installer-macos`; both tasks accept either
 profile and install twice. Linux needs Docker and the `wsl-amd64.wsl` image
-prepared by CI. The macOS task changes the Mac running it. Both require
-`GIT_COMMIT_SHA` (default: `HEAD`) to be available on GitHub.
+prepared by CI. The macOS task changes the Mac running it. Local
+`mise run test:installer-macos` runs share a host lock across checkouts and
+profiles, so two bootstraps cannot modify the same home or services at once. CI
+calls the script directly on its disposable runner before mise has been
+installed. Both require `GIT_COMMIT_SHA` (default: `HEAD`) to be available on
+GitHub.
 
 To inspect an existing installation without reinstalling, use
 `TEST_PROFILE=personal mise run verify:installation` (or `bare`). This includes
