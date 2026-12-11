@@ -102,6 +102,11 @@ personal-profile links may remain.
 Rerun the installer to update and reapply the configuration. On WSL2 and macOS,
 the checkout lives at `~/.ghr/github.com/risu729/dotfiles`.
 
+On Windows, rerunning installs missing apps without upgrading installed ones.
+CrystalDiskInfo, the one app whose updates this repository manages, is upgraded
+with a named mise command. See
+[Windows update ownership and commands](win/README.md).
+
 Add `?ref=<branch-tag-or-commit>` to an installer URL to select a revision, or
 combine it with a profile:
 

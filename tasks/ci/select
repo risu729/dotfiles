@@ -3,7 +3,7 @@
 set -euo pipefail
 
 select_checks() {
-	local installers=false worker=false path
+	local installers=false worker=false windows=false path
 	for path in "$@"; do
 		case "${path}" in
 		unix/home/* | unix/codex/* | unix/ssh/* | unix/systemd/* | wsl/*) installers=true ;;
@@ -11,15 +11,20 @@ select_checks() {
 			installers=true
 			worker=true
 			;;
-		win/*) worker=true ;;
+		win/*)
+			worker=true
+			windows=true
+			;;
+		tests/windows-*.ps1 | tests/fixtures/winget.cs) windows=true ;;
 		docs/* | *.md) ;;
 		*)
 			installers=true
 			worker=true
+			windows=true
 			;;
 		esac
 	done
-	printf 'installers=%s\nworker=%s\n' "${installers}" "${worker}"
+	printf 'installers=%s\nworker=%s\nwindows=%s\n' "${installers}" "${worker}" "${windows}"
 }
 
 main() {

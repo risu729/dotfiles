@@ -1,0 +1,216 @@
+# Windows Applications
+
+Run these commands in **native Windows PowerShell 5.1 or PowerShell 7**, from a
+checkout of this repository (a WSL UNC checkout also works). The full installer
+requires Windows 11 24H2 / build 26100 or newer and elevation. Package
+operations may prompt for elevation; use the same Windows account that owns the
+apps. WSL's Linux mise cannot run the WinGet bootstrap manager.
+
+```powershell
+# Install native mise if missing, then install missing applications.
+.\win\packages.ps1 -Action Apply -BootstrapMise
+
+# Read-only status and preview (require winget.exe and native mise.exe on PATH).
+.\win\packages.ps1 -Action Status
+.\win\packages.ps1 -Action Apply -DryRun
+```
+
+`packages.ps1` loads only [`mise.toml`](mise.toml). It suppresses hooks and
+config environment directives, and restores its process configuration after
+success or failure. It does not execute the Unix root bootstrap, install
+development tools, or modify the user's mise configuration. The config's
+`min_version` (2026.9.3) guards the WinGet manager; Windows CI tests the mise
+version pinned in the workflow.
+
+The full Windows installer invokes `Apply -BootstrapMise` after WSL setup and
+still configures the PowerToys backup path, persists WSLENV, and removes desktop
+shortcuts. Standalone package commands do not remove shortcuts.
+
+## Installation and Updating Are Separate
+
+Every declaration is unpinned (`latest`). During **Apply**, any version that
+WinGet recognizes as installed satisfies it, including a newer version installed
+by the app itself. It installs missing apps only. This is installed-state
+recognition, not brew-cask's bundle adoption; WinGet has no `adopt` option in
+mise. An unregistered/portable app that WinGet cannot identify is not adopted:
+inspect status before applying to avoid a second installation.
+
+CrystalDiskInfo Aoi is the one app whose updates this repository manages (see
+[Update Ownership by Application](#update-ownership-by-application)). Upgrade it
+by name with native mise, from outside the checkout so that the Unix root config
+is not loaded. Preview first:
+
+```powershell
+Set-Location ~
+$app = 'winget:CrystalDewWorld.CrystalDiskInfo.AoiEdition'
+mise.exe bootstrap packages upgrade $app --dry-run
+mise.exe bootstrap packages upgrade $app
+```
+
+A named package is upgraded only if it is installed, and no other package is
+touched. WinGet/installer failures stop the command and are not suppressed.
+
+Do not run `mise bootstrap packages upgrade` without a package name against
+`win/mise.toml`, or `winget upgrade --all`: these also upgrade the excluded
+apps. No WinGet pins are created, so other package managers remain outside this
+policy. `mise upgrade` updates development tools, not these apps. mise's
+packages `apply --update` refreshes source metadata when installing missing
+packages; it is **not** an app-upgrade command. Upgrade refreshes metadata
+itself.
+
+mise itself is bootstrapped separately with exact `jdx.mise`, `--source winget`
+and `--no-upgrade`. The commands above never update it. Update it deliberately
+using its original installation method; for a WinGet installation:
+
+```powershell
+winget upgrade --id jdx.mise --exact --source winget
+```
+
+## Update Ownership by Application
+
+Checked against vendor documentation and the WinGet manifests on 2026-09-26
+(Claude and ChatGPT on 2026-12-11).
+"Excluded" means no command here upgrades that app, **even if its automatic
+updater is disabled**. Review its settings after install; exclusion alone does
+not enable an updater. Optional or externally controlled updaters are
+conservatively excluded too.
+
+- **Google.Chrome.Beta** (Excluded):
+  [Google updater][s1]; relaunch to
+  finish.
+
+- **Discord.Discord.Canary** (Excluded): App updater;
+  [Discord's updater documentation][s2].
+
+- **Anthropic.Claude** (Excluded): The desktop app
+  [updates itself][s23]; restart may be needed.
+
+- **OpenAI.ChatGPT** (Excluded conservatively): The vendor ships the app's
+  [updates][s24]; verify after install.
+
+- **Bitwarden.Bitwarden** (Excluded):
+  [Installed desktop distributions auto-update][s5];
+  portable is different.
+
+- **Zoom.Zoom** (Excluded):
+  [EXE auto-updates by default; MSI does not][s6].
+  WinGet currently supplies MSI. Enable/review
+  [Enterprise Auto Update][s7], or update manually. Existing
+  EXE installs must also remain untouched.
+
+- **Microsoft.PowerToys** (Excluded):
+  [Built-in update controls][s8];
+  verify automatic download/install settings.
+
+- **Microsoft.PowerShell.Preview** (Excluded):
+  [Windows/MSIX or Microsoft Update][s9],
+  depending on installation; current WinGet preview is MSIX. Verify updates for
+  the installed channel.
+
+- **Termius.Termius** (Excluded conservatively):
+  [Manifest][s10]
+  uses the vendor's `autoupdate.termius.com` feed and `--updated` switch.
+  Updater integration inferred from those artifacts; confirm settings on
+  Windows.
+
+- **Microsoft.VisualStudioCode.Insiders** (Excluded):
+  [Windows integrated updater][s11];
+  user setup updates are disabled when running elevated.
+
+- **Google.GoogleDrive** (Excluded):
+  [Google Update][s14]; policy can
+  disable it.
+
+- **Cloudflare.Warp** (Excluded conservatively): Consumer/Zero Trust settings
+  differ.
+  [Cloudflare-managed client updates][s18]
+  are available for recent Windows clients. Verify assigned version/updater;
+  otherwise update manually.
+
+- **CrystalDewWorld.CrystalDiskInfo.AoiEdition** (Included, named upgrade):
+  [Manual replacement/installer][s20],
+  not a self-updater.
+
+- **Logitech.OptionsPlus** (Excluded):
+  [Automatic update setting][s22];
+  verify enabled.
+
+- **jdx.mise** (Explicit separate update only): Bootstrap prerequisite, outside
+  the app declarations.
+
+When adding an app to `mise.toml`, establish who owns its updates first and
+record it here. Document a named upgrade command only after verifying that
+managed upgrades are appropriate.
+
+## WinGet Source Selection and Troubleshooting
+
+Unlike the old JSON import, mise 2026.12.6 does **not** pass `--source winget`.
+It searches configured sources with `--id --exact`, accepts source agreements
+before mutations, and may refresh all sources on Upgrade. These declarations are
+catalog IDs for Microsoft's community `winget` source, not Store product IDs.
+The supported setup is the default Microsoft sources, without another
+non-explicit source publishing the same IDs. This is a deliberate compatibility
+limitation, not source pinning. We do not remove, reset, or change source
+policy.
+
+Inspect `winget source list` before use. If an enterprise/custom source
+duplicates an ID, or you require strict source provenance, do not apply through
+mise yet. Use a narrow command for a missing app, retaining the no-upgrade rule:
+
+```powershell
+winget install --id Bitwarden.Bitwarden --exact --source winget --no-upgrade
+```
+
+For a managed update under that constraint, use an explicit ID and source only
+for the eligible app, for example:
+
+```powershell
+winget upgrade --id CrystalDewWorld.CrystalDiskInfo.AoiEdition `
+  --exact --source winget
+```
+
+Do not use `--all`. Full source selection needs upstream mise support.
+
+Status/dry-run do not accept source agreements, install apps, or refresh
+sources. On a fresh account, inspect and accept the configured source agreements
+once:
+
+```powershell
+winget source list
+winget list --id Bitwarden.Bitwarden --exact `
+  --accept-source-agreements --disable-interactivity
+```
+
+"No installed package found" is normal here on a fresh machine. If WinGet itself
+cannot access a source, fix that source/network problem before rerunning. If
+mise reports "no parseable row", compare the exact ID/casing with `winget list`;
+report the output and mise/WinGet versions. Do not force a reinstall to fix a
+status-parser error.
+
+If App Installer or mise was just installed, open a new PowerShell session and
+check `Get-Command winget.exe,mise.exe` and `mise.exe --version`. The wrapper
+also refreshes process PATH when mise is missing. An existing mise older than
+`min_version` fails with mise's own error and is not replaced. Dry-run requires
+both executables already installed.
+
+Operations are incremental, not transactional. On partial failure, repair the
+reported problem and rerun Apply; already recognized apps remain untouched.
+There is no pruning, uninstall, automatic rollback, or global pin cleanup. A
+failed run restores its temporary mise environment settings. Keep verification
+logs outside the checkout and delete them when no longer needed.
+
+[s1]: https://support.google.com/chrome/answer/95414
+[s2]: https://support.discord.com/hc/en-us/articles/115001670071-How-do-I-fix-a-failed-update-loop
+[s5]: https://bitwarden.com/help/desktop-app-feature-support/
+[s6]: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0063814
+[s7]: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0058493
+[s8]: https://learn.microsoft.com/windows/powertoys/general
+[s9]: https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows
+[s10]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/t/Termius/Termius
+[s11]: https://code.visualstudio.com/docs/setup/windows
+[s14]: https://support.google.com/a/answer/7491144
+[s18]: https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/download/update/
+[s20]: https://crystalmark.info/en/software/crystaldiskinfo/crystaldiskinfo-install/
+[s22]: https://support.logi.com/hc/en-us/articles/26554436904727-How-do-I-update-Logi-Options
+[s23]: https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows
+[s24]: https://developers.openai.com/docs/enterprise/windows-deployment

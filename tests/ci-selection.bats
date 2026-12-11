@@ -12,77 +12,81 @@ setup() {
 }
 
 assert_selection() {
-	local installers="$1" worker="$2" expected
-	shift 2
-	expected=$(printf 'installers=%s\nworker=%s' "${installers}" "${worker}")
+	local installers="$1" worker="$2" windows="$3" expected
+	shift 3
+	expected=$(printf 'installers=%s\nworker=%s\nwindows=%s' "${installers}" "${worker}" "${windows}")
 	run -0 select_checks "$@"
 	[[ ${output} == "${expected}" ]]
 }
 
 @test "empty path list skips expensive checks" {
-	assert_selection false false
+	assert_selection false false false
 }
 
 @test "documentation skips expensive checks" {
-	assert_selection false false README.md 'docs/file with spaces.md'
+	assert_selection false false false README.md 'docs/file with spaces.md'
 }
 
 @test "installed Markdown selects installers" {
-	assert_selection true false unix/home/.agents/AGENTS.md
+	assert_selection true false false unix/home/.agents/AGENTS.md
 }
 
 @test "Linux system configuration selects installers" {
-	assert_selection true false unix/codex/config.toml
-	assert_selection true false unix/ssh/ca.pub
-	assert_selection true false unix/systemd/wsl-cloudflare-ip.service
+	assert_selection true false false unix/codex/config.toml
+	assert_selection true false false unix/ssh/ca.pub
+	assert_selection true false false unix/systemd/wsl-cloudflare-ip.service
 }
 
-@test "Unix installer selects both expensive checks" {
-	assert_selection true true unix/install.sh
+@test "Unix installer selects installer and Worker checks" {
+	assert_selection true true false unix/install.sh
 }
 
-@test "Worker source selects both expensive checks" {
-	assert_selection true true worker/src/index.ts
+@test "Worker source selects installer and Worker checks" {
+	assert_selection true true false worker/src/index.ts
 }
 
-@test "Windows scripts select Worker checks" {
-	assert_selection false true win/install.ps1
+@test "Windows scripts select Worker and Windows checks" {
+	assert_selection false true true win/install.ps1
 }
 
-@test "toolchain changes select both expensive checks" {
-	assert_selection true true mise.toml mise.lock
+@test "Windows package tests select only Windows checks" {
+	assert_selection false false true tests/windows-packages.ps1 tests/fixtures/winget.cs
 }
 
-@test "shared task configuration selects both expensive checks" {
-	assert_selection true true hk.pkl tasks/verify/installation
+@test "toolchain changes select every expensive check" {
+	assert_selection true true true mise.toml mise.lock
 }
 
-@test "workflow changes select both expensive checks" {
-	assert_selection true true .github/workflows/ci.yml
+@test "shared task configuration selects every expensive check" {
+	assert_selection true true true hk.pkl tasks/verify/installation
 }
 
-@test "unknown paths select both expensive checks" {
-	assert_selection true true unknown-new-file
+@test "workflow changes select every expensive check" {
+	assert_selection true true true .github/workflows/ci.yml
+}
+
+@test "unknown paths select every expensive check" {
+	assert_selection true true true unknown-new-file
 }
 
 @test "mixed paths retain every affected check" {
-	assert_selection true true README.md unix/home/.bashrc worker/src/index.ts
+	assert_selection true true false README.md unix/home/.bashrc worker/src/index.ts
 }
 
-@test "full runs select both expensive checks" {
+@test "full runs select every expensive check" {
 	run -0 env CI_FULL=true bash tasks/ci/select
-	[[ ${output} == $'installers=true\nworker=true' ]]
+	[[ ${output} == $'installers=true\nworker=true\nwindows=true' ]]
 }
 
-@test "unavailable base falls back to both expensive checks" {
+@test "unavailable base falls back to every expensive check" {
 	run -0 --separate-stderr env BASE_SHA=nonexistent-base HEAD_SHA=HEAD CI_FULL=false bash tasks/ci/select
-	[[ ${output} == $'installers=true\nworker=true' ]]
+	[[ ${output} == $'installers=true\nworker=true\nwindows=true' ]]
 	[[ ${stderr} == *'running the full suite'* ]]
 }
 
 @test "identical revisions skip expensive checks" {
 	run -0 env BASE_SHA=HEAD HEAD_SHA=HEAD CI_FULL=false bash tasks/ci/select
-	[[ ${output} == $'installers=false\nworker=false' ]]
+	[[ ${output} == $'installers=false\nworker=false\nwindows=false' ]]
 }
 
 setup_changed_repository() {
@@ -104,7 +108,7 @@ setup_changed_repository() {
 	git mv unix/home/.bashrc 'docs/file with spaces.md'
 	git commit --quiet -m rename
 	run -0 env BASE_SHA=HEAD^ HEAD_SHA=HEAD CI_FULL=false bash "${root}/tasks/ci/select"
-	[[ ${output} == $'installers=true\nworker=false' ]]
+	[[ ${output} == $'installers=true\nworker=false\nwindows=false' ]]
 }
 
 @test "deleting a managed file still selects installers" {
@@ -112,5 +116,5 @@ setup_changed_repository() {
 	git rm unix/home/.bashrc
 	git commit --quiet -m delete
 	run -0 env BASE_SHA=HEAD^ HEAD_SHA=HEAD CI_FULL=false bash "${root}/tasks/ci/select"
-	[[ ${output} == $'installers=true\nworker=false' ]]
+	[[ ${output} == $'installers=true\nworker=false\nwindows=false' ]]
 }
