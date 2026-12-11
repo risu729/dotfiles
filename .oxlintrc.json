@@ -32,11 +32,15 @@
 		"eslint/no-undef": "allow",
 		"eslint/no-undefined": "allow",
 		"eslint/no-useless-return": "allow",
+		// Keep one declaration per statement; the rule defaults to "always".
+		"eslint/one-var": ["error", "never"],
 		// Let oxfmt handle import sorting
 		"eslint/sort-imports": "allow",
 		"import/no-default-export": "allow",
 		"import/no-nodejs-modules": "allow",
 		"import/unambiguous": "allow",
+		// Bun scripts and Vite configs are ES modules that are never loaded with require().
+		"node/no-top-level-await": "allow",
 		"vitest/no-importing-vitest-globals": "allow"
 	}
 }
