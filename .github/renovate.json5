@@ -1,14 +1,8 @@
 {
 	// ref: https://docs.renovatebot.com/configuration-options/
 	$schema: "https://docs.renovatebot.com/renovate-schema.json",
-	extends: ["github>risu729/renovate-config#3.23.2"],
+	extends: ["github>risu729/renovate-config#3.24.0"],
 	packageRules: [
-		// Keep the installer, min_version, CI, schemas, and container tag/digest together.
-		{
-			matchPackageNames: ["jdx/mise", "ghcr.io/jdx/mise"],
-			groupName: "mise",
-			groupSingleUpdates: true,
-		},
 		// set semantic commit types
 		{
 			// override the default semanticCommitType, fix for dependencies, to chore
