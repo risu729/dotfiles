@@ -1,47 +1,41 @@
 # ref: https://mise.jdx.dev/configuration.html
 
-min_version = "2026.11.5"
+min_version = "2026.12.6"
 
 [vars]
 PS_SCRIPT_ANALYZER_VERSION = "1.25.0"
 
 [tools]
-bun = "1.4.4"
-aube = "v2.9.0"
-node = "26.13.0"
-github-cli = "2.103.3"
-hk = "2.11.1"
+bun = "1.4.5"
+aube = "v2.11.3"
+node = "26.15.0"
+github-cli = "2.106.1"
+hk = "2.16.0"
 oxlint = "1.72.0"
 oxfmt = "0.74.0"
-jactionlint = "v2.5.0"
+jactionlint = "v2.7.1"
 ghalint = "1.6.0"
 pinact = "5.0.2"
-zizmor = "1.32.0"
-tombi = "1.11.1"
-rumdl = "v0.3.2"
-shfmt = "3.14.1"
-shellcheck = "0.11.0"
-yamlfmt = "0.21.0"
-# required for pipx backend
-uv = "0.13.7"
-# Keep the repository linter independent of the active project Python.
-yamllint = { version = "1.38.0", python = "3.14" }
+zizmor = "1.33.1"
+tombi = "1.12.0"
+rumdl = "v0.4.1"
+shfmt = "3.15.0"
+shellcheck = "0.12.0"
 lychee = "0.24.2"
-typos = "1.52.1"
+typos = "1.53.0"
+"aqua:owenlamont/ryl" = "0.30.0"
 "npm:typescript" = "7.0.2"
-hadolint = "2.15.1"
-betterleaks = "v1.10.0"
-powershell = "7.6.9"
+hadolint = "2.16.1"
+betterleaks = "v1.10.1"
+powershell = "7.7.1"
 bats = "1.14.0"
 
 [settings]
 experimental = true
 lockfile = true
-lockfile_mode = "generate"
 # Git hooks use `mise exec`; installing missing global tools must not block commits.
 # Install required development tools explicitly with `mise install`.
 exec_auto_install = false
-dotfiles.default_mode = "symlink"
 # Group roots resolve from the source tree in this repository.
 dotfiles.root = "unix/home"
 
@@ -53,11 +47,7 @@ package_manager = "aube"
 auto = true
 sources = ["package.json", "pnpm-lock.yaml", ".npmrc"]
 outputs = ["node_modules"]
-run = """
-if [ "${DOTFILES_SKIP_ROOT_AUBE_INSTALL:-}" != "1" ]; then
-  aube install --frozen-lockfile
-fi
-"""
+run = "aube install --frozen-lockfile"
 
 [deps.aube-worker]
 auto = true
@@ -128,11 +118,6 @@ SOURCES
     sed -e 's/^$/./' -e 's/^/ /'
 } | sudo tee /etc/apt/sources.list.d/google-chrome.sources >/dev/null
 {% endif %}
-{% if os() == "macos" %}
-# The package plan evaluates every cask, and a cask from a third-party tap
-# needs Ruby 3 or newer on PATH, so pour Ruby before the plan that includes Orca.
-mise bootstrap packages apply brew:ruby --yes
-{% endif %}
 '''
 
 [bootstrap.hooks.post-packages]
@@ -190,23 +175,6 @@ run = '''
 run = '''
 mise exec -- gh extension install github/gh-stack --force
 
-for agent in universal claude-code; do
-  mise exec -- gh skill install mattpocock/skills skills/productivity/grilling \
-    --agent "${agent}" --scope user --pin main --force
-  mise exec -- gh skill install github/gh-stack gh-stack \
-    --agent "${agent}" --scope user --force
-done
-
-mise exec -- npx --yes skills add https://github.com/stablyai/orca \
-  --skill orca-cli \
-  --skill computer-use \
-  --skill orchestration \
-  --agent claude-code \
-  --agent codex \
-  --agent universal \
-  --global \
-  -y
-
 for integration in claude codex; do
   mise exec -- herdr integration install "${integration}"
 done
@@ -225,7 +193,7 @@ fi
 
 # macOS preferences. They are inert on Linux and can be applied alone with
 # `mise bootstrap macos defaults apply`.
-[bootstrap.macos.defaults.NSGlobalDomain]
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
 # Disable natural scrolling.
 "com.apple.swipescrolldirection" = false
 # Mouse tracking speed.
@@ -248,32 +216,32 @@ TISRomanSwitchState = 0
 NSNavPanelExpandedStateForSaveMode = true
 NSNavPanelExpandedStateForSaveMode2 = true
 
-[bootstrap.macos.defaults."com.apple.WindowManager"]
+[bootstrap.settings.macos.defaults."com.apple.WindowManager"]
 # Tile windows without margins.
 EnableTiledWindowMargins = false
 
-[bootstrap.macos.defaults."com.apple.desktopservices"]
+[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
 # Do not write .DS_Store files to network volumes.
 DSDontWriteNetworkStores = true
 
-[bootstrap.macos.defaults."com.apple.finder"]
+[bootstrap.settings.macos.defaults."com.apple.finder"]
 # Search the current folder instead of the whole Mac.
 FXDefaultSearchScope = "SCcf"
 # Show the full POSIX path in the window title.
 _FXShowPosixPathInTitle = true
 
-[bootstrap.macos.defaults."com.apple.screencapture"]
+[bootstrap.settings.macos.defaults."com.apple.screencapture"]
 # macOS falls back to the Desktop when the directory is missing.
 location = "~/Pictures/Screenshots"
 # Capture windows without the drop shadow.
 disable-shadow = true
 
-[bootstrap.macos.dock]
+[bootstrap.settings.macos.dock]
 show_recents = false
 # Do not rearrange Spaces based on most recent use.
 mru_spaces = false
 
-[bootstrap.macos.finder]
+[bootstrap.settings.macos.finder]
 show_all_files = true
 show_pathbar = true
 show_status_bar = true
@@ -281,7 +249,7 @@ preferred_view_style = "list"
 show_extensions_warning = false
 save_new_documents_to_cloud = false
 
-[bootstrap.macos.keyboard]
+[bootstrap.settings.macos.keyboard]
 # Use F1, F2, etc. as standard function keys.
 fn_state = true
 # Fastest repeat rate and shortest delay offered by System Settings.
@@ -308,6 +276,9 @@ automatic_spelling_correction = false
 "apt:ffmpeg" = "latest"
 "apt:gdb" = "latest"
 "apt:graphviz" = "latest"
+# PowerShell (.NET) aborts without ICU, which the Ubuntu 26.04 WSL image lacks.
+# The -dev package pulls in whichever libicuNN the release ships.
+"apt:libicu-dev" = "latest"
 "apt:libssl-dev" = "latest"
 "apt:llvm" = "latest"
 "apt:openssh-server" = "latest"
@@ -322,9 +293,6 @@ automatic_spelling_correction = false
 "brew:btop" = { os = "macos" }
 # A current git instead of the one bundled with the Xcode Command Line Tools.
 "brew:git" = { os = "macos" }
-# mise evaluates the Ruby definition of a cask from a third-party tap, such as
-# Orca below, with Ruby 3 or newer on PATH; macOS ships Ruby 2.6.
-"brew:ruby" = { os = "macos" }
 # These app casks declare auto_updates=true. Adopt existing bundles in place;
 # only enable adoption for self-updating app casks when adding more apps.
 "brew-cask:claude" = { os = "macos", adopt = true }
@@ -333,7 +301,6 @@ automatic_spelling_correction = false
 "brew-cask:ghostty" = { os = "macos", adopt = true }
 "brew-cask:google-chrome@beta" = { os = "macos", adopt = true }
 "brew-cask:slack" = { os = "macos", adopt = true }
-"brew-cask:stablyai/orca/orca" = { os = "macos", adopt = true }
 "brew-cask:visual-studio-code@insiders" = { os = "macos", adopt = true }
 # Zoom self-updates too, but pkg installers do not use app-bundle adoption.
 "brew-cask:zoom" = { os = "macos" }
