@@ -176,7 +176,7 @@ JS
 	[[ ${output} == *'lock --global --local codex claude'* ]]
 	cmp "${fixture}/legacy.lock" "${fixture}/config/mise.local.lock"
 	# Native mise repairs may keep an existing legacy format; complete locks work.
-	sed 's/lockfile_version = 3/lockfile_version = 2/' "${fixture}/seeded.lock" >"${fixture}/config/mise.local.lock"
+	sed 's/lockfile_version = 5/lockfile_version = 2/' "${fixture}/seeded.lock" >"${fixture}/config/mise.local.lock"
 	cp "${fixture}/config/mise.local.lock" "${fixture}/legacy-complete.lock"
 	seed_lock
 	cmp "${fixture}/legacy-complete.lock" "${fixture}/config/mise.local.lock"

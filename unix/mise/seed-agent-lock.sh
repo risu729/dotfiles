@@ -27,15 +27,15 @@ check_existing() {
 }
 check_existing
 shared_version=$(mise config get --file "${shared_lock}" lockfile_version)
-if [[ ${shared_version} != "3" ]]; then
-	echo 'Agent lock seeding requires a generated version 3 shared lock.' >&2
+if [[ ${shared_version} != "5" ]]; then
+	echo 'Agent lock seeding requires a generated version 5 shared lock.' >&2
 	exit 1
 fi
 
 candidate=$(mktemp "${config_dir}/.agent-lock.XXXXXX")
 record=$(mktemp "${config_dir}/.agent-lock-record.XXXXXX")
 trap 'rm -f "${candidate}" "${record}"' EXIT HUP INT TERM
-printf '# @generated - native agent records copied from mise.lock\nlockfile_version = 3\n' >"${candidate}"
+printf '# @generated - native agent records copied from mise.lock\nlockfile_version = 5\n' >"${candidate}"
 for tool in codex claude; do
 	awk -v header="[[tools.${tool}]]" '
 		/^\[\[tools\./ { selected = $0 == header }
