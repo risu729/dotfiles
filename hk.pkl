@@ -1,6 +1,6 @@
-amends "https://raw.githubusercontent.com/risu729/hk-config/v3.1.0/presets.pkl"
+amends "https://raw.githubusercontent.com/risu729/hk-config/v4.0.0/presets.pkl"
 
-import "https://raw.githubusercontent.com/risu729/hk-config/v3.1.0/helpers.pkl"
+import "https://raw.githubusercontent.com/risu729/hk-config/v4.0.0/helpers.pkl"
 
 subprojects = List("worker")
 
@@ -35,21 +35,10 @@ local picked =
   })
 
 local mise = picked["mise"] as Group
-local yaml = picked["yaml"] as Group
-
-local function preserveWorkerLockfile(step: Step): Step = (step) {
-  exclude = (step.exclude ?? List()) + List("worker/pnpm-lock.yaml")
-}
 
 steps = (picked) {
   ["shfmt"] = includeShellFiles(picked["shfmt"] as Step)
   ["shellcheck"] = includeShellFiles(picked["shellcheck"] as Step)
-  ["yaml"] = (yaml) {
-    steps {
-      ["yamllint"] = preserveWorkerLockfile(yaml.steps["yamllint"] as Step)
-      ["yamlfmt"] = preserveWorkerLockfile(yaml.steps["yamlfmt"] as Step)
-    }
-  }
   ["mise"] = (mise) {
     steps {
       ["mise-fmt"] = mise.steps["mise-fmt"]
@@ -67,8 +56,7 @@ steps = (picked) {
     }
   }
   ["pwsh"] = new Step {
-    // batch=false: ScriptAnalyzer scans `win/` recursively; command has no `{{ files }}`
-    batch = false
+    // ScriptAnalyzer scans `win/` recursively, so the command has no `{{ files }}`.
     glob = List("win/**/*.ps1", "win/**/*.psd1", "win/**/*.psm1")
     check =
       "pwsh -NoProfile -Command 'Invoke-ScriptAnalyzer -Path win -Recurse -EnableExit -Settings win/PSScriptAnalyzerSettings.psd1'"

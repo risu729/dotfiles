@@ -15,10 +15,11 @@
 
 ## Development
 
-From the repository root, `mise install` installs the pinned tools and
-`mise deps` installs both root and Worker dependencies with Aube. Bun remains
-the runtime for Bun-specific scripts and tests; Worker package binaries run
-through `aube exec --no-install --` after mise prepares their dependencies.
+From the repository root, `mise install` installs the pinned tools, and mise
+installs the root and Worker dependencies with Aube (see
+[Dependencies](#dependencies)). Bun remains the runtime for Bun-specific
+scripts and tests; Worker package binaries run through
+`aube exec --no-install --` after mise prepares their dependencies.
 
 | Task                            | Command                          |
 | ------------------------------- | -------------------------------- |
@@ -82,6 +83,33 @@ macOS Zsh checks start fresh interactive shells. Failed checks include repair
 hints; probe output is hidden by mise, so run the command in its hint when more
 detail is needed. `bash -x` shows the failing assertion and expanded paths.
 
+### Dependencies
+
+Only the mise deps providers in [`mise.toml`](mise.toml) install the
+`package.json` dependencies: `[deps.aube-root]` for the repository root and
+`[deps.aube-worker]` for `worker/`. With `auto = true`, `mise run` and
+`mise exec` run `aube install --frozen-lockfile` first and skip it while the
+sources (`package.json`, `pnpm-lock.yaml`, `.npmrc`) are unchanged and
+`node_modules` exists. This covers CI and the git hooks, which
+`hk install --mise` runs through `mise x`.
+
+- Prefer a built-in provider and set only what differs from its defaults. These
+  two are custom providers, so they must set `sources` and `outputs`: the
+  built-in `aube` provider requires `aube-lock.yaml`, and the built-in `pnpm`
+  provider has one id for both directories and would still need `run` and
+  `sources` (for `.npmrc`) overridden.
+- Do not add an install task, an install command inside a task, or a CI step
+  such as `mise deps` or `aube install` before `mise run`. Run
+  `mise deps <provider>` explicitly only when no earlier `mise run` or
+  `mise exec` in the same job has installed the dependencies: before a step
+  that needs `node_modules` without going through mise, or before a step that
+  runs with `--no-deps`. The Worker test, artifact verification, Preview and
+  production deploy jobs and the Worker container
+  ([`worker/docker/entrypoint.sh`](worker/docker/entrypoint.sh)) do that with
+  `mise deps aube-worker`, since they need only the Worker dependencies.
+- `[deps]` is experimental in mise, so `experimental = true` stays in
+  `[settings]` while the repository uses it.
+
 ## Worker Maintenance
 
 Run tasks from the repository root: `mise run worker:dev` starts the local
@@ -94,39 +122,39 @@ revision and checksum; do not rebuild it during deployment. Main pushes deploy
 after all checks pass. For a manual deployment, run **CI** on `main` with
 **Deploy the validated Worker** enabled. **Upstream Health** never deploys.
 
-Deployment uses repository variable `CLOUDFLARE_ACCOUNT_ID` and the
-existing repository secret `CLOUDFLARE_API_TOKEN`. Production targets the
-`production` Environment and Preview targets `preview`; both can use the
-repository secret without reading or re-entering its value. An Environment
-secret with the same name takes precedence if added later. Moving the token to
-Environment secrets is a separate migration: validate both deployment paths
-before removing the repository copy. All Worker jobs live in `ci.yml`; only
-the Preview and production deploy jobs reference Cloudflare credentials, and
-artifact validation runs without them. The token needs
-`Individual Workers Editor` scoped to `dotfiles-worker` on account `risu`.
-Production uploads the validated artifact with
-`cf workers versions create --prebuilt --mode production`, then deploys that
-exact version with `cf workers deployments create` to 100% of traffic. It
-preserves the existing Custom Domain without updating triggers.
+Deployment uses repository variable `CLOUDFLARE_ACCOUNT_ID` and the existing
+repository secret `CLOUDFLARE_API_TOKEN`. Production targets the `production`
+Environment and Preview targets `preview`; both can use the repository secret
+without reading or re-entering its value. An Environment secret with the same
+name takes precedence if added later. Moving the token to Environment secrets is
+a separate migration: validate both deployment paths before removing the
+repository copy. All Worker jobs live in `ci.yml`; only the Preview and
+production deploy jobs reference Cloudflare credentials, and artifact validation
+runs without them. The token needs `Individual Workers Editor` scoped to
+`dotfiles-worker` on account `risu`. Production uploads the validated artifact
+with `cf workers versions create --prebuilt --mode production`, then deploys
+that exact version with `cf workers deployments create` to 100% of traffic. It
+then reconciles the declared Custom Domain, workers.dev and Preview URL
+settings.
 
-The pinned `cf` beta reads `worker/cloudflare.config.ts` and builds with Vite.
-CI archives `.cloudflare/output/v0` and always uses `--prebuilt` when uploading.
-PRs use named Workers Previews. CI lets `wrangler-deploy-action` run
+The pinned `cf` release candidate reads `worker/cloudflare.config.ts` and builds
+with Vite. CI archives `.cloudflare/output/v1` and always uses `--prebuilt` when
+uploading. PRs use named Workers Previews. CI lets `wrangler-deploy-action` run
 `cf previews deploy` without `--prebuilt`, Cloudflare's documented flow, so cf
 builds with Preview context and drops production domains. The deploy runs in a
 job required by `CI Check`, so a broken Preview build or deployment blocks
-merging. Fork PRs only run validation; runs without Preview credentials, such
-as Dependabot's, skip the Preview. Superseded PR runs are cancelled with the
-rest of CI. Before deploying, the job checks that the PR is open at the tested
-head, so re-running an old run cannot replace the current Preview.
-Because cf builds while holding the API token, build-time code from
-same-repository PRs, including Renovate's dependency updates, can read it.
-Cloudflare's documented Preview flow has the same premise; keep the token
-scoped to this Worker.
-The pinned `wrangler-deploy-action` v3 runs cf for previews, dry runs, and
-production. It reads back the deployment to verify the exact version at 100%.
-Keep `deploy-triggers` false for routine deployment. The action owns the beta
-CLI output contract; validate CLI and action upgrades together.
+merging. Fork PRs only run validation; runs without Preview credentials, such as
+Dependabot's, skip the Preview. Superseded PR runs are cancelled with the rest
+of CI. Before deploying, the job checks that the PR is open at the tested head,
+so re-running an old run cannot replace the current Preview. Because cf builds
+while holding the API token, build-time code from same-repository PRs, including
+Renovate's dependency updates, can read it. Cloudflare's documented Preview flow
+has the same premise; keep the token scoped to this Worker. The pinned
+`wrangler-deploy-action` v3 runs cf for previews, dry runs, and production. It
+reads back the deployment to verify the exact version at 100%. Use
+`deploy-triggers: true` for production; dry-run and Preview keep it false. The
+action owns the beta CLI output contract; validate CLI and action upgrades
+together.
 
 Previews of closed PRs are not deleted. Cloudflare evicts the least recently
 deployed Preview once a Worker reaches its Preview limit, and this Worker has
@@ -134,16 +162,33 @@ no storage bindings whose data would outlive the PR. A closed PR's Preview
 only stays reachable at its unadvertised Preview URL until it is evicted.
 Revisit cleanup if the Worker gains storage bindings or secrets.
 
-Manage Custom Domain and route changes separately with suitable permissions. The
-public Custom Domain API advertises Workers Scripts Write; the scoped Individual
-Workers Editor token does not declare that grant. The pinned CLI uses different
-legacy endpoints whose token acceptance remains unverified. Do not replace
-version deployment with `cf deploy` without accounting for its trigger updates.
+The owner selected routine trigger reconciliation on 2026-11-11. The shared
+action checks Custom Domain changesets before publication and before trigger
+deployment, then verifies the resulting attachments. Conflicts and authorization
+errors stop the release. Keep the existing Worker-scoped credential; verify its
+actual legacy endpoint access and add only demonstrated necessary grants. The
+public account API permission table does not prove the legacy endpoint needs
+broad script rights. No new routes, schedules or bindings are introduced. Domain
+removal or modifying an existing attachment requires separately reviewed
+maintenance. Production concurrency remains the single-writer boundary;
+changeset checks are not atomic.
+
+The Worker container copies mise from `jdxcode/mise` on Docker Hub, the same
+image mise publishes to `ghcr.io/jdx/mise`. Renovate's Docker datasource only
+reads release timestamps from Docker Hub, so GHCR tags skipped the one-day
+release cooldown and moved ahead of the other mise pins, which failed the
+Dockerfile's `MISE_VERSION` check until the pins caught up. The owner chose
+Docker Hub on 2026-11-13 to keep the digest pin and the cooldown. mise pushes
+the Docker Hub tag shortly after publishing the GitHub release, so the image can
+still trail the pins for up to about an hour; the next Renovate run aligns them.
 
 ## Language
 
-Use English consistently for repository documentation, code comments, commit
-messages, and pull request titles and descriptions.
+Use English for everything published to GitHub: repository files, code comments,
+commit messages, branch names, and the titles, descriptions and comments of pull
+requests and issues. Do not translate existing content only to change its
+language. Preserve intentional localizations, locale-specific fixtures, quoted
+source text, and data whose exact wording is required for correctness.
 
 ## Generated Lockfiles
 
@@ -154,12 +199,174 @@ and run package binaries with Aube; the lockfile format does not select the
 local package manager.
 
 Use `aube install --lockfile-only` in the affected package after changing its
-manifest, then verify `aube install --frozen-lockfile` and commit the manifest
-and lockfile together. The package-local `.npmrc` files keep new lockfiles in
+manifest, then run any `mise run` task, which reinstalls through the deps
+provider (`aube install --frozen-lockfile`), and commit the manifest and
+lockfile together. The package-local `.npmrc` files keep new lockfiles in
 pnpm format. Do not run `aube import`, which would create a higher-precedence
 `aube-lock.yaml`.
 
-## Hostname Maintenance
+## Change Workflow
 
-See [hostname maintenance](worker/HOSTNAME-MAINTENANCE.md) for the separate
-manual plan/apply workflow and its current permission limits.
+- Keep one scope per pull request.
+- Branch from the latest `main`, or from a prerequisite PR's branch when
+  stacking under the global agent rules. Do not push to `main` directly.
+- Write commit messages and PR titles as Conventional Commits, for example
+  `feat(macos): disable display dimming on battery` or
+  `chore(deps): update dependency hk to v2.12.0`.
+- Pull requests are squash-merged. GitHub uses the PR title as the squash commit
+  subject only for multi-commit PRs; a single-commit PR keeps its commit
+  subject, and the commit body is the concatenated commit messages, not the PR
+  description. When merging, set the squash commit subject to the PR title.
+- Every PR not opened by Renovate, including documentation-only PRs, needs a
+  review by a reviewer that did not write the change (for an agent-authored PR,
+  a separate review agent) before merging. Address each finding and summarize
+  the review in the PR description.
+- Before merging, wait until every CI job has finished. The required `CI Check`
+  job runs only to fail when another job failed or was cancelled, so it shows as
+  skipped when everything passed. CodeQL is also required. Never skip, disable
+  or weaken a test or check to get CI green.
+- Do not write an ADR, code or a PR for a design still under discussion with the
+  owner. Propose it to the owner first and start only after explicit approval.
+- Branches of merged PRs are deleted automatically. Delete branches of closed or
+  abandoned PRs and other stale branches you created; leave `renovate/*`
+  branches to Renovate.
+- Do not merge a PR in a repository outside the six listed in
+  [Related Repositories](#related-repositories) unless the owner says to.
+- Merging to `main` deploys the Worker to production once CI passes (see [Worker
+  Maintenance](#worker-maintenance)). This repository has no releases.
+
+## Configuration Defaults
+
+Do not set a configuration option to the value its tool already uses. Leave it
+unset unless the repository needs a different value. This applies to every tool
+configuration here, including `.github/renovate.json5`, the `mise*.toml` files,
+`hk.pkl`, `tsconfig.json` and the configuration files this repository installs.
+Check the default in the tool's source at the version in use (see [External
+Tools](#external-tools)), not in its documentation.
+
+A value equal to the default is still needed when it overrides a different value
+from an extended preset or an earlier rule, for example a Renovate
+`packageRules` entry that restores a default changed by [the shared
+preset](https://github.com/risu729/renovate-config). Keep such a value and say
+in a comment what it overrides.
+
+The default must be the same in every tool version the repository allows, such
+as each mise version from `min_version`. When an older allowed version has a
+different default, raise the minimum in the same change or keep the value.
+The configuration files this repository installs, such as the global mise
+config, have no `min_version` of their own. Treat them as requiring the mise
+version in the root `mise.toml` and `unix/install.sh`.
+
+## Design Decisions
+
+Record every design decision in this repository. Nothing should live only in a
+chat, an issue thread or agent memory.
+
+- Large decisions get an ADR at `docs/adr/NNNN-kebab-case-title.md`, numbered
+  from `0001`, with Status, Context, Decision and Consequences sections. The
+  status of a new ADR is `Accepted (YYYY-MM-DD)`, since designs under discussion
+  are not written down yet. A replaced ADR stays in place with its status set to
+  `Superseded by NNNN`.
+- Smaller decisions go in the `docs/` page, README section or AGENTS.md section
+  that owns the behavior.
+- Rules for agents working on this repository live in this file. Global agent
+  rules live in `unix/home/.codex/AGENTS.md`, which mise links to
+  `~/.claude/CLAUDE.md` and Cursor. Do not add a repository-level `CLAUDE.md`.
+- Recorded decisions are the current design and stay in force until a change is
+  approved. They are not proof that the design is right: when a better design
+  exists, propose it with its reasoning.
+
+## External Tools
+
+This repository depends heavily on mise, hk, Renovate, Aube, Bun and
+Cloudflare's `cf` CLI. When their behavior matters and is unclear, read their
+source code at the version in use (`mise.toml`, `mise.lock`, the
+`unix/home/.config/mise/` configuration and the package lockfiles) instead of
+guessing or relying on documentation alone. Cite the file and line you relied
+on, as a permalink at the tag or commit of that version (or the npm package
+version when there is no tag), in the PR or document that depends on it.
+
+Every mise configuration here that installs a tool with the npm backend, as
+`npm:<package>` or through a registry shorthand that `mise.lock` resolves to
+`backend = "npm:..."` (such as `oxfmt`), also configures `node`. mise can
+install these packages without node (with its embedded aube by default) and
+uses node only when the configuration already has it
+([`get_dependencies`][mise-npm-deps]). The installed command still runs the
+package's script with the first `node` on PATH: the embedded aube writes a shim
+that runs `exec node <script>` ([`generate_posix_shim`][aube-posix-shim]), and
+bun links the script with its `#!/usr/bin/env node` shebang. Without node in
+the configuration the tool runs on whatever node the runner or machine has,
+which can be older than the package's `engines.node`.
+
+## Related Repositories
+
+These repositories are maintained together. The shared configuration
+repositories release independently; consumers pin a released version, and
+Renovate updates the pin.
+
+- [renovate-config](https://github.com/risu729/renovate-config) provides the
+  Renovate preset. Consumers extend it in `.github/renovate.json5`, for example
+  `extends: ["github>risu729/renovate-config#3.23.2"]`.
+- [hk-config](https://github.com/risu729/hk-config) provides hk `presets.pkl`
+  and `helpers.pkl`. Consumers amend and import them in `hk.pkl` by tagged URL,
+  for example
+  `https://raw.githubusercontent.com/risu729/hk-config/v3.1.0/presets.pkl`.
+- [tsconfigs](https://github.com/risu729/tsconfigs) provides the npm package
+  `@risu729/tsconfigs`. Consumers pin it in `package.json`, for example
+  `"@risu729/tsconfigs": "3.0.1"`, and extend it from `tsconfig.json`.
+- [wrangler-deploy-action](https://github.com/risu729/wrangler-deploy-action)
+  provides a GitHub Action that deploys prebuilt Cloudflare Workers with `cf`.
+  Like the shared configurations, it releases independently. Callers pin the
+  full commit SHA of a release with the tag as a comment, for example
+  `uses: risu729/wrangler-deploy-action@<release commit SHA> # v3.0.3`, and
+  Renovate updates the pin.
+
+[dotfiles](https://github.com/risu729/dotfiles) and
+[github-notification-cleanup][gnc] consume all three shared configurations, and
+both call wrangler-deploy-action. wrangler-deploy-action uses renovate-config
+and hk-config. The shared configuration repositories also consume each other:
+renovate-config uses hk-config and tsconfigs, tsconfigs uses renovate-config and
+hk-config, and hk-config uses renovate-config.
+
+The shared configuration repositories and wrangler-deploy-action also have
+consumers outside these six. Before changing one, follow its AGENTS.md.
+
+## Renovate Pull Requests
+
+Check open Renovate PRs in all six repositories listed above every day.
+
+Merge a Renovate PR by hand only when it is a major update, or a grouped PR
+containing one, that meets all of these conditions:
+
+- It needs no code or configuration change in this repository.
+- It brings no new feature that this repository would want to adopt.
+- It does not affect this repository, for example by changing the behavior of a
+  command, check or build output it relies on.
+
+Judge these from the release notes and changelog, and from the source at the
+new version when they are unclear, and follow the merge rules in
+[Change Workflow](#change-workflow). Do not merge any other Renovate PR by
+hand; Renovate automerges what its settings allow. When a major update fails a
+condition, do not change code for it; report to the owner what it would need.
+
+The [shared preset][preset] (consumers pin a release of it, so check the pinned
+tag when it differs from `main`) waits one day after a timestamped release
+(`minimumReleaseAge`), except for `risu729/**` and `@risu729/**` packages. It
+automerges minor, patch, pin, digest and lock file maintenance updates, and
+every update of mise itself, including majors, since mise uses CalVer. Renovate
+enables GitHub auto-merge on them, so GitHub merges each one once the required
+checks pass (Renovate's default `platformAutomerge: true`). A Renovate PR
+that stays open usually has a failing check or is a major update.
+
+When a Renovate PR fails, find the root cause instead of retrying. The same
+update often lands in several of the repositories at once, for example a shared
+dev tool such as hk, oxlint or mise. Check the same update in the other
+repositories, fix the cause once, and apply the same fix to every affected
+repository. When the cause is in a shared configuration repository, fix it there
+with a `fix:` or `feat:` commit so that a release is published; consumers
+receive it through the Renovate update of their pin.
+
+[preset]: https://github.com/risu729/renovate-config/blob/main/src/default.json5
+[gnc]: https://github.com/risu729/github-notification-cleanup
+[mise-npm-deps]: https://github.com/jdx/mise/blob/v2026.11.8/src/backend/npm.rs#L1039-L1046
+[aube-posix-shim]: https://github.com/aubepkg/aube/blob/v2.10.0/crates/aube-linker/src/sys.rs#L1093-L1124
