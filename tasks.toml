@@ -9,6 +9,7 @@ run = """
 hk \
   {% if usage.flaky %}--profile flaky {% endif %}\
   {% if usage.lint %}check{% else %}fix{% endif %} \
+  {% if env.GITHUB_ACTIONS is defined %}--github-annotations {% endif %}\
   --all --no-progress --no-fail-fast
 """
 description = "Run hk linters and formatters."
@@ -18,6 +19,7 @@ depends = ["test:bats", "worker:test"]
 description = "Run Bats and Worker tests once."
 
 ["test:bats"]
+output = "summary"
 tags = ["test"]
 # Sources select affected tests; explicit test runs must always execute.
 outputs = []

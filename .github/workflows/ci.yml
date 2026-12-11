@@ -85,6 +85,10 @@ jobs:
         run: mise run check --lint --flaky
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # Runs with the pinned mise, and also when the lint failed.
+      - name: Check global lockfiles
+        if: ${{ !cancelled() }}
+        run: bash tasks/verify/mise-lock
   mise-backends:
     name: Mise backends (${{ matrix.runner }})
     strategy:
@@ -118,7 +122,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     env:
-      MISE_ENABLE_TOOLS: aube,bats,bun,node
+      MISE_ENABLE_TOOLS: aube,bats,bun,hk,node
     permissions:
       contents: read # for checkout
     steps:
@@ -129,7 +133,7 @@ jobs:
       - name: Prepare repository tools
         uses: $/.github/actions/setup-mise
       - name: Run Bats tests
-        run: mise run test:bats
+        run: mise run --output interleave test:bats
   test-windows-packages:
     needs: changes
     if: ${{ needs.changes.outputs.windows == 'true' }}
@@ -300,6 +304,15 @@ jobs:
             ${{ case(github.event_name == 'pull_request', github.event.pull_request.head.sha,
             github.sha) }}
           MISE_LOG_LEVEL: ${{ case(runner.debug == '1', 'debug', 'info') }}
+      - name: Check Bash and Zsh navigation
+        if: ${{ matrix.profile == 'bare' }}
+        env:
+          MISE_ENABLE_TOOLS: bats
+        run: |-
+          command -v zsh >/dev/null
+          # Bootstrap already installed the root's pinned Bats in this trusted checkout.
+          cd "${HOME}/.ghr/github.com/risu729/dotfiles"
+          "${HOME}/.local/bin/mise" exec --no-deps -- bats tests/ghr-shell.bats
   test-worker:
     needs: changes
     name: Worker (Vitest)
@@ -326,7 +339,7 @@ jobs:
         # The Worker tasks need only the Worker dependencies, so skip the root ones.
         run: mise deps aube-worker
       - name: Run tests
-        run: mise run --no-deps worker:test
+        run: mise run --no-deps --output interleave worker:test
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Build Worker

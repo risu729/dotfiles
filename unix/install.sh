@@ -30,21 +30,6 @@ log_error() {
 # macOS ships BSD userland, so only flags common to GNU and BSD are used below.
 os="$(uname -s)"
 
-prepare_macos_tools() {
-	# git and the C toolchain are provided by the Xcode Command Line Tools
-	if ! xcode-select -p >/dev/null 2>&1; then
-		log_info "Installing Xcode Command Line Tools..."
-		# Fails when the installation dialog is already open
-		xcode-select --install || true
-		log_info "Accept the installation dialog. Waiting for it to finish..."
-		log_info "Without a dialog, install the Command Line Tools entry listed by softwareupdate --list in another terminal."
-		until xcode-select -p >/dev/null 2>&1; do
-			sleep 5
-		done
-		log_info "Xcode Command Line Tools installed."
-	fi
-}
-
 install_mise_binary() {
 	local install_path="$1"
 	local install_dir
@@ -69,14 +54,21 @@ install_mise_binary() {
 
 install_mise() {
 	case "${os}" in
-	Linux) ;;
-	Darwin) prepare_macos_tools ;;
+	Linux | Darwin) ;;
 	*)
 		log_error "Unsupported operating system: ${os}"
 		return 1
 		;;
 	esac
-	install_mise_binary "${HOME}/.local/bin/mise"
+	# shellcheck disable=SC2310 # Helpers explicitly propagate command failures.
+	install_mise_binary "${HOME}/.local/bin/mise" || return
+	if [[ ${os} == Darwin ]]; then
+		# git, which clones this repository, comes with the Xcode Command Line
+		# Tools. mise installs them with softwareupdate instead of the GUI dialog
+		# of `xcode-select --install`, and does nothing when they are present.
+		# `[bootstrap.macos] command_line_tools` keeps later bootstraps checking.
+		mise --no-config bootstrap macos command-line-tools apply || return
+	fi
 }
 
 # Trust repository-local platform/profile configs and bootstrap fragments.
@@ -172,7 +164,7 @@ main() {
 
 	# mise reads the profile as its environment, which selects `mise.personal.toml`
 	# and the `profile = "personal"` dotfile variants. The bootstrap renders it into
-	# `~/.config/mise/miserc.toml`, so later runs keep the profile without this.
+	# `~/.config/mise/miserc.local.toml`, so later runs keep the profile without this.
 	if [[ -n ${profile} ]]; then
 		log_info "Using the ${profile} profile."
 		export MISE_ENV="${profile}"

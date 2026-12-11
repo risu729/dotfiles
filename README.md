@@ -72,8 +72,10 @@ Run in a terminal:
 bash <(curl -fsSL https://dot.risunosu.com/mac)
 ```
 
-Accept the Xcode Command Line Tools installation dialog if prompted. The
-installer sets up mise, desktop apps, system preferences, and shared dotfiles.
+When the Xcode Command Line Tools are missing, the installer installs them
+with `softwareupdate` after asking for your password; this can take several
+minutes. The installer sets up mise, desktop apps, system preferences, and
+shared dotfiles.
 Homebrew itself is not required. Log out and back in for keyboard, mouse, and
 scrolling preferences to take effect.
 
@@ -123,6 +125,54 @@ and `DOTFILES_REF` for the same options:
 DOTFILES_PROFILE=personal DOTFILES_REF=main bash unix/install.sh
 ```
 
+## On-Demand Tools and Offline Use
+
+Optional global and personal CLI tools use mise's
+[lazy installation](https://mise.jdx.dev/dev-tools/shims.html#lazy-tools): setup
+creates command shims, and the first invocation downloads the locked tool.
+Normal `mise install` skips these tools. Shell startup tools, runtimes, backend
+prerequisites, bootstrap integrations and repository check tools remain eager.
+Personal tools are still selected only by the personal profile.
+
+Before going offline, provision all tools for the saved profile from your home
+directory, outside any project that might override the global declarations:
+
+```bash
+mise --cd "$HOME" install --include-lazy --locked
+```
+
+To provision the personal profile explicitly, add `-E personal` before
+`install`. This installs mise tools; it does not cache future dependency
+downloads, apps or Git repositories. To install just one deferred tool, use
+`mise install glab`, for example, with the personal profile active. After
+manually changing a lazy configuration, run `mise reshim` to refresh its command
+shims.
+
+## Tool Installation Layout
+
+Repository bootstrap and shared global tools use mise's experimental
+[identity install layout](https://mise.jdx.dev/dev-tools/install-layout.html).
+New installations distinguish backend, platform, install options, and locked
+artifacts or dependency graphs, so variants of the same tool version can
+coexist. Use `mise where`, `mise which`, or `mise exec` to find the selected
+installation; a hardcoded version path follows only its most recently installed
+variant. Rust, dotnet, and `http:` tools retain their backend's existing layout.
+
+Existing installations stay in place. To inspect an optional migration, run
+`mise installs migrate --dry-run` outside projects, then migrate selected tools
+with `mise installs migrate node`, for example, while they are not in use.
+Migration reinstalls tools when possible and can otherwise relocate their
+existing files behind a version link. Bootstrap does not migrate them
+automatically.
+
+Keep `installs/.mise/` with the installs directory when backing it up. Windows
+also needs the separate `i/` install store. The experimental catalog format may
+change between mise releases. To return to legacy installs, set
+`install_layout = "legacy"` in both [repository settings](mise.toml) and
+[global settings](unix/home/.config/mise/config.toml) (or temporarily export
+`MISE_INSTALL_LAYOUT=legacy`). Existing hashed directories remain; older mise
+versions may need tools reinstalled to select the intended variant.
+
 ## Customization
 
 Shared packages, macOS preferences and bootstrap hooks are in
@@ -133,6 +183,22 @@ Shared packages, macOS preferences and bootstrap hooks are in
 [`mise.linux.toml`](mise.linux.toml) and [`mise.macos.toml`](mise.macos.toml).
 Personal additions are in [`mise.personal.toml`](mise.personal.toml). Edit these
 when adapting the setup for your own machines.
+
+Dotfile groups own their file overrides as well as their directory trees. The
+`codex` group includes shared, MCP, and Windows config merges; `config` includes
+the shared discovery template, machine-local profile merge, and personal/OS
+variants. The `local` group includes Linux launchers and desktop integration.
+All groups apply by default. To select complete groups, set this in
+machine-local mise config:
+
+```toml
+[bootstrap]
+dotfile_groups = ["codex", "config"]
+```
+
+Entries outside group targets, such as SSH and Claude
+Code settings, still apply independently. Deselecting a group leaves its files
+and merged keys in place; it stops applying that group on later runs.
 
 On macOS, machine-local Claude Code credentials can go in
 `/Library/Application Support/ClaudeCode/managed-settings.d/*.json`; the
