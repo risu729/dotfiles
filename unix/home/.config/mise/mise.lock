@@ -1681,10 +1681,13 @@ url = "https://github.com/johnkerl/miller/releases/download/v6.22.0/miller-6.22.
 url_api = "https://api.github.com/repos/johnkerl/miller/releases/assets/589277818"
 
 [[tools.mitmproxy]]
-version = "12.2.3"
+version = "12.3.1"
 backend = "pypi:mitmproxy"
 specifiers = ["latest"]
-uv = { path = "locks/mitmproxy/12.2.3", digest = "sha256:7a941ca8c98e0bf83f4c2fa8cc833a9774865e154a0850399a968367127f225a" }
+uv = { path = "locks/mitmproxy/12.3.1~402915c3", digest = "sha256:57e5c82e9f73d80b116c96629cbc3c4c6288860dd34fc2366075004defacadb6" }
+
+[tools.mitmproxy.options]
+python = "3.14"
 
 [[tools.mr-boxington]]
 version = "1.22.0"
@@ -1979,13 +1982,14 @@ url = "https://github.com/pypa/pipx/releases/download/1.17.12/pipx.pyz"
 url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/619690377"
 
 [[tools."pipx:markitdown"]]
-version = "0.1.8"
+version = "0.1.10"
 backend = "pipx:markitdown"
 specifiers = ["latest"]
-uv = { path = "locks/pipx-markitdown/0.1.8~e670cd0e", digest = "sha256:9f70a824541ff11ecfed2771669dc41ba50200b7c478c0093a57594f1d93b085" }
+uv = { path = "locks/pipx-markitdown/0.1.10~874b93ed", digest = "sha256:f22b9d44d7043d6d171778cc344682c5545a6e8c63213cfff82de52a8206135f" }
 
 [tools."pipx:markitdown".options]
 extras = "pdf,docx,pptx,xlsx"
+python = "3.14"
 with = """["onnxruntime>=1.31.0; python_version >= '3.14' and sys_platform != 'win32'"]"""
 
 [[tools.pitchfork]]
@@ -2114,6 +2118,46 @@ version = "3.9.10"
 aube = { path = "locks/prettier/3.9.10", digest = "sha256:0a52cf3e98ebe971f9f0c338c08e668756d290a8d14fe3fd308251084fba1522" }
 backend = "npm:prettier"
 specifiers = ["latest"]
+
+[[tools.python]]
+version = "3.15.3"
+backend = "core:python"
+specifiers = ["latest"]
+
+[tools.python."platforms.linux-arm64"]
+checksum = "sha256:55653115ec673794ad91536ff7f2b1dbf12dc9094fb9fe980b9528b8d434a96c"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3+20261208-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-arm64-musl"]
+checksum = "sha256:c5a3e10023d06d3ee54f601f53ac2f5d15cee6a8ed676cfab91cda42e81ae4e5"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3+20261208-aarch64-unknown-linux-musl-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-x64"]
+checksum = "sha256:c2c2993b2596ecab4aeee241a61d3aa52b0420782604b3dfac499c0aa8942323"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3+20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-x64-baseline"]
+checksum = "sha256:c2c2993b2596ecab4aeee241a61d3aa52b0420782604b3dfac499c0aa8942323"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3+20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-x64-musl"]
+checksum = "sha256:3fdba376d1c5e69d5dfe268d6e8eaac590a841e62c2f7901a132da8eccd4411d"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3+20261208-x86_64-unknown-linux-musl-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:3fdba376d1c5e69d5dfe268d6e8eaac590a841e62c2f7901a132da8eccd4411d"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3+20261208-x86_64-unknown-linux-musl-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.macos-arm64"]
+checksum = "sha256:3ea2087f4c0a453f4978acebe3376e210fff5d43bda11d33e9d5fa32e24da7a0"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3+20261208-aarch64-apple-darwin-install_only_stripped.tar.gz"
+provenance = "github-attestations"
 
 [[tools.python]]
 version = "3.14.8"
