@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#MISE description="Check that the installed-global lockfiles match their configuration, for both profiles."
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+mise=$(command -v mise)
+temporary=$(mktemp -d)
+trap 'rm -rf "${temporary}"' EXIT
+
+# Check the repository's global configuration only: the caller's profile,
+# global config, filters, or locked scopes must not change what is checked.
+for variable in "${!MISE_@}"; do
+	unset "${variable}"
+done
+export HOME="${temporary}/home"
+export XDG_CONFIG_HOME="${HOME}/.config" XDG_DATA_HOME="${HOME}/.local/share"
+export XDG_CACHE_HOME="${HOME}/.cache" XDG_STATE_HOME="${HOME}/.local/state"
+export MISE_AUTO_ENV=true MISE_DISABLE_UPDATE_WARNING=1 NO_COLOR=1
+# CONFIG_DIR loads config.personal.toml and platform siblings as well; a
+# GLOBAL_CONFIG_FILE override would silently omit those configurations.
+export MISE_CONFIG_DIR="${root}/unix/home/.config/mise"
+mkdir -p "${temporary}/project"
+
+for lockfile in mise.lock mise.personal.lock; do
+	if [[ ! -s ${MISE_CONFIG_DIR}/${lockfile} ]]; then
+		printf 'Missing lockfile: unix/home/.config/mise/%s\n' "${lockfile}" >&2
+		exit 1
+	fi
+done
+
+check() {
+	local profile=$1 report lockfile
+	shift
+	printf 'Checking global lockfiles (%s profile).\n' "${profile:-bare}"
+	# `--check` runs offline and resolves `latest` from the lockfile; it never
+	# looks up newer releases, so only a configuration change can fail it.
+	if ! report=$(MISE_ENV="${profile}" "${mise}" --cd "${temporary}/project" lock --check --global 2>&1); then
+		printf '%s\n' "${report}" >&2
+		printf 'Run MISE_CONFIG_DIR=unix/home/.config/mise mise lock --global (add MISE_ENV=personal for the personal profile) and commit the lockfiles.\n' >&2
+		return 1
+	fi
+	# A configuration that fails to load locks nothing and also exits zero.
+	# Require each expected lockfile's explicit result, and no warnings.
+	for lockfile in "$@"; do
+		if ! grep -Fq "${MISE_CONFIG_DIR}/${lockfile} is up to date (" <<<"${report}" || grep -q 'WARN' <<<"${report}"; then
+			printf '%s\n' "${report}" >&2
+			printf 'Expected a clean result for unix/home/.config/mise/%s.\n' "${lockfile}" >&2
+			return 1
+		fi
+	done
+	# Keep the per-entry listing out of the log.
+	grep -v '^  ' <<<"${report}"
+}
+
+status=0
+# check handles failures explicitly so both profiles are reported.
+# shellcheck disable=SC2310
+check '' mise.lock || status=1
+# shellcheck disable=SC2310
+check personal mise.personal.lock mise.lock || status=1
+exit "${status}"

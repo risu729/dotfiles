@@ -36,6 +36,7 @@ with this setting.
 | Lint without fixes              | `mise run check --lint`          |
 | Check selected files            | `mise exec -- hk check <files>`  |
 | Check current registry backends | `mise run verify:mise-backends`  |
+| Check the global lockfiles      | `mise run verify:mise-lock`      |
 | Bats shell regressions          | `mise run test:bats`             |
 | Worker tests                    | `mise run worker:test`           |
 | Both test suites                | `mise run test`                  |
@@ -48,6 +49,16 @@ migration. Explicit backend choices remain intentional overrides. Update the
 appropriate scope with `mise backends switch` (or `--global` for the installed
 global configuration), repeat with `-E personal`, and commit the generated
 lockfiles. Run the check again to confirm there are no remaining migrations.
+
+The global lockfile check runs `mise lock --check --global` on the
+installed-global configuration, for bare and personal profiles, in the Lint job
+with the pinned mise. It fails when a locked install would reject
+`unix/home/.config/mise/mise.lock` or `mise.personal.lock`, for example after a
+tool or tool option changed without relocking. It runs offline and resolves
+`latest` from the lockfile, so newer upstream releases never fail it; Renovate's
+lock file maintenance bumps them. Relock with
+`MISE_CONFIG_DIR=unix/home/.config/mise mise lock --global`, then again with
+`MISE_ENV=personal`.
 
 Worker tests fetch installer scripts from GitHub at the checked-out commit;
 that commit must be pushed before running them. Bats tests use local fixtures.
