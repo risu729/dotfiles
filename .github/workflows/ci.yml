@@ -282,7 +282,7 @@ jobs:
         if: ${{ matrix.profile == 'bare' }}
         env:
           MISE_ENABLE_TOOLS: bats
-        run: |
+        run: |-
           command -v zsh >/dev/null
           # Bootstrap already installed the root's pinned Bats in this trusted checkout.
           cd "${HOME}/.ghr/github.com/risu729/dotfiles"
