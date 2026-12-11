@@ -155,6 +155,9 @@ mr-boxington = "latest"
 experimental = true
 lockfile = true
 minimum_release_age = "3h"
+# Keep replaced installs for a week instead of a day; auto_prune is on by default.
+# Tracked configs and running processes also protect them.
+upgrade.prune_after = "7d"
 cargo.binstall_native = true
 # Prebuilt binaries from cargo-quickinstall instead of compiling, which also
 # needs no working C toolchain (a too-new Command Line Tools SDK broke linking).
