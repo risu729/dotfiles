@@ -1,19 +1,25 @@
 # ref: https://mise.jdx.dev/configuration/environments.html
-# Loaded with `MISE_ENV=personal` only, which `miserc.toml` sets on machines
+# Loaded with `MISE_ENV=personal` only, which `miserc.local.toml` sets on machines
 # bootstrapped with `-E personal`. Locked by `mise.personal.lock`.
 
 [tools]
+# Optional personal commands install on first use. The WSL SSH agent stays eager
+# for shell startup; Cursor stays eager so its install precedes local self-updates.
+# Backend runtimes remain in config.toml.
 # cli tools
-bitwarden = "latest"
-glab = "latest"
+bitwarden = { version = "latest", lazy = true }
+glab = { version = "latest", lazy = true }
 "aqua:mame/wsl2-ssh-agent" = { version = "latest", os = ["linux"] }
-"github:risu729/kuebiko" = { version = "latest", minimum_release_age = "0s" }
-"github:risu729/biwa" = { version = "latest", minimum_release_age = "0s" }
-"github:risu729/mikoto" = { version = "latest", minimum_release_age = "0s" }
+# kuebiko and mikoto publish no Linux arm64 builds; biwa does. Each release
+# workflow attests its assets from the given version on, so a release without
+# GitHub attestations fails to install instead of installing unchecked.
+"github:risu729/kuebiko" = { version = "latest", minimum_release_age = "0s", lazy = true, lazy_bins = ["kuebiko"], os = ["linux/x64", "macos/arm64"], attestations_since = "1.0.1" }
+"github:risu729/biwa" = { version = "latest", minimum_release_age = "0s", lazy = true, lazy_bins = ["biwa"], attestations_since = "0.1.0" }
+"github:risu729/mikoto" = { version = "latest", minimum_release_age = "0s", lazy = true, lazy_bins = ["mikoto"], os = ["linux/x64", "macos/arm64"], attestations_since = "1.0.0" }
 # resend dropped npm provenance from 6.18.1 onward while its release automation is
 # reworked, which trips aube's no-downgrade trust policy.
 # ref: https://github.com/resend/resend-node/issues/1061
-"npm:resend-cli" = { version = "latest", allow_builds = ["esbuild"], trust_policy_excludes = [
+"npm:resend-cli" = { version = "latest", lazy = true, lazy_bins = ["resend"], allow_builds = ["esbuild"], trust_policy_excludes = [
 	"resend@>=6.18.1",
 ] }
 
@@ -21,10 +27,10 @@ glab = "latest"
 cursor-agent = { version = "latest", minimum_release_age = "0s" }
 
 # uni tools
-typst = "latest"
+typst = { version = "latest", lazy = true }
 
 # mise development
-gcloud = "latest"
+gcloud = { version = "latest", lazy = true }
 
 # Cursor Agent self-updates into ~/.local/share/cursor-agent and relinks
 # ~/.local/bin/{agent,cursor-agent}. The global PATH ordering keeps mise first;

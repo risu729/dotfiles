@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import { resolve } from "node:path";
+import path from "node:path";
 import { platform } from "node:process";
 
 import { $, env, spawn } from "bun";
@@ -116,8 +116,8 @@ const main = async (): Promise<void> => {
 		await ensureGitHubTokenScopes();
 	} finally {
 		// Reset gh config because it is formatted differently by gh cli
-		const ghConfigPath = resolve(import.meta.dirname, "./home/.config/gh/config.yml");
-		await $`git checkout -- ${ghConfigPath}`.cwd(resolve(import.meta.dirname, "..")).quiet();
+		const ghConfigPath = path.resolve(import.meta.dirname, "./home/.config/gh/config.yml");
+		await $`git checkout -- ${ghConfigPath}`.cwd(path.resolve(import.meta.dirname, "..")).quiet();
 	}
 };
 await main();

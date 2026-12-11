@@ -5,14 +5,15 @@ min_version = "2026.12.6"
 [vars]
 PS_SCRIPT_ANALYZER_VERSION = "1.25.0"
 
+# Keep tools here: conf.d tools own .config/mise/mise.lock instead.
 [tools]
 bun = "1.4.5"
 aube = "v2.11.3"
 node = "26.15.0"
 github-cli = "2.106.1"
 hk = "2.16.0"
-oxlint = "1.72.0"
-oxfmt = "0.74.0"
+oxlint = "1.97.0"
+oxfmt = "0.82.0"
 jactionlint = "v2.7.1"
 ghalint = "1.6.0"
 pinact = "5.0.2"
@@ -32,15 +33,16 @@ bats = "1.14.0"
 
 [settings]
 experimental = true
+install_layout = "identity"
 lockfile = true
 # Git hooks use `mise exec`; installing missing global tools must not block commits.
+# Lazy global tools help, but unrelated NON-lazy tools still trigger downloads.
 # Install required development tools explicitly with `mise install`.
 exec_auto_install = false
+# Retain the last piped task output for replay after compact test summaries.
+task.logs = true
 # Group roots resolve from the source tree in this repository.
-dotfiles.root = "unix/home"
-
-[settings.npm]
-package_manager = "aube"
+dotfiles.root = "{{ config_root }}/unix/home"
 
 # Use a custom name: the built-in aube provider requires aube-lock.yaml.
 [deps.aube-root]
@@ -68,335 +70,57 @@ depends = ["worker:generate:types"]
 [task_config]
 includes = ["tasks.toml", "tasks", "worker/tasks.toml"]
 
-# Hooks are Tera templates, so Linux-only steps are skipped on other platforms
-# and my own infrastructure is only set up with the personal profile.
-[bootstrap.hooks.pre-packages]
-run = '''
-{% if os() == "linux" %}
-# Persist passwordless sudo and replace the legacy repository symlink if present.
-sudo mkdir --parents /etc/sudoers.d
-sudoers_path=/etc/sudoers.d/01-users-nopasswd
-sudoers_temporary_path=/etc/sudoers.d/.01-users-nopasswd.tmp
-printf '%s\n' 'ALL ALL=(ALL:ALL) NOPASSWD: ALL' |
-  sudo tee "${sudoers_temporary_path}" >/dev/null
-sudo chmod 0440 "${sudoers_temporary_path}"
-sudo mv --force "${sudoers_temporary_path}" "${sudoers_path}"
-
-sudo install --directory --mode=0755 /etc/apt/keyrings
-
-arch=$(dpkg --print-architecture)
-# shellcheck source=/dev/null
-codename=$(. /etc/os-release && echo "${UBUNTU_CODENAME:-${VERSION_CODENAME}}")
-
-# ref: https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository
-curl --fail-with-body --silent --show-error --location https://download.docker.com/linux/ubuntu/gpg |
-  sudo tee /etc/apt/keyrings/docker.asc >/dev/null
-echo "deb [arch=${arch} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${codename} stable" |
-  sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
-{% endif %}
-{% if os() == "linux" and mise_env is defined and "personal" in mise_env %}
-# ref: https://pkg.cloudflare.com/
-curl --fail-with-body --silent --show-error --location https://pkg.cloudflare.com/cloudflare-main.gpg |
-  sudo tee /etc/apt/keyrings/cloudflare-main.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main" |
-  sudo tee /etc/apt/sources.list.d/cloudflared.list >/dev/null
-# ref: https://www.google.com/linuxrepositories/
-# The package's postinst writes this same file for the same source, so nothing
-# conflicts once it is installed. The key is inlined because the postinst
-# installs its own keyring and gpg may be missing before bootstrap.
-{
-  cat <<'SOURCES'
-X-Repolib-Name: Google Chrome
-Types: deb
-URIs: https://dl.google.com/linux/chrome-stable/deb/
-Suites: stable
-Components: main
-Architectures: amd64
-Signed-By:
-SOURCES
-  curl --fail-with-body --silent --show-error --location https://dl.google.com/linux/linux_signing_key.pub |
-    sed -e 's/^$/./' -e 's/^/ /'
-} | sudo tee /etc/apt/sources.list.d/google-chrome.sources >/dev/null
-{% endif %}
-'''
-
-[bootstrap.hooks.post-packages]
-run = '''
-{% if os() == "linux" %}
-username=$(whoami)
-if ! groups "${username}" | grep --quiet --word-regexp docker; then
-  sudo usermod --append --groups docker "${username}"
-fi
-
-{% endif %}
-{% if os() == "linux" and mise_env is defined and "personal" in mise_env %}
-username=$(whoami)
-dotfiles_root=$(git rev-parse --show-toplevel)
-sudo install --mode=0644 \
-  "${dotfiles_root}/unix/systemd/wsl-cloudflare-ip.service" \
-  /etc/systemd/system/wsl-cloudflare-ip.service
-sudo install --directory --mode=0755 /etc/ssh/sshd_config.d
-sudo install --mode=0644 \
-  "${dotfiles_root}/unix/ssh/ca.pub" \
-  /etc/ssh/ca.pub
-sudo install --mode=0644 \
-  "${dotfiles_root}/unix/ssh/10-cloudflare-access.conf" \
-  /etc/ssh/sshd_config.d/10-cloudflare-access.conf
-
-if [ -d /run/systemd/system ]; then
-  sudo loginctl enable-linger "${username}"
-  sudo systemctl daemon-reload
-  sudo systemctl enable --now wsl-cloudflare-ip.service
-  sudo /usr/sbin/sshd -t
-  sudo systemctl enable --now ssh.service
-  sudo systemctl reload ssh.service
-fi
-{% endif %}
-'''
-
-[bootstrap.hooks.post-dotfiles]
-run = '''
-{% if os() == "linux" %}
-sudo update-desktop-database
-bash "{{ config_root }}/unix/codex/migrate-system-config.sh"
-{% endif %}
-'''
-
-[bootstrap.hooks.post-defaults]
-run = '''
-{% if os() == "macos" %}
-/bin/sh "{{ config_root }}/macos/disable-auto-brightness.sh"
-/bin/bash "{{ config_root }}/macos/disable-battery-dimming.sh"
-/bin/bash "{{ config_root }}/macos/setup-kanata.sh"
-{% endif %}
-'''
-
-[bootstrap.hooks.post-tools]
-run = '''
-mise exec -- gh extension install github/gh-stack --force
-
-for integration in claude codex; do
-  mise exec -- herdr integration install "${integration}"
-done
-
-'''
-
-[bootstrap.hooks.final]
-run = '''
-if [ -t 0 ] && [ -t 1 ]; then
-  dotfiles_root=$(git rev-parse --show-toplevel)
-  if ! mise exec -- bash -i -c "${dotfiles_root}/unix/setup-git.ts"; then
-    echo "Git setup failed; run unix/setup-git.ts manually if needed." >&2
-  fi
-fi
-'''
-
-# macOS preferences. They are inert on Linux and can be applied alone with
-# `mise bootstrap macos defaults apply`.
-[bootstrap.settings.macos.defaults.NSGlobalDomain]
-# Disable natural scrolling.
-"com.apple.swipescrolldirection" = false
-# Mouse tracking speed.
-"com.apple.mouse.scaling" = 2.5
-# Mouse scroll speed.
-"com.apple.scrollwheel.scaling" = 1.0
-# Disable user interface sound effects.
-"com.apple.sound.uiaudio.enabled" = 0
-# Always show filename extensions.
-AppleShowAllExtensions = true
-# Disable text substitutions that corrupt pasted code and commands.
-NSAutomaticDashSubstitutionEnabled = false
-NSAutomaticPeriodSubstitutionEnabled = false
-NSAutomaticQuoteSubstitutionEnabled = false
-# Keyboard navigation: move focus between all controls with Tab.
-AppleKeyboardUIMode = 2
-# Kanata switches input sources through Control-Space.
-TISRomanSwitchState = 0
-# Expand save dialogs by default.
-NSNavPanelExpandedStateForSaveMode = true
-NSNavPanelExpandedStateForSaveMode2 = true
-
-[bootstrap.settings.macos.defaults."com.apple.WindowManager"]
-# Tile windows without margins.
-EnableTiledWindowMargins = false
-
-[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
-# Do not write .DS_Store files to network volumes.
-DSDontWriteNetworkStores = true
-
-[bootstrap.settings.macos.defaults."com.apple.finder"]
-# Search the current folder instead of the whole Mac.
-FXDefaultSearchScope = "SCcf"
-# Show the full POSIX path in the window title.
-_FXShowPosixPathInTitle = true
-
-[bootstrap.settings.macos.defaults."com.apple.screencapture"]
-# macOS falls back to the Desktop when the directory is missing.
-location = "~/Pictures/Screenshots"
-# Capture windows without the drop shadow.
-disable-shadow = true
-
-[bootstrap.settings.macos.dock]
-show_recents = false
-# Do not rearrange Spaces based on most recent use.
-mru_spaces = false
-
-[bootstrap.settings.macos.finder]
-show_all_files = true
-show_pathbar = true
-show_status_bar = true
-preferred_view_style = "list"
-show_extensions_warning = false
-save_new_documents_to_cloud = false
-
-[bootstrap.settings.macos.keyboard]
-# Use F1, F2, etc. as standard function keys.
-fn_state = true
-# Fastest repeat rate and shortest delay offered by System Settings.
-key_repeat = 2
-initial_key_repeat = 15
-# Repeat held keys instead of showing the accent menu.
-press_and_hold = false
-automatic_capitalization = false
-automatic_spelling_correction = false
-
-[bootstrap.packages]
-"apt:bubblewrap" = "latest"
-"apt:build-essential" = "latest"
-"apt:clang" = "latest"
-"apt:clangd" = "latest"
-"apt:clang-format" = "latest"
-"apt:cmake" = "latest"
-"apt:containerd.io" = "latest"
-"apt:desktop-file-utils" = "latest"
-"apt:docker-buildx-plugin" = "latest"
-"apt:docker-ce" = "latest"
-"apt:docker-ce-cli" = "latest"
-"apt:docker-compose-plugin" = "latest"
-"apt:ffmpeg" = "latest"
-"apt:gdb" = "latest"
-"apt:graphviz" = "latest"
-# PowerShell (.NET) aborts without ICU, which the Ubuntu 26.04 WSL image lacks.
-# The -dev package pulls in whichever libicuNN the release ships.
-"apt:libicu-dev" = "latest"
-"apt:libssl-dev" = "latest"
-"apt:llvm" = "latest"
-"apt:openssh-server" = "latest"
-"apt:parallel" = "latest"
-"apt:pkg-config" = "latest"
-"apt:strace" = "latest"
-"apt:xdg-utils" = "latest"
-"apt:zip" = "latest"
-# macOS packages. mise installs them itself, so Homebrew is not required.
-# btop has no macOS release in any mise backend, so `[tools]` in the global
-# config skips it there.
-"brew:btop" = { os = "macos" }
-# A current git instead of the one bundled with the Xcode Command Line Tools.
-"brew:git" = { os = "macos" }
-# These app casks declare auto_updates=true. Adopt existing bundles in place;
-# only enable adoption for self-updating app casks when adding more apps.
-"brew-cask:claude" = { os = "macos", adopt = true }
-# The ChatGPT app replaced the discontinued Codex desktop app (`codex-app`).
-"brew-cask:chatgpt" = { os = "macos", adopt = true }
-"brew-cask:ghostty" = { os = "macos", adopt = true }
-"brew-cask:google-chrome@beta" = { os = "macos", adopt = true }
-"brew-cask:slack" = { os = "macos", adopt = true }
-"brew-cask:visual-studio-code@insiders" = { os = "macos", adopt = true }
-# Zoom self-updates too, but pkg installers do not use app-bundle adoption.
-"brew-cask:zoom" = { os = "macos" }
-# Logi Options+ self-updates and runs its installer with sudo; no app to adopt.
-"brew-cask:logi-options+" = { os = "macos" }
-
-[bootstrap.repos]
-# The installer clones this repo when it is missing, then delegates updates to
-# mise, which refuses to touch a dirty worktree, a mismatched origin, or a
-# detached HEAD. Personal repositories are declared in `mise.personal.toml`.
-"~/.ghr/github.com/risu729/dotfiles" = { url = "https://github.com/risu729/dotfiles.git" }
-
-# Named groups apply by default. Standalone entries retain profile and OS variants.
+# Keep sources here: relative paths are based on the declaring config directory.
+# Named groups apply by default and own their overrides and merged settings.
 [dotfile_groups.codex]
 root = ".codex"
 target = "~/.codex"
-mode = "symlink-each"
 
-# The walks exclude paths with standalone profile, OS or template entries.
+[dotfile_groups.codex.entries]
+# Keep application-owned settings and state while managing our shared/MCP keys.
+"~/.codex/config.toml/shared" = { source = "../../codex/config.toml", merge = true }
+"~/.codex/config.toml/mcp" = { source = "../../codex/mcp.toml", merge = true }
+
 [dotfile_groups.config]
 root = ".config"
 target = "~/.config"
-mode = "symlink-each"
-exclude = ["biwa", "*.gitconfig", "mimeapps.list", "*.tera", "pitchfork"]
+
+# Group entries are cut out of the walk, including their inferred .tera sources.
+[dotfile_groups.config.entries]
+"~/.config/biwa" = { variants = [{ profile = "personal" }] }
+"~/.config/git/personal.gitconfig" = { variants = [{ profile = "personal" }] }
+"~/.config/git/unsw.gitconfig" = { variants = [{ profile = "personal" }] }
+"~/.config/mimeapps.list" = { variants = [{ os = "linux" }] }
+# Discovery defaults are shared; only the selected profile is merged locally.
+"~/.config/mise/miserc.toml" = { mode = "template" }
+"~/.config/mise/miserc.local.toml/profile" = { source = "mise/miserc.local.toml.tera", merge = true, template = "tera" }
+# Automatic agent updates own local lock entries, never the shared tool lock.
+"~/.config/mise/config.local.toml/agent-updates" = { source = "../../mise/agent-updates.toml", merge = true }
+# The supervisor user and daemon paths are specific to the personal WSL machine.
+"~/.config/pitchfork" = { variants = [{ os = "linux", profile = "personal" }] }
 
 [dotfile_groups.ghr]
 root = ".ghr"
 target = "~/.ghr"
-mode = "symlink-each"
 
 [dotfile_groups.local]
 root = ".local"
 target = "~/.local"
-mode = "symlink-each"
-exclude = ["code", "wsl-open", "applications", "bash-completion"]
 
-# An entry without `variants` applies everywhere. An `os` variant restricts it to
-# one platform and `profile = "personal"` to machines bootstrapped with
-# `-E personal`; an entry whose variants do not match is skipped.
+[dotfile_groups.local.entries]
+"~/.local/bin/code" = { variants = [{ os = "linux" }] }
+"~/.local/bin/wsl-open" = { variants = [{ os = "linux" }] }
+"~/.local/share/applications" = { variants = [{ os = "linux" }] }
+"~/.local/share/bash-completion" = { variants = [{ os = "linux" }] }
+
+# Entries outside group targets apply whichever groups the machine selects.
 [dotfiles]
-# Merge shared settings and MCP keys; retain unrelated client settings and state.
 "~/.claude.json/mcp" = { source = "unix/claude/mcp.json", merge = true }
-"~/.codex/config.toml/shared" = { source = "unix/codex/config.toml", merge = true }
-"~/.codex/config.toml/mcp" = { source = "unix/codex/mcp.toml", merge = true }
 "~/.bashrc" = { source = "unix/home/.bashrc", variants = [{ os = "linux" }] }
 "~/.claude/CLAUDE.md" = "unix/home/.codex/AGENTS.md"
 "~/.claude/settings.json" = { source = "unix/home/.claude/settings.json", mode = "template" }
 "~/.cursor/rules/global/RULE.md" = "unix/home/.codex/AGENTS.md"
 "~/.hushlogin" = "unix/home/.hushlogin"
-
-[dotfiles."~/.config/biwa"]
-source = "unix/home/.config/biwa"
-mode = "symlink-each"
-variants = [{ profile = "personal" }]
-
-[dotfiles."~/.config/git/personal.gitconfig"]
-source = "unix/home/.config/git/personal.gitconfig"
-variants = [{ profile = "personal" }]
-
-[dotfiles."~/.config/git/unsw.gitconfig"]
-source = "unix/home/.config/git/unsw.gitconfig"
-variants = [{ profile = "personal" }]
-
-[dotfiles."~/.config/mimeapps.list"]
-source = "unix/home/.config/mimeapps.list"
-variants = [{ os = "linux" }]
-
-# `env` in miserc selects the profile for every later mise invocation, so the
-# file is rendered from the profile that bootstrapped the machine.
-[dotfiles."~/.config/mise/miserc.toml"]
-source = "unix/home/.config/mise/miserc.toml.tera"
-mode = "template"
-
-# The supervisor user and daemon paths are specific to the personal WSL machine.
-[dotfiles."~/.config/pitchfork"]
-source = "unix/home/.config/pitchfork"
-mode = "symlink-each"
-variants = [{ os = "linux", profile = "personal" }]
-
-[dotfiles."~/.local/bin/code"]
-source = "unix/home/.local/bin/code"
-variants = [{ os = "linux" }]
-
-[dotfiles."~/.local/bin/wsl-open"]
-source = "unix/home/.local/bin/wsl-open"
-variants = [{ os = "linux" }]
-
-[dotfiles."~/.local/share/applications"]
-source = "unix/home/.local/share/applications"
-mode = "symlink-each"
-variants = [{ os = "linux" }]
-
-[dotfiles."~/.local/share/bash-completion"]
-source = "unix/home/.local/share/bash-completion"
-mode = "symlink-each"
-variants = [{ os = "linux" }]
 
 [dotfiles."~/.selected_editor"]
 source = "unix/home/.selected_editor"

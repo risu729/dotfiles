@@ -1,0 +1,84 @@
+# ref: https://mise.jdx.dev/bootstrap.html
+
+# Hooks are Tera templates, so Linux-only steps are skipped on other platforms
+# and my own infrastructure is only set up with the personal profile.
+[bootstrap.hooks.pre-packages]
+description = "Remove Linux APT sources that duplicate mise-managed repositories"
+run = '''
+{% if os() == "linux" %}
+{% if mise_env is defined and "personal" in mise_env %}
+bash "{{ config_root }}/unix/apt/prepare-vendor-sources.sh" personal
+{% else %}
+bash "{{ config_root }}/unix/apt/prepare-vendor-sources.sh" bare
+{% endif %}
+{% endif %}
+'''
+
+[bootstrap.hooks.post-packages]
+description = "Grant Linux Docker access, enable user lingering and validate sshd"
+run = '''
+{% if os() == "linux" %}
+username=$(whoami)
+if ! groups "${username}" | grep --quiet --word-regexp docker; then
+  sudo usermod --append --groups docker "${username}"
+fi
+
+{% endif %}
+{% if os() == "linux" and mise_env is defined and "personal" in mise_env %}
+username=$(whoami)
+if [ -d /run/systemd/system ]; then
+  sudo loginctl enable-linger "${username}"
+  # Managed files apply in pre-packages; validate them before native services.
+  sudo /usr/sbin/sshd -t
+fi
+{% endif %}
+'''
+
+[bootstrap.hooks.post-dotfiles]
+description = "Refresh Linux desktop entries and migrate Codex configuration"
+run = '''
+{% if os() == "linux" %}
+sudo update-desktop-database
+bash "{{ config_root }}/unix/codex/migrate-system-config.sh"
+{% endif %}
+'''
+
+[bootstrap.hooks.post-defaults]
+description = "Configure macOS brightness and keyboard remapping"
+run = '''
+{% if os() == "macos" %}
+/bin/sh "{{ config_root }}/macos/disable-auto-brightness.sh"
+/bin/bash "{{ config_root }}/macos/disable-battery-dimming.sh"
+/bin/bash "{{ config_root }}/macos/setup-kanata.sh"
+{% endif %}
+'''
+
+[bootstrap.hooks.pre-tools]
+# Local agent overrides need their initial URLs before a fresh --locked install.
+description = "Seed machine-local Codex and Claude lock entries from the shared lock"
+run = 'bash "{{ config_root }}/unix/mise/seed-agent-lock.sh" "$HOME/.config/mise"'
+
+[bootstrap.hooks.post-tools]
+description = "Sync vendor skills and install the gh-stack extension and agent integrations"
+run = '''
+# Explicitly refresh vendor skills in the shared home directory after bootstrap.
+mise --cd "$HOME" skills sync --global
+
+mise exec -- gh extension install github/gh-stack --force
+
+for integration in claude codex; do
+  mise exec -- herdr integration install "${integration}"
+done
+
+'''
+
+[bootstrap.hooks.final]
+description = "Configure Git interactively when a terminal is available"
+run = '''
+if [ -t 0 ] && [ -t 1 ]; then
+  dotfiles_root=$(git rev-parse --show-toplevel)
+  if ! mise exec -- bash -i -c "${dotfiles_root}/unix/setup-git.ts"; then
+    echo "Git setup failed; run unix/setup-git.ts manually if needed." >&2
+  fi
+fi
+'''

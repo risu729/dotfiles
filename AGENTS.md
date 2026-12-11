@@ -3,6 +3,11 @@
 - `wsl` is a compatibility symlink to `unix/` so existing installations keep
   working after a pull, before bootstrap replaces their old links. Use `unix/`
   for new source paths.
+- Bootstrap hooks and declarations live in `.config/mise/conf.d/`; keep
+  repository tools, task includes, and relative dotfile sources in root configs
+  to preserve their lockfile ownership and path resolution. Platform and
+  personal overlays remain in `mise.<env>.toml`; some Linux-only declarations
+  live in the conditional `mise/linux-*.toml` includes of `mise.personal.toml`.
 - Root mise configuration bootstraps the machine and provides repository tools;
   `unix/home/.config/mise/` becomes the user's global mise configuration. Put
   tool changes in the configuration that owns them.
@@ -20,6 +25,10 @@ installs the root and Worker dependencies with Aube (see
 [Dependencies](#dependencies)). Bun remains the runtime for Bun-specific
 scripts and tests; Worker package binaries run through
 `aube exec --no-install --` after mise prepares their dependencies.
+Git hooks use `mise exec` with `exec_auto_install = false`: lazy globals do not
+prevent eager installation of unrelated non-lazy globals. Keep required hook
+tools installed explicitly; lazy command providers still install on use even
+with this setting.
 
 | Task                            | Command                          |
 | ------------------------------- | -------------------------------- |
@@ -27,6 +36,7 @@ scripts and tests; Worker package binaries run through
 | Lint without fixes              | `mise run check --lint`          |
 | Check selected files            | `mise exec -- hk check <files>`  |
 | Check current registry backends | `mise run verify:mise-backends`  |
+| Check the global lockfiles      | `mise run verify:mise-lock`      |
 | Bats shell regressions          | `mise run test:bats`             |
 | Worker tests                    | `mise run worker:test`           |
 | Both test suites                | `mise run test`                  |
@@ -39,6 +49,16 @@ migration. Explicit backend choices remain intentional overrides. Update the
 appropriate scope with `mise backends switch` (or `--global` for the installed
 global configuration), repeat with `-E personal`, and commit the generated
 lockfiles. Run the check again to confirm there are no remaining migrations.
+
+The global lockfile check runs `mise lock --check --global` on the
+installed-global configuration, for bare and personal profiles, in the Lint job
+with the pinned mise. It fails when a locked install would reject
+`unix/home/.config/mise/mise.lock` or `mise.personal.lock`, for example after a
+tool or tool option changed without relocking. It runs offline and resolves
+`latest` from the lockfile, so newer upstream releases never fail it; Renovate's
+lock file maintenance bumps them. Relock with
+`MISE_CONFIG_DIR=unix/home/.config/mise mise lock --global`, then again with
+`MISE_ENV=personal`.
 
 Worker tests fetch installer scripts from GitHub at the checked-out commit;
 that commit must be pushed before running them. Bats tests use local fixtures.
@@ -61,6 +81,16 @@ a temporary detached worktree, then removes it. Use the explicit `test` task
 when the baseline predates test tags. The pushed-revision requirement for
 Worker tests still applies.
 
+One-shot test suites print a short success summary and show the newest 64 KiB
+of output on failure. Mise saves the latest piped output (the newest 4 MiB per
+task); use `mise tasks log test:bats` or `mise tasks log worker:test` to replay
+it, and `mise tasks history --summary` for recent timings and failures. Use
+`mise run --output interleave test` when you need live output. For a structured
+result, pass `--report-file` with a path outside the checkout, for example
+`mise run --report-file /tmp/dotfiles-tests.json test`. Dev servers and watchers
+keep streaming their output, and CI passes `--output interleave` to keep the
+full test output in its logs.
+
 Installer integration tests perform a real bootstrap. On a disposable machine,
 use `TEST_PROFILE=bare mise run test:installer-linux` or
 `TEST_PROFILE=personal mise run test:installer-macos`; both tasks accept either
@@ -75,7 +105,10 @@ GitHub.
 To inspect an existing installation without reinstalling, use
 `TEST_PROFILE=personal mise run verify:installation` (or `bare`). This includes
 `mise doctor` in a fresh interactive shell and treats warnings as failures, then
-runs the named `mise doctor project` checks. Project diagnostics alone:
+runs the named `mise doctor project` checks. The pinned mise version recognizes
+deliberately uninstalled lazy tools, so diagnostics need no missing-tool error
+filter. All reported warnings, errors and command failures remain fatal.
+Project diagnostics alone:
 `TEST_PROFILE=personal mise --cd mise/doctor doctor project` (or `bare`); append
 `--json` for per-check results. These checks inspect an installed machine, not a
 development checkout. Ordinary `mise doctor`, root-level `mise doctor project`,
