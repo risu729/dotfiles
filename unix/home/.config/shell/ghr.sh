@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Shared Bash/Zsh wrapper. Source after the shell's completion setup.
+# Shared Bash/Zsh wrapper. Completion setup stays in each shell's rc file.
 # `command ghr` bypasses this wrapper and invokes the installed executable.
 
 __ghr_cd() {
