@@ -163,8 +163,6 @@ package_manager = "aube"
 
 [settings.skills]
 # Version-matched vendor skills supplement the separately installed GitHub skills.
-dir = ".agents/skills"
-auto_sync = true
 prune = true
 
 [settings.python]
