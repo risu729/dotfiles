@@ -1,6 +1,6 @@
 {
 	"$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
-	"plugins": ["import", "jsdoc", "node", "vitest", "promise"],
+	"plugins": ["typescript", "unicorn", "oxc", "import", "jsdoc", "node", "vitest", "promise"],
 	"categories": {
 		"correctness": "error",
 		"nursery": "error",
@@ -39,6 +39,10 @@
 		"import/no-default-export": "allow",
 		"import/no-nodejs-modules": "allow",
 		"import/unambiguous": "allow",
+		// Bun, Node.js and workerd all run modern syntax; these rules target old engines.
+		"oxc/no-async-await": "allow",
+		"oxc/no-optional-chaining": "allow",
+		"oxc/no-rest-spread-properties": "allow",
 		// Bun scripts and Vite configs are ES modules that are never loaded with require().
 		"node/no-top-level-await": "allow",
 		"vitest/no-importing-vitest-globals": "allow"

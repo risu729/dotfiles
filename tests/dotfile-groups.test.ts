@@ -1,27 +1,37 @@
-/* oxlint-disable node/no-sync node/no-process-env */
+/* oxlint-disable eslint/max-lines node/no-sync node/no-process-env */
 // Synchronous fixtures and isolated child environments keep planner tests deterministic.
+// The planner cases share fixtures and helpers, so they stay in one file.
 import { afterAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import path from "node:path";
 
-type DotfilesConfig = {
+interface DotfilesConfig {
 	dotfiles: Record<string, unknown>;
 	dotfile_groups?: Record<string, unknown>;
-};
+}
 type RootConfig = DotfilesConfig & { settings: { dotfiles: Record<string, unknown> } };
-type Selection = { os: string; profile: string; groups?: string[] };
-type Redirect = { os: string; target: string };
-const repo = resolve(import.meta.dir, "..");
-const scratch = mkdtempSync(join(tmpdir(), "dotfiles-groups-"));
-const target = join(scratch, "home").replaceAll("\\", "/");
+interface Selection {
+	os: string;
+	profile: string;
+	groups?: string[];
+}
+interface Redirect {
+	os: string;
+	target: string;
+}
+const repo = path.resolve(import.meta.dir, "..");
+const scratch = mkdtempSync(path.join(tmpdir(), "dotfiles-groups-"));
+const target = path.join(scratch, "home").replaceAll("\\", "/");
 const legacy = Bun.TOML.parse(
-	readFileSync(join(import.meta.dir, "fixtures/dotfiles-legacy.toml"), "utf8"),
+	readFileSync(path.join(import.meta.dir, "fixtures/dotfiles-legacy.toml"), "utf8"),
 ) as DotfilesConfig;
-const current = Bun.TOML.parse(readFileSync(join(repo, "mise.toml"), "utf8")) as RootConfig;
-const macos = Bun.TOML.parse(readFileSync(join(repo, "mise.macos.toml"), "utf8")) as DotfilesConfig;
+const current = Bun.TOML.parse(readFileSync(path.join(repo, "mise.toml"), "utf8")) as RootConfig;
+const macos = Bun.TOML.parse(
+	readFileSync(path.join(repo, "mise.macos.toml"), "utf8"),
+) as DotfilesConfig;
 const windows = Bun.TOML.parse(
-	readFileSync(join(repo, "mise.windows.toml"), "utf8"),
+	readFileSync(path.join(repo, "mise.windows.toml"), "utf8"),
 ) as DotfilesConfig;
 const nativeOS =
 	new Map([
@@ -85,21 +95,21 @@ const fixtureConfig = (config: DotfilesConfig, selection: Selection): string => 
 };
 
 const makeFixture = (config: DotfilesConfig, selection: Selection): string => {
-	const fixture = mkdtempSync(join(scratch, "plan-"));
+	const fixture = mkdtempSync(path.join(scratch, "plan-"));
 	symlinkSync(
-		join(repo, "unix"),
-		join(fixture, "unix"),
+		path.join(repo, "unix"),
+		path.join(fixture, "unix"),
 		process.platform === "win32" ? "junction" : "dir",
 	);
 	symlinkSync(
-		join(repo, "win"),
-		join(fixture, "win"),
+		path.join(repo, "win"),
+		path.join(fixture, "win"),
 		process.platform === "win32" ? "junction" : "dir",
 	);
-	writeFileSync(join(fixture, "mise.toml"), fixtureConfig(config, selection));
-	writeFileSync(join(fixture, "mise.personal.toml"), "");
-	mkdirSync(join(fixture, "config"));
-	mkdirSync(join(fixture, "nested"));
+	writeFileSync(path.join(fixture, "mise.toml"), fixtureConfig(config, selection));
+	writeFileSync(path.join(fixture, "mise.personal.toml"), "");
+	mkdirSync(path.join(fixture, "config"));
+	mkdirSync(path.join(fixture, "nested"));
 	return fixture;
 };
 
@@ -108,14 +118,14 @@ const fixtureEnv = (fixture: string, profile: string): Record<string, string | u
 	...process.env,
 	CI: "true",
 	HOME: target,
-	MISE_CACHE_DIR: join(fixture, "cache"),
-	MISE_CONFIG_DIR: join(fixture, "config"),
+	MISE_CACHE_DIR: path.join(fixture, "cache"),
+	MISE_CONFIG_DIR: path.join(fixture, "config"),
 	MISE_CONFIG_FILE: undefined,
-	MISE_DATA_DIR: join(fixture, "data"),
+	MISE_DATA_DIR: path.join(fixture, "data"),
 	MISE_ENV: profile === "personal" ? "personal" : "",
 	MISE_NO_AUTO_INSTALL: "1",
-	MISE_STATE_DIR: join(fixture, "state"),
-	MISE_SYSTEM_CONFIG_DIR: join(fixture, "config"),
+	MISE_STATE_DIR: path.join(fixture, "state"),
+	MISE_SYSTEM_CONFIG_DIR: path.join(fixture, "config"),
 	MISE_TRUSTED_CONFIG_PATHS: fixture,
 	NO_COLOR: "1",
 });
@@ -128,7 +138,7 @@ const plan = (config: DotfilesConfig, selection: Selection): string[] => {
 		[
 			process.env["TEST_MISE_BIN"] ?? "mise",
 			"--cd",
-			join(fixture, "nested"),
+			path.join(fixture, "nested"),
 			"dotfiles",
 			"apply",
 			"--dry-run",
@@ -150,7 +160,7 @@ const plan = (config: DotfilesConfig, selection: Selection): string[] => {
 				.replaceAll(fixture.replaceAll("\\", "/"), repo.replaceAll("\\", "/")),
 		)
 		.filter((line) => line.includes(target))
-		.sort();
+		.toSorted();
 };
 
 const selections = ["linux", "macos", "windows"].flatMap((os) =>
@@ -177,7 +187,7 @@ test.each(planSelections)(
 				...before,
 				`edit ${target}/.config/mise/config.local.toml (merge:agent-updates)`,
 				`edit ${target}/.config/mise/miserc.local.toml (merge:profile) (if changed)`,
-			].sort(),
+			].toSorted(),
 		);
 		expect(after.some((line) => line.includes("personal.gitconfig"))).toBe(personal);
 		expect(after.some((line) => line.includes("mimeapps.list"))).toBe(linux);
@@ -227,7 +237,7 @@ const apply = (fixture: string, profile: string): void => {
 		[
 			process.env["TEST_MISE_BIN"] ?? "mise",
 			"--cd",
-			join(fixture, "nested"),
+			path.join(fixture, "nested"),
 			"dot",
 			"apply",
 			"--yes",
@@ -244,7 +254,7 @@ const expectCodexConfig = (config: string): void => {
 	expect(applied["local_state"]).toEqual({ keep: true });
 
 	for (const source of ["unix/codex/config.toml", "unix/codex/mcp.toml"]) {
-		const fragment = Bun.TOML.parse(readFileSync(join(repo, source), "utf8"));
+		const fragment = Bun.TOML.parse(readFileSync(path.join(repo, source), "utf8"));
 
 		expect(applied).toMatchObject(fragment);
 	}
@@ -253,8 +263,8 @@ const expectCodexConfig = (config: string): void => {
 test("Codex group merges preserve application state and apply twice", () => {
 	const selection = { groups: ["codex"], os: "linux", profile: "bare" };
 	const fixture = makeFixture(current, selection);
-	const codexConfig = join(target, ".codex/config.toml");
-	mkdirSync(join(target, ".codex"), { recursive: true });
+	const codexConfig = path.join(target, ".codex/config.toml");
+	mkdirSync(path.join(target, ".codex"), { recursive: true });
 	writeFileSync(codexConfig, "[local_state]\nkeep = true\n");
 	for (let pass = 0; pass < 2; pass += 1) {
 		apply(fixture, selection.profile);
@@ -264,7 +274,7 @@ test("Codex group merges preserve application state and apply twice", () => {
 
 const expectDiscovery = (env: readonly string[], localPath: string): void => {
 	const shared = Bun.TOML.parse(
-		readFileSync(join(target, ".config/mise/miserc.toml"), "utf8"),
+		readFileSync(path.join(target, ".config/mise/miserc.toml"), "utf8"),
 	) as Record<string, unknown>;
 	const localText = readFileSync(localPath, "utf8");
 	const local = Bun.TOML.parse(localText) as Record<string, unknown>;
@@ -284,8 +294,8 @@ test.each([
 	({ env, profile }) => {
 		const config = { ...current, dotfiles: {} };
 		const fixture = makeFixture(config, { groups: ["config"], os: "linux", profile });
-		const localPath = join(target, ".config/mise/miserc.local.toml");
-		mkdirSync(join(target, ".config/mise"), { recursive: true });
+		const localPath = path.join(target, ".config/mise/miserc.local.toml");
+		mkdirSync(path.join(target, ".config/mise"), { recursive: true });
 		writeFileSync(
 			localPath,
 			'# Keep this machine.\nceiling_paths = ["/machine-boundary"]\nenv = ["old"]\n',

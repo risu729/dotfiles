@@ -7,7 +7,8 @@ import { defineConfig } from "vitest/config";
 
 const execAsync = promisify(exec);
 
-const latestCommitHash: string = (await execAsync("git rev-parse HEAD")).stdout.trim();
+const { stdout } = await execAsync("git rev-parse HEAD");
+const latestCommitHash: string = stdout.trim();
 if (!latestCommitHash) {
 	throw new Error("Could not determine latest commit hash from git.");
 }
