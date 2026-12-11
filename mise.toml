@@ -44,9 +44,6 @@ task.logs = true
 # Group roots resolve from the source tree in this repository.
 dotfiles.root = "{{ config_root }}/unix/home"
 
-[settings.npm]
-package_manager = "aube"
-
 # Use a custom name: the built-in aube provider requires aube-lock.yaml.
 [deps.aube-root]
 auto = true
@@ -78,7 +75,6 @@ includes = ["tasks.toml", "tasks", "worker/tasks.toml"]
 [dotfile_groups.codex]
 root = ".codex"
 target = "~/.codex"
-mode = "symlink-each"
 
 [dotfile_groups.codex.entries]
 # Keep application-owned settings and state while managing our shared/MCP keys.
@@ -88,7 +84,6 @@ mode = "symlink-each"
 [dotfile_groups.config]
 root = ".config"
 target = "~/.config"
-mode = "symlink-each"
 
 # Group entries are cut out of the walk, including their inferred .tera sources.
 [dotfile_groups.config.entries]
@@ -107,12 +102,10 @@ mode = "symlink-each"
 [dotfile_groups.ghr]
 root = ".ghr"
 target = "~/.ghr"
-mode = "symlink-each"
 
 [dotfile_groups.local]
 root = ".local"
 target = "~/.local"
-mode = "symlink-each"
 
 [dotfile_groups.local.entries]
 "~/.local/bin/code" = { variants = [{ os = "linux" }] }
