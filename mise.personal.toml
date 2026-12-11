@@ -1,6 +1,7 @@
 # ref: https://mise.jdx.dev/configuration/environments.html
 # Loaded with `-E personal` only. mise merges configuration additively, so the
-# base `mise.toml` holds what is safe on any machine and this file adds the rest.
+# base config (`mise.toml` and `.config/mise/conf.d/`) holds what is safe on any
+# machine and this file adds the rest.
 
 [bootstrap.linux.systemd.units.cloudflared]
 description = "Cloudflare Tunnel client"
