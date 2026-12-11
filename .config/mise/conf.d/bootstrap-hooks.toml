@@ -15,7 +15,7 @@ bash "{{ config_root }}/unix/apt/prepare-vendor-sources.sh" bare
 '''
 
 [bootstrap.hooks.post-packages]
-description = "Configure Linux Docker access and personal SSH services"
+description = "Grant Linux Docker access, enable user lingering and validate sshd"
 run = '''
 {% if os() == "linux" %}
 username=$(whoami)
