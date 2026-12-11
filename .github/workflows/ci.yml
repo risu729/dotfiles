@@ -84,6 +84,10 @@ jobs:
         run: mise run check --lint --flaky
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # Runs with the pinned mise, and also when the lint failed.
+      - name: Check global lockfiles
+        if: ${{ !cancelled() }}
+        run: bash tasks/verify/mise-lock
   mise-backends:
     name: Mise backends (${{ matrix.runner }})
     strategy:
