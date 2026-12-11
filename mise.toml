@@ -38,6 +38,8 @@ lockfile = true
 # Lazy global tools help, but unrelated NON-lazy tools still trigger downloads.
 # Install required development tools explicitly with `mise install`.
 exec_auto_install = false
+# Retain the last piped task output for replay after compact test summaries.
+task.logs = true
 # Group roots resolve from the source tree in this repository.
 dotfiles.root = "{{ config_root }}/unix/home"
 
