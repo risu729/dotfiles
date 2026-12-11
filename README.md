@@ -72,8 +72,10 @@ Run in a terminal:
 bash <(curl -fsSL https://dot.risunosu.com/mac)
 ```
 
-Accept the Xcode Command Line Tools installation dialog if prompted. The
-installer sets up mise, desktop apps, system preferences, and shared dotfiles.
+When the Xcode Command Line Tools are missing, the installer installs them
+with `softwareupdate` after asking for your password; this can take several
+minutes. The installer sets up mise, desktop apps, system preferences, and
+shared dotfiles.
 Homebrew itself is not required. Log out and back in for keyboard, mouse, and
 scrolling preferences to take effect.
 
