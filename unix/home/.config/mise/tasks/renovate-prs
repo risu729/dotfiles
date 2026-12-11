@@ -80,7 +80,10 @@ search_qualifier() {
 	local value=$1
 
 	if [[ -z ${value} || ${value} == "@me" ]]; then
-		value=$(github_login)
+		value=$(
+			set -e
+			github_login
+		)
 	fi
 
 	if [[ ${value} == */* ]]; then
@@ -139,7 +142,10 @@ GRAPHQL
 search_query() {
 	local include_qualifier
 
-	include_qualifier=$(search_qualifier "${include}")
+	include_qualifier=$(
+		set -e
+		search_qualifier "${include}"
+	)
 	printf 'author:app/renovate is:pr is:open archived:false %s' "${include_qualifier}"
 }
 
@@ -152,8 +158,14 @@ fetch_prs() {
 	local query
 	local search
 
-	query=$(graphql_query)
-	search=$(search_query)
+	query=$(
+		set -e
+		graphql_query
+	)
+	search=$(
+		set -e
+		search_query
+	)
 
 	while [[ ${has_next_page} == true && ${page_count} -lt 5 ]]; do
 		page=$(gh api graphql -f query="${query}" -f searchQuery="${search}" -F cursor="${cursor:-}")
@@ -246,9 +258,18 @@ print_rows() {
 	done <<<"${rows_tsv}"
 }
 
-response=$(fetch_prs)
-exclusions=$(exclusions_json)
-rows_tsv=$(pr_rows "${response}" "${exclusions}")
+response=$(
+	set -e
+	fetch_prs
+)
+exclusions=$(
+	set -e
+	exclusions_json
+)
+rows_tsv=$(
+	set -e
+	pr_rows "${response}" "${exclusions}"
+)
 
 if [[ -z ${rows_tsv} ]]; then
 	printf 'No open Renovate pull requests found.\n'
