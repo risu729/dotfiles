@@ -127,7 +127,8 @@ resource change plan: exit 0 means no changes, 2 means changes, and 1 means an
 error or unknown state. The plan covers packages, accounts, files, services,
 firewall rules, Compose resources, and Git repositories; it lists hooks but
 never counts them as changes. It does not plan dotfiles, shell activation,
-macOS defaults, or tools. Use
+macOS defaults, LaunchAgents and LaunchDaemons, systemd user units, the login
+shell, tools, or the `bootstrap` task. Use
 `mise -E personal bootstrap --dry-run` to preview the whole bootstrap, and
 `mise -E personal dot diff` to review managed dotfile content separately.
 
