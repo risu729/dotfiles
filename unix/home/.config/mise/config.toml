@@ -164,9 +164,6 @@ cargo.binstall_native = true
 # needs no working C toolchain (a too-new Command Line Tools SDK broke linking).
 cargo.binstall_quickinstall = true
 
-[settings.npm]
-package_manager = "aube"
-
 # New machine-specific declarations must not write through repository symlinks.
 [settings.write_targets]
 tools = "~/.config/mise/conf.d/90-tools.local.toml"
