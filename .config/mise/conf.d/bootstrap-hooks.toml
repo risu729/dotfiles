@@ -20,11 +20,6 @@ bash "{{ config_root }}/unix/apt/prepare-vendor-sources.sh" personal
 bash "{{ config_root }}/unix/apt/prepare-vendor-sources.sh" bare
 {% endif %}
 {% endif %}
-{% if os() == "macos" %}
-# The package plan evaluates every cask, and a cask from a third-party tap
-# needs Ruby 3 or newer on PATH, so pour Ruby before the plan that includes Orca.
-mise bootstrap packages apply brew:ruby --yes
-{% endif %}
 '''
 
 [bootstrap.hooks.post-packages]
@@ -81,23 +76,6 @@ run = '''
 [bootstrap.hooks.post-tools]
 run = '''
 mise exec -- gh extension install github/gh-stack --force
-
-for agent in universal claude-code; do
-  mise exec -- gh skill install mattpocock/skills skills/productivity/grilling \
-    --agent "${agent}" --scope user --pin main --force
-  mise exec -- gh skill install github/gh-stack gh-stack \
-    --agent "${agent}" --scope user --force
-done
-
-mise exec -- npx --yes skills add https://github.com/stablyai/orca \
-  --skill orca-cli \
-  --skill computer-use \
-  --skill orchestration \
-  --agent claude-code \
-  --agent codex \
-  --agent universal \
-  --global \
-  -y
 
 for integration in claude codex; do
   mise exec -- herdr integration install "${integration}"
