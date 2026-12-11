@@ -98,6 +98,8 @@ mode = "symlink-each"
 # Discovery defaults are shared; only the selected profile is merged locally.
 "~/.config/mise/miserc.toml" = { mode = "template" }
 "~/.config/mise/miserc.local.toml/profile" = { source = "mise/miserc.local.toml.tera", merge = true, template = "tera" }
+# Automatic agent updates own local lock entries, never the shared tool lock.
+"~/.config/mise/config.local.toml/agent-updates" = { source = "../../mise/agent-updates.toml", merge = true }
 # The supervisor user and daemon paths are specific to the personal WSL machine.
 "~/.config/pitchfork" = { variants = [{ os = "linux", profile = "personal" }] }
 

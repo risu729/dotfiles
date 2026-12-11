@@ -53,6 +53,11 @@ run = '''
 {% endif %}
 '''
 
+[bootstrap.hooks.pre-tools]
+# Local agent overrides need their initial URLs before a fresh --locked install.
+description = "Seed machine-local Codex and Claude lock entries from the shared lock"
+run = 'bash "{{ config_root }}/unix/mise/seed-agent-lock.sh" "$HOME/.config/mise"'
+
 [bootstrap.hooks.post-tools]
 description = "Sync vendor skills and install the gh-stack extension and agent integrations"
 run = '''
