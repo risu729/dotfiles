@@ -70,7 +70,7 @@ kubectx = { version = "latest", lazy = true }
 kubeseal = { version = "latest", lazy = true }
 # Keep Python tool environments on a runtime with compatible binary wheels.
 # Their private Python does not constrain the shell's default Python.
-mitmproxy = { version = "latest", python = "3.14", lazy = true }
+mitmproxy = { version = "latest", python = "3.15", lazy = true }
 doggo = { version = "latest", lazy = true }
 # Restart an existing macOS supervisor with the newly installed binary.
 # The Linux boot service runs as my user. The script is a template, and
