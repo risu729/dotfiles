@@ -10,7 +10,11 @@ services:
       GIT_COMMIT_SHA: ${GIT_COMMIT_SHA:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
     healthcheck:
-      test: ["CMD", "curl", "--fail", "http://localhost:4173"]
+      test:
+        - CMD
+        - curl
+        - --fail
+        - http://localhost:4173
       interval: 10s
       timeout: 5s
       retries: 5
@@ -30,4 +34,6 @@ services:
       MISE_LOG_LEVEL: ${MISE_LOG_LEVEL:-info}
     volumes:
       - ./tasks/test/installer-container:/usr/local/bin/test-installer:ro
-    command: ["bash", "/usr/local/bin/test-installer"]
+    command:
+      - bash
+      - /usr/local/bin/test-installer

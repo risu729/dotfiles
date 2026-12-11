@@ -1,48 +1,43 @@
 # ref: https://mise.jdx.dev/configuration.html
 
-min_version = "2026.11.5"
+min_version = "2026.12.6"
 
 [vars]
 PS_SCRIPT_ANALYZER_VERSION = "1.25.0"
 
 # Keep tools here: conf.d tools own .config/mise/mise.lock instead.
 [tools]
-bun = "1.4.4"
-aube = "v2.9.0"
-node = "26.13.0"
-github-cli = "2.103.3"
-hk = "2.11.1"
+bun = "1.4.5"
+aube = "v2.11.3"
+node = "26.15.0"
+github-cli = "2.106.1"
+hk = "2.16.0"
 oxlint = "1.72.0"
 oxfmt = "0.74.0"
-jactionlint = "v2.5.0"
+jactionlint = "v2.7.1"
 ghalint = "1.6.0"
 pinact = "5.0.2"
-zizmor = "1.32.0"
-tombi = "1.11.1"
-rumdl = "v0.3.2"
-shfmt = "3.14.1"
-shellcheck = "0.11.0"
-yamlfmt = "0.21.0"
-# required for pipx backend
-uv = "0.13.7"
-yamllint = "1.38.0"
+zizmor = "1.33.1"
+tombi = "1.12.0"
+rumdl = "v0.4.1"
+shfmt = "3.15.0"
+shellcheck = "0.12.0"
 lychee = "0.24.2"
-typos = "1.52.1"
+typos = "1.53.0"
+"aqua:owenlamont/ryl" = "0.30.0"
 "npm:typescript" = "7.0.2"
-hadolint = "2.15.1"
-betterleaks = "v1.10.0"
-powershell = "7.6.9"
+hadolint = "2.16.1"
+betterleaks = "v1.10.1"
+powershell = "7.7.1"
 bats = "1.14.0"
 
 [settings]
 experimental = true
 lockfile = true
-lockfile_mode = "generate"
 # Git hooks use `mise exec`; installing missing global tools must not block commits.
 # Lazy global tools help, but unrelated NON-lazy tools still trigger downloads.
 # Install required development tools explicitly with `mise install`.
 exec_auto_install = false
-dotfiles.default_mode = "symlink"
 # Group roots resolve from the source tree in this repository.
 dotfiles.root = "unix/home"
 
@@ -54,11 +49,7 @@ package_manager = "aube"
 auto = true
 sources = ["package.json", "pnpm-lock.yaml", ".npmrc"]
 outputs = ["node_modules"]
-run = """
-if [ "${DOTFILES_SKIP_ROOT_AUBE_INSTALL:-}" != "1" ]; then
-  aube install --frozen-lockfile
-fi
-"""
+run = "aube install --frozen-lockfile"
 
 [deps.aube-worker]
 auto = true
