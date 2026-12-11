@@ -135,8 +135,7 @@ taplo = "latest"
 prettier = "latest"
 shfmt = "latest"
 shellcheck = "latest"
-yamlfmt = "latest"
-yamllint = "latest"
+"aqua:owenlamont/ryl" = "latest"
 lychee = "latest"
 typos = "latest"
 hadolint = "latest"
@@ -146,7 +145,6 @@ numbat = { version = "latest", lazy = true }
 
 # mise development
 aqua = { version = "latest", lazy = true }
-# Required by the locked pypi backend for eager tools such as yamllint.
 pipx = "latest"
 # Global RUSTC_WRAPPER must stay unset; mbx defers to an existing wrapper and skips caching.
 mr-boxington = "latest"
@@ -154,7 +152,6 @@ mr-boxington = "latest"
 [settings]
 experimental = true
 lockfile = true
-lockfile_mode = "generate"
 minimum_release_age = "3h"
 # Keep replaced installs for a week; tracked configs and running processes also protect them.
 upgrade.auto_prune = true
