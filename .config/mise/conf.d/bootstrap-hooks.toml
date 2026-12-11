@@ -3,7 +3,7 @@
 # Hooks are Tera templates, so Linux-only steps are skipped on other platforms
 # and my own infrastructure is only set up with the personal profile.
 [bootstrap.hooks.pre-packages]
-description = "Prepare Linux package repositories and macOS Ruby"
+description = "Prepare Linux sudo access and package repositories"
 run = '''
 {% if os() == "linux" %}
 # Persist passwordless sudo and replace the legacy repository symlink if present.
@@ -108,7 +108,7 @@ run = '''
 '''
 
 [bootstrap.hooks.post-tools]
-description = "Install GitHub extension, agent skills, and integrations"
+description = "Install the gh-stack extension and agent integrations"
 run = '''
 mise exec -- gh extension install github/gh-stack --force
 
