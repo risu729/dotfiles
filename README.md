@@ -120,11 +120,14 @@ DOTFILES_PROFILE=personal DOTFILES_REF=main bash unix/install.sh
 
 ## Customization
 
-Shared packages and dotfile mappings are in [`mise.toml`](mise.toml), with
-platform overrides in [`mise.linux.toml`](mise.linux.toml) and
-[`mise.macos.toml`](mise.macos.toml). Personal additions are in
-[`mise.personal.toml`](mise.personal.toml). Edit these when adapting the setup
-for your own machines.
+Shared packages, macOS preferences and bootstrap hooks are in
+[`bootstrap.toml`](.config/mise/conf.d/bootstrap.toml) and
+[`bootstrap-hooks.toml`](.config/mise/conf.d/bootstrap-hooks.toml) under
+`.config/mise/conf.d/`. Tools and dotfile mappings are in
+[`mise.toml`](mise.toml), with platform overrides in
+[`mise.linux.toml`](mise.linux.toml) and [`mise.macos.toml`](mise.macos.toml).
+Personal additions are in [`mise.personal.toml`](mise.personal.toml). Edit these
+when adapting the setup for your own machines.
 
 On macOS, machine-local Claude Code credentials can go in
 `/Library/Application Support/ClaudeCode/managed-settings.d/*.json`; the
