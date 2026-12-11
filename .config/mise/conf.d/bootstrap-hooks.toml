@@ -15,7 +15,7 @@ bash "{{ config_root }}/unix/apt/prepare-vendor-sources.sh" bare
 '''
 
 [bootstrap.hooks.post-packages]
-description = "Configure Linux Docker access and personal SSH services"
+description = "Grant Linux Docker access, enable user lingering and validate sshd"
 run = '''
 {% if os() == "linux" %}
 username=$(whoami)
@@ -28,11 +28,8 @@ fi
 username=$(whoami)
 if [ -d /run/systemd/system ]; then
   sudo loginctl enable-linger "${username}"
-  sudo systemctl daemon-reload
-  sudo systemctl enable --now wsl-cloudflare-ip.service
+  # Managed files apply in pre-packages; validate them before native services.
   sudo /usr/sbin/sshd -t
-  sudo systemctl enable --now ssh.service
-  sudo systemctl reload ssh.service
 fi
 {% endif %}
 '''
