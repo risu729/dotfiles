@@ -1,5 +1,5 @@
 # Native Windows only; packages.ps1 isolates this from the Unix root config.
-min_version = "2026.9.3"
+min_version = "2026.12.6"
 
 [bootstrap.packages]
 # packages.ps1 installs missing apps and never upgrades. README.md records who
