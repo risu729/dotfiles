@@ -14,13 +14,17 @@ setup() {
 import { resolve } from "node:path";
 const [root, fixture] = process.argv.slice(2);
 const config = Bun.TOML.parse(await Bun.file(`${root}/mise.toml`).text());
+const group = config.dotfile_groups.config;
+const sourceRoot = resolve(config.settings.dotfiles.root.replace("{{ config_root }}", root), group.root);
 let output = "[settings]\nexperimental = true\n";
 for (const key of ["~/.config/mise/miserc.toml", "~/.config/mise/miserc.local.toml/profile"]) {
-  const entry = config.dotfiles[key];
+  const declared = group.entries[key];
+  const inferred = key.slice(group.target.length + 1) + (declared?.mode === "template" ? ".tera" : "");
+  const entry = declared && { ...declared, source: declared.source ?? inferred };
   if (!entry) throw new Error(`Missing declaration: ${key}`);
   output += `\n[dotfiles.${JSON.stringify(key.replace("~/.config/mise", `${fixture}/config`))}]\n`;
   for (const [name, value] of Object.entries(entry)) {
-    output += `${name} = ${JSON.stringify(name === "source" ? resolve(root, value) : value)}\n`;
+    output += `${name} = ${JSON.stringify(name === "source" ? resolve(sourceRoot, value) : value)}\n`;
   }
 }
 await Bun.write(`${fixture}/project/mise.toml`, output);
@@ -107,8 +111,15 @@ SH
 	MISE_ENV='' isolated lock --global
 	cp "${fixture}/config/mise.lock" "${fixture}/before.lock"
 	bun - "${root}" "${fixture}" <<'JS'
+import { resolve } from "node:path";
 const [root, fixture] = process.argv.slice(2);
-const config = Bun.TOML.parse(await Bun.file(`${root}/unix/mise/agent-updates.toml`).text());
+// Read the overrides through their production dotfile group declaration.
+const mise = Bun.TOML.parse(await Bun.file(`${root}/mise.toml`).text());
+const group = mise.dotfile_groups.config;
+const sourceRoot = resolve(mise.settings.dotfiles.root.replace("{{ config_root }}", root), group.root);
+const declared = group.entries["~/.config/mise/config.local.toml/agent-updates"];
+if (!declared?.merge) throw new Error("Missing merged agent-updates declaration");
+const config = Bun.TOML.parse(await Bun.file(resolve(sourceRoot, declared.source)).text());
 let output = '[tools."asdf:updates-fixture"]\n';
 for (const [name, value] of Object.entries(config.tools.codex)) output += `${name} = ${JSON.stringify(value)}\n`;
 await Bun.write(`${fixture}/config/config.local.toml`, output);
