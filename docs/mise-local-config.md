@@ -24,6 +24,24 @@ A command updating entries owned by different files may require `--path`.
 Write targets route only new entries; they do not move existing tools. Explicit
 project paths continue to work normally.
 
+## Platform Configs
+
+The shared `miserc.toml` sets `auto_env = true`, so mise loads
+`config.linux.toml` or `config.macos.toml` next to the global config, and
+`mise.linux.toml`, `mise.macos.toml` or `mise.windows.toml` in this repository,
+whose `.miserc.toml` sets it too. The installer exports `MISE_AUTO_ENV=true`
+before `miserc.toml` exists. This adopts the default that mise 2027.6.0
+introduces for an unset `auto_env`, so the flip changes nothing here.
+
+From mise 2026.12.0, a run that leaves `auto_env` unset warns that it found a
+platform config, such as `config.linux.toml`, which 2027.6.0 will load. An
+installed machine never leaves it unset. Pointing `MISE_CONFIG_DIR` at
+`unix/home/.config/mise` in a checkout does, outside the repository: the
+directory holds the `miserc.toml.tera` source, not a rendered `miserc.toml`.
+Set `MISE_AUTO_ENV=true` there to match an installed machine, as
+`tasks/verify/mise-backends` does. Do not set `auto_env = false` to silence the
+warning: the platform configs would stop loading.
+
 ## Automatic Agent Updates
 
 Bootstrap merges Codex and Claude overrides into the regular machine-owned
