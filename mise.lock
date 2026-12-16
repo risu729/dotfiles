@@ -37,6 +37,41 @@ url = "https://github.com/owenlamont/ryl/releases/download/v0.30.1/ryl-aarch64-a
 url_api = "https://api.github.com/repos/owenlamont/ryl/releases/assets/875045837"
 provenance = "github-attestations"
 
+[[tools."aqua:oxc-project/oxc/oxfmt"]]
+version = "0.83.0"
+backend = "aqua:oxc-project/oxc/oxfmt"
+specifiers = ["0.83.0"]
+
+[tools."aqua:oxc-project/oxc/oxfmt"."platforms.linux-x64"]
+checksum = "sha256:a5c76f580e4f57e4a853af57b6d4d8a217b1be25ad1736f5887fd64b62cd7df9"
+checksum_source = "mise-versions"
+url = "https://github.com/oxc-project/oxc/releases/download/oxfmt_v0.83.0/oxfmt-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562298"
+
+[tools."aqua:oxc-project/oxc/oxfmt"."platforms.linux-x64-baseline"]
+checksum = "sha256:a5c76f580e4f57e4a853af57b6d4d8a217b1be25ad1736f5887fd64b62cd7df9"
+checksum_source = "mise-versions"
+url = "https://github.com/oxc-project/oxc/releases/download/oxfmt_v0.83.0/oxfmt-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562298"
+
+[tools."aqua:oxc-project/oxc/oxfmt"."platforms.linux-x64-musl"]
+checksum = "sha256:fe59ef8624aa2337d07c05469e1d19143d42a4b014a19d8088ff846c086a875c"
+checksum_source = "mise-versions"
+url = "https://github.com/oxc-project/oxc/releases/download/oxfmt_v0.83.0/oxfmt-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562333"
+
+[tools."aqua:oxc-project/oxc/oxfmt"."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:fe59ef8624aa2337d07c05469e1d19143d42a4b014a19d8088ff846c086a875c"
+checksum_source = "mise-versions"
+url = "https://github.com/oxc-project/oxc/releases/download/oxfmt_v0.83.0/oxfmt-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562333"
+
+[tools."aqua:oxc-project/oxc/oxfmt"."platforms.macos-arm64"]
+checksum = "sha256:7586663017faa8b9183e867aeaf9641294131ecca81441b9fce422df06d9d03d"
+checksum_source = "mise-versions"
+url = "https://github.com/oxc-project/oxc/releases/download/oxfmt_v0.83.0/oxfmt-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562084"
+
 [[tools.aube]]
 version = "2.11.3"
 backend = "packslip:github.com/aubepkg/aube"
@@ -397,15 +432,6 @@ version = "7.0.2"
 aube = { path = ".mise/locks/npm-typescript/7.0.2", digest = "sha256:3d06b3b23564c68cdad7815c356edb1506fab1c42bfb8c54234134fd9650ec17" }
 backend = "npm:typescript"
 specifiers = ["7.0.2"]
-
-[[tools.oxfmt]]
-version = "0.83.0"
-aube = { path = ".mise/locks/oxfmt/0.83.0", digest = "sha256:1bc46e1d5ff8038ba265c18c8160d12397168d4f7ea6411f0ee5db32b7c1d3b9" }
-backend = "npm:oxfmt"
-specifiers = ["0.83.0"]
-
-[tools.oxfmt.provenance]
-repository = "github.com/oxc-project/oxc"
 
 [[tools.oxlint]]
 version = "1.98.0"
