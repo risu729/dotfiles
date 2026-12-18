@@ -130,7 +130,12 @@ hk = "latest"
 biome = "latest"
 oxlint = "latest"
 oxfmt = "latest"
-jactionlint = "latest"
+# jactionlint 3.0.0 is a renamed Rust rewrite released from another repository's
+# workflow on its main branch, which the registry's
+# packslip:github.com/jdx/jactionlint backend rejects as a signer mismatch.
+# Stay on 2.x until the rename reaches the mise registry and hk.
+# ref: https://github.com/jdx/jactionlint/blob/v3.0.0/CHANGELOG.md
+jactionlint = "2"
 ghalint = "latest"
 pinact = "latest"
 zizmor = "latest"
