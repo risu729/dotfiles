@@ -153,7 +153,7 @@ function Invoke-ExternalCommand {
 	& $FilePath @ArgumentList
 	$exitCode = $LASTEXITCODE
 	if ($exitCode -ne 0) {
-		throw "Command failed with exit code ${exitCode}: $FilePath"
+		throw "Command failed with exit code ${exitCode}: $FilePath $($ArgumentList -join ' ')"
 	}
 }
 
