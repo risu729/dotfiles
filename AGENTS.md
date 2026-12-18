@@ -62,13 +62,15 @@ lock file maintenance bumps them. Relock with
 
 The root `mise.lock` covers `linux-x64`, `macos-arm64` and `windows-x64`, with
 the `-baseline` and `-musl` variants that bun declares (owner decision,
-2026-12-18). Every repository tool has a `windows-x64` entry except bats, which
-aqua supports only on Linux and macOS. No `lockfile_platforms` setting keeps
-this: in the root config it would also apply when Renovate relocks the global
-configuration from `unix/home/.config/mise/` and drop the global locks'
-platforms (#4059), and in the global configuration it would add its platforms
-to other projects' lockfiles. mise keeps the platforms a lockfile already
-records, so plain `mise lock` and Renovate keep this set. To rebuild it, run
+2026-12-18). Every tool with platform downloads has a `windows-x64` entry except
+bats, which aqua supports only on Linux and macOS. No `lockfile_platforms`
+setting keeps this: in the root config it would also apply when Renovate relocks
+the global configuration from `unix/home/.config/mise/` and drop the global
+locks' platforms ([#4059](https://github.com/risu729/dotfiles/pull/4059)), and
+in the global configuration it would add its platforms to other projects'
+lockfiles. mise keeps the platforms a lockfile already records, so plain
+`mise lock` and Renovate keep this set; only an automatic lock on another
+platform (`mise install` or `mise use`) adds that platform. To rebuild it, run
 once:
 
 ```sh
