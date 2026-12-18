@@ -23,23 +23,28 @@ local selected =
     "tombi"
     "rumdl"
     "yaml"
-    "shfmt"
-    "shellcheck"
+    "shell"
     "hadolint"
     "mise"
     "typos"
     "tsc"
     "betterleaks"
     "hygiene"
+    "hk"
   })
 
 local picked = helpers.withNativeOxfmt(selected)
 
 local mise = picked["mise"] as Group
+local shell = picked["shell"] as Group
 
 steps = (picked) {
-  ["shfmt"] = includeShellFiles(picked["shfmt"] as Step)
-  ["shellcheck"] = includeShellFiles(picked["shellcheck"] as Step)
+  ["shell"] = (shell) {
+    steps {
+      ["shfmt"] = includeShellFiles(shell.steps["shfmt"] as Step)
+      ["shellcheck"] = includeShellFiles(shell.steps["shellcheck"] as Step)
+    }
+  }
   ["mise"] = (mise) {
     steps {
       ["mise-fmt"] = mise.steps["mise-fmt"]
