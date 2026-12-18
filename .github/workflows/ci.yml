@@ -77,13 +77,7 @@ jobs:
       - name: Prepare repository tools
         uses: $/.github/actions/setup-mise
       - name: Run check
-        if: ${{ !inputs.health }}
         run: mise run check --lint
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: Run flaky check
-        if: ${{ inputs.health }}
-        run: mise run check --lint --flaky
         env:
           GITHUB_TOKEN: ${{ github.token }}
       # Runs with the pinned mise, and also when the lint failed.
