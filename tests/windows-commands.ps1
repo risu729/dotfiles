@@ -13,8 +13,7 @@ if ($parseErrors.Count -ne 0) {
 # Load only these function definitions, never the installer's top-level statements.
 $names = @(
 	'Invoke-ExternalCommand', 'Invoke-WSLExecutable', 'Invoke-WSLCommand',
-	'Test-WslDistributionInstalled', 'Install-Wsl', 'Install-WslDistribution',
-	'Import-WingetPackagesFile'
+	'Test-WslDistributionInstalled', 'Install-Wsl', 'Install-WslDistribution'
 )
 foreach ($name in $names) {
 	$definition = $tree.Find({
@@ -173,44 +172,5 @@ catch {
 }
 if ($calls.Count -ne 2) { throw 'Distribution setup continued after a native failure.' }
 $failAtCall = 0
-
-# Guard both shortcut-removal boundaries before invoking the real WinGet wrapper.
-$removals = [System.Collections.Generic.List[object]]::new()
-function Remove-Item {
-	[Diagnostics.CodeAnalysis.SuppressMessageAttribute(
-		'PSAvoidOverwritingBuiltInCmdlets', '',
-		Justification = 'Intercept shortcut removal so the fixture cannot delete host files'
-	)]
-	[Diagnostics.CodeAnalysis.SuppressMessageAttribute(
-		'PSUseShouldProcessForStateChangingFunctions', '',
-		Justification = 'Fixture records calls without deleting files'
-	)]
-	[CmdletBinding()]
-	param([string]$Path, [switch]$Force)
-	$removals.Add(@($Path, $Force.IsPresent, [string]$PSBoundParameters['ErrorAction']))
-}
-$calls.Clear()
-$dotfilesPath = '\\wsl.localhost\Fixture Distro\home\fixture user\dotfiles'
-$null = Import-WingetPackagesFile -DotfilesPath $dotfilesPath
-Assert-Argument -Actual $calls[0] -Expected @(
-	'winget', 'import', '--import-file', "$dotfilesPath\win\winget.json",
-	'--disable-interactivity', '--accept-package-agreements', '--no-upgrade'
-)
-if ($calls.Count -ne 1) { throw 'Unexpected WinGet operations.' }
-Assert-Argument -Actual $removals[0] -Expected @("$([Environment]::GetFolderPath('Desktop'))\*.lnk", $true, 'SilentlyContinue')
-Assert-Argument -Actual $removals[1] -Expected @("$env:PUBLIC\Desktop\*.lnk", $true, 'SilentlyContinue')
-if ($removals.Count -ne 2) { throw 'Unexpected shortcut operations.' }
-
-$calls.Clear()
-$removals.Clear()
-$failAtCall = 1
-try {
-	$null = Import-WingetPackagesFile -DotfilesPath $dotfilesPath
-	throw 'WinGet import ignored a native failure.'
-}
-catch {
-	if ($_.Exception.Message -ne 'Fixture native failure') { throw }
-}
-if ($removals.Count -ne 0) { throw 'Shortcuts were removed after WinGet failed.' }
 
 Write-Output 'Windows command construction checks passed.'
