@@ -130,7 +130,11 @@ hk = "latest"
 biome = "latest"
 oxlint = "latest"
 oxfmt = "latest"
-jactionlint = "latest"
+# jactionlint 3.0.0 is a renamed Rust rewrite whose releases are signed by a
+# different workflow, so mise rejects them against the locked signer identity.
+# Stay on 2.x until the rename reaches the mise registry and hk.
+# ref: https://github.com/jdx/jactionlint/blob/v3.0.0/CHANGELOG.md
+jactionlint = "2"
 ghalint = "latest"
 pinact = "latest"
 zizmor = "latest"
