@@ -68,6 +68,14 @@ lock file maintenance bumps them. Relock with
 `MISE_CONFIG_DIR=unix/home/.config/mise mise lock --global`, then again with
 `MISE_ENV=personal`.
 
+Lock platforms (owner decision, 2026-12-18): the root `mise.toml` locks mise's
+default platforms except Intel macOS, and the global config the same except
+Windows too. A tool without a build for one of them is excluded with its `os`
+option (`bats` has no Windows build); `os` cannot exclude only musl, so a tool
+without a musl build cannot stay. Keep the global list in
+`unix/home/.config/mise/config.toml`: Renovate relocks the global config from
+that directory, where the root list would apply otherwise.
+
 Worker tests fetch installer scripts from GitHub at the checked-out commit;
 that commit must be pushed before running them. Bats tests use local fixtures.
 For one shell suite, use
