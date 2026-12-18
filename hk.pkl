@@ -56,7 +56,7 @@ steps = (picked) {
       // The installed global config is not a config of this repository. Its own
       // lockfile_platforms keeps Renovate's relock from that directory off the root list.
       ["mise-policy"] = (mise.steps["mise-policy"]) {
-        exclude = List("unix/home/**")
+        exclude = List("unix/home/.config/mise/config.toml")
       }
     }
   }
