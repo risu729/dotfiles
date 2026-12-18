@@ -1,6 +1,6 @@
-amends "https://raw.githubusercontent.com/risu729/hk-config/v5.0.1/presets.pkl"
+amends "https://raw.githubusercontent.com/risu729/hk-config/v5.1.1/presets.pkl"
 
-import "https://raw.githubusercontent.com/risu729/hk-config/v5.0.1/helpers.pkl"
+import "https://raw.githubusercontent.com/risu729/hk-config/v5.1.1/helpers.pkl"
 
 subprojects = List("worker")
 
@@ -52,6 +52,11 @@ steps = (picked) {
             "mise/**",
             ".config/mise/conf.d/*.toml",
           )
+      }
+      // The installed global config is not a config of this repository. Its own
+      // lockfile_platforms keeps Renovate's relock from that directory off the root list.
+      ["mise-policy"] = (mise.steps["mise-policy"]) {
+        exclude = List("unix/home/**")
       }
     }
   }
