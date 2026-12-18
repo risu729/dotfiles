@@ -53,7 +53,7 @@ jobs:
       - name: Select expensive checks
         id: select
         # No mise is installed in this lightweight path-selection job.
-        run: bash tasks/ci/select >> "${GITHUB_OUTPUT}"
+        run: bash mise-tasks/ci/select >> "${GITHUB_OUTPUT}"
         env:
           # Validate the complete main tree, including commits coalesced by concurrency.
           CI_FULL: >-
@@ -89,7 +89,7 @@ jobs:
       # Runs with the pinned mise, and also when the lint failed.
       - name: Check global lockfiles
         if: ${{ !cancelled() }}
-        run: bash tasks/verify/mise-lock
+        run: bash mise-tasks/verify/mise-lock
   mise-backends:
     name: Mise backends (${{ matrix.runner }})
     strategy:
@@ -115,7 +115,7 @@ jobs:
           install: false
           cache: false
       - name: Reject superseded backends
-        run: bash tasks/verify/mise-backends
+        run: bash mise-tasks/verify/mise-backends
         env:
           GITHUB_TOKEN: ${{ github.token }}
   test-bats:
@@ -238,7 +238,7 @@ jobs:
         run: curl --fail-with-body --location --output wsl-amd64.wsl "${WSL_IMAGE_URL}"
       - name: Run installer
         # Keep the Docker host independent of the installation under test.
-        run: bash tasks/test/installer-linux
+        run: bash mise-tasks/test/installer-linux
         env:
           GITHUB_TOKEN: ${{ github.token }}
           __CI: true
@@ -269,7 +269,7 @@ jobs:
           persist-credentials: false
       - name: Build and test Worker container
         # mise is provided by the tested container, not installed on this host.
-        run: bash tasks/test/worker-container
+        run: bash mise-tasks/test/worker-container
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GIT_COMMIT_SHA: >-
@@ -296,7 +296,7 @@ jobs:
           persist-credentials: false
       - name: Install twice and verify
         # The first installer pass must bootstrap mise on the fresh runner.
-        run: bash tasks/test/installer-macos
+        run: bash mise-tasks/test/installer-macos
         env:
           TEST_PROFILE: ${{ matrix.profile }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -330,8 +330,7 @@ jobs:
           sparse-checkout: |-
             mise.toml
             mise.lock
-            tasks.toml
-            tasks/
+            mise-tasks/
             worker/
           persist-credentials: false
       - name: Prepare repository tools
@@ -386,8 +385,7 @@ jobs:
           sparse-checkout: |-
             mise.toml
             mise.lock
-            tasks.toml
-            tasks/
+            mise-tasks/
             worker/
           persist-credentials: false
       - name: Prepare repository tools
@@ -436,8 +434,7 @@ jobs:
           sparse-checkout: |-
             mise.toml
             mise.lock
-            tasks.toml
-            tasks/
+            mise-tasks/
             worker/
           persist-credentials: false
       - name: Prepare repository tools
@@ -535,8 +532,7 @@ jobs:
           sparse-checkout: |-
             mise.toml
             mise.lock
-            tasks.toml
-            tasks/
+            mise-tasks/
             worker/
           persist-credentials: false
       - name: Prepare repository tools

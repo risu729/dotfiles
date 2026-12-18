@@ -7,8 +7,8 @@
 setup() {
 	bats_require_minimum_version 1.7.0
 	root=$(cd "${BATS_TEST_DIRNAME}/.." && pwd)
-	# shellcheck source=tasks/ci/worker-artifact
-	source "${root}/tasks/ci/worker-artifact"
+	# shellcheck source=mise-tasks/ci/worker-artifact
+	source "${root}/mise-tasks/ci/worker-artifact"
 	cd "${BATS_TEST_TMPDIR}" || exit
 	mkdir -p worker/.cloudflare/output/v1/workers/default/bundle/.vite
 	printf '{"buildContext":{"mode":"production","isPreview":false}}\n' >worker/.cloudflare/output/v1/config.json

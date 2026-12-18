@@ -17,4 +17,4 @@ if [[ -n ${GIT_COMMIT_SHA:-} ]]; then
 fi
 # Keep diagnostics in the shell being checked. A mise task would adjust PATH
 # and could install missing tools before doctor can report the broken setup.
-exec "${login_shell}" -ic 'bash tasks/verify/mise-doctor && mise --cd mise/doctor doctor project'
+exec "${login_shell}" -ic 'bash mise-tasks/verify/mise-doctor && mise --cd mise/doctor doctor project'

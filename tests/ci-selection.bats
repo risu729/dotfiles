@@ -8,8 +8,8 @@ setup() {
 	export CI_PULL_REQUEST=false
 	root=$(cd "${BATS_TEST_DIRNAME}/.." && pwd)
 	cd "${root}" || exit
-	# shellcheck source=tasks/ci/select
-	source "${root}/tasks/ci/select"
+	# shellcheck source=mise-tasks/ci/select
+	source "${root}/mise-tasks/ci/select"
 }
 
 assert_selection() {
@@ -59,7 +59,7 @@ assert_selection() {
 }
 
 @test "shared task configuration selects every expensive check" {
-	assert_selection true true true hk.pkl tasks/verify/installation
+	assert_selection true true true hk.pkl mise-tasks/verify/installation
 }
 
 @test "workflow changes select every expensive check" {
@@ -75,18 +75,18 @@ assert_selection() {
 }
 
 @test "full runs select every expensive check" {
-	run -0 env CI_FULL=true bash tasks/ci/select
+	run -0 env CI_FULL=true bash mise-tasks/ci/select
 	[[ ${output} == $'installers=true\nworker=true\nwindows=true' ]]
 }
 
 @test "unavailable base falls back to every expensive check" {
-	run -0 --separate-stderr env BASE_SHA=nonexistent-base HEAD_SHA=HEAD CI_FULL=false bash tasks/ci/select
+	run -0 --separate-stderr env BASE_SHA=nonexistent-base HEAD_SHA=HEAD CI_FULL=false bash mise-tasks/ci/select
 	[[ ${output} == $'installers=true\nworker=true\nwindows=true' ]]
 	[[ ${stderr} == *'running the full suite'* ]]
 }
 
 @test "identical revisions skip expensive checks" {
-	run -0 env BASE_SHA=HEAD HEAD_SHA=HEAD CI_FULL=false bash tasks/ci/select
+	run -0 env BASE_SHA=HEAD HEAD_SHA=HEAD CI_FULL=false bash mise-tasks/ci/select
 	[[ ${output} == $'installers=false\nworker=false\nwindows=false' ]]
 }
 
@@ -108,7 +108,7 @@ setup_changed_repository() {
 	mkdir docs
 	git mv unix/home/.bashrc 'docs/file with spaces.md'
 	git commit --quiet -m rename
-	run -0 env BASE_SHA=HEAD^ HEAD_SHA=HEAD CI_FULL=false bash "${root}/tasks/ci/select"
+	run -0 env BASE_SHA=HEAD^ HEAD_SHA=HEAD CI_FULL=false bash "${root}/mise-tasks/ci/select"
 	[[ ${output} == $'installers=true\nworker=false\nwindows=false' ]]
 }
 
@@ -116,7 +116,7 @@ setup_changed_repository() {
 	setup_changed_repository
 	git rm unix/home/.bashrc
 	git commit --quiet -m delete
-	run -0 env BASE_SHA=HEAD^ HEAD_SHA=HEAD CI_FULL=false bash "${root}/tasks/ci/select"
+	run -0 env BASE_SHA=HEAD^ HEAD_SHA=HEAD CI_FULL=false bash "${root}/mise-tasks/ci/select"
 	[[ ${output} == $'installers=true\nworker=false\nwindows=false' ]]
 }
 
@@ -135,13 +135,13 @@ setup_diverged_repository() {
 
 @test "PR selection ignores changes made only on an advancing target branch" {
 	setup_diverged_repository
-	run -0 env BASE_SHA=main HEAD_SHA=proposal CI_PULL_REQUEST=true bash "${root}/tasks/ci/select"
+	run -0 env BASE_SHA=main HEAD_SHA=proposal CI_PULL_REQUEST=true bash "${root}/mise-tasks/ci/select"
 	[[ ${output} == $'installers=false\nworker=false\nwindows=false' ]]
 }
 
 @test "direct revision comparisons still include differences on both sides" {
 	setup_diverged_repository
-	run -0 env BASE_SHA=main HEAD_SHA=proposal bash "${root}/tasks/ci/select"
+	run -0 env BASE_SHA=main HEAD_SHA=proposal bash "${root}/mise-tasks/ci/select"
 	[[ ${output} == $'installers=true\nworker=true\nwindows=false' ]]
 }
 
@@ -153,7 +153,7 @@ setup_diverged_repository() {
 	printf 'child documentation\n' >README.md
 	git add README.md
 	git commit --quiet -m child
-	run -0 env BASE_SHA=parent HEAD_SHA=HEAD CI_PULL_REQUEST=true bash "${root}/tasks/ci/select"
+	run -0 env BASE_SHA=parent HEAD_SHA=HEAD CI_PULL_REQUEST=true bash "${root}/mise-tasks/ci/select"
 	[[ ${output} == $'installers=false\nworker=false\nwindows=false' ]]
 }
 
@@ -162,7 +162,7 @@ setup_diverged_repository() {
 	git checkout --quiet proposal
 	git rm unix/home/.bashrc
 	git commit --quiet -m 'remove managed shell'
-	run -0 env BASE_SHA=main HEAD_SHA=HEAD CI_PULL_REQUEST=true bash "${root}/tasks/ci/select"
+	run -0 env BASE_SHA=main HEAD_SHA=HEAD CI_PULL_REQUEST=true bash "${root}/mise-tasks/ci/select"
 	[[ ${output} == $'installers=true\nworker=false\nwindows=false' ]]
 }
 
@@ -170,7 +170,7 @@ setup_diverged_repository() {
 	setup_changed_repository
 	git checkout --quiet --orphan unrelated
 	git commit --quiet -m unrelated
-	run -0 --separate-stderr env BASE_SHA=main HEAD_SHA=HEAD CI_PULL_REQUEST=true bash "${root}/tasks/ci/select"
+	run -0 --separate-stderr env BASE_SHA=main HEAD_SHA=HEAD CI_PULL_REQUEST=true bash "${root}/mise-tasks/ci/select"
 	[[ ${output} == $'installers=true\nworker=true\nwindows=true' ]]
 	[[ ${stderr} == *'Cannot find PR merge base'* ]]
 }
