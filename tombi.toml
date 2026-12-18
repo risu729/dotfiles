@@ -13,7 +13,7 @@ tables-out-of-order = "error"
 # Keep mise schema changes reviewable. Renovate updates these release pins.
 # Store the URLs as TOML values so its JSONata manager can read them.
 [[schemas]]
-path = "https://raw.githubusercontent.com/jdx/mise/v2026.12.10/schema/mise.json"
+path = "https://raw.githubusercontent.com/jdx/mise/v2026.12.11/schema/mise.json"
 include = ["mise*.toml", ".config/mise/conf.d/*.toml", "unix/home/.config/mise/config*.toml"]
 
 # `mise fmt` (the hk mise-fmt step) also formats the root mise config files, and always

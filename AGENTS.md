@@ -393,10 +393,11 @@ Renovate updates the pin.
   `"@risu729/tsconfigs": "3.0.1"`, and extend it from `tsconfig.json`.
 - [wrangler-deploy-action](https://github.com/risu729/wrangler-deploy-action)
   provides a GitHub Action that deploys prebuilt Cloudflare Workers with `cf`.
-  Like the shared configurations, it releases independently. Callers pin the
-  full commit SHA of a release with the tag as a comment, for example
-  `uses: risu729/wrangler-deploy-action@<release commit SHA> # v3.0.3`, and
-  Renovate updates the pin.
+  Like the shared configurations, it releases independently. Callers reference
+  the exact release tag, for example
+  `uses: risu729/wrangler-deploy-action@v4.2.0`, their
+  `.github/workflows/actions.lock` records its commit, and Renovate updates
+  both.
 
 [dotfiles](https://github.com/risu729/dotfiles),
 [github-notification-cleanup][gnc] and

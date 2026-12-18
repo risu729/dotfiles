@@ -4,6 +4,9 @@ name: Delete Action Cache
     types:
       - closed
   workflow_dispatch: {}
+# arbitre 3.0.0 does not see the values of case() in a concurrency group:
+# https://github.com/jdx/arbitre/issues/445
+# arbitre ignore=concurrency-cancels-prs
 concurrency:
   group: >-
     ${{ github.workflow }}-${{ case(github.event_name == 'pull_request',
@@ -19,7 +22,7 @@ jobs:
       actions: write # for delete cache
     steps:
       - name: Delete Action Cache
-        uses: toshimaru/delete-action-cache@ab45c03c4f82162f880096a984a1fe1e7775a292 # v1.0.1
+        uses: toshimaru/delete-action-cache@v1.0.1
         with:
           limit: 1000
   actions-timeline:
@@ -33,4 +36,4 @@ jobs:
       actions: read # for actions-timeline
     steps:
       - name: actions-timeline
-        uses: Kesin11/actions-timeline@d547cc51bd6e8016ac50219eeb29a9eb385a2546 # v4.0.0
+        uses: Kesin11/actions-timeline@v4.0.0
