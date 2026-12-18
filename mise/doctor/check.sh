@@ -62,10 +62,8 @@ linux)
 	assert_link "${HOME}/.config/mimeapps.list"
 	assert_link "${HOME}/.local/bin/wsl-open"
 	if [[ ${TEST_PROFILE} == personal ]]; then
-		test -d "${HOME}/.config/pitchfork"
 		test -f /etc/ssh/sshd_config.d/10-cloudflare-access.conf
 	else
-		assert_absent "${HOME}/.config/pitchfork"
 		assert_absent /etc/ssh/sshd_config.d/10-cloudflare-access.conf
 	fi
 	;;
@@ -76,7 +74,6 @@ macos)
 	assert_link "${HOME}/.config/zsh/zshrc"
 	test ! -L "${HOME}/.bashrc"
 	assert_absent "${HOME}/.config/mimeapps.list"
-	assert_absent "${HOME}/.config/pitchfork"
 	assert_absent "${HOME}/.local/bin/wsl-open"
 	test -d /Applications/Ghostty.app
 	;;

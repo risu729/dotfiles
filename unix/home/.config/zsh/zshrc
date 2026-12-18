@@ -3,7 +3,7 @@
 # of ~/.bashrc, for macOS.
 
 # Keep PATH, fpath, and the hook arrays free of duplicates when this file is
-# sourced again; pitchfork's activation appends to chpwd_functions blindly.
+# sourced again.
 typeset -U path fpath chpwd_functions precmd_functions
 
 # The mise installer puts mise in ~/.local/bin, and mise pours Homebrew formulae
@@ -44,7 +44,7 @@ HISTSIZE=10000
 SAVEHIST=10000
 setopt HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS SHARE_HISTORY
 
-# Activated mise loads hk and pitchfork Packslip completions on demand.
+# Activated mise loads hk Packslip completions on demand.
 # Other completion scripts register with compdef after compinit.
 if command -v mise >/dev/null 2>&1; then
 	eval "$(mise completion zsh)"
@@ -83,11 +83,6 @@ fi
 # Activate zoxide
 if command -v zoxide >/dev/null 2>&1; then
 	eval "$(zoxide init zsh --cmd z)"
-fi
-
-# Activate pitchfork
-if command -v pitchfork >/dev/null 2>&1; then
-	eval "$(pitchfork activate zsh)"
 fi
 
 # Set GITHUB_TOKEN to avoid rate limit while using mise

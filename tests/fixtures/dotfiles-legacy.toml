@@ -15,7 +15,7 @@
 [dotfiles."~/.config"]
 source = "unix/home/.config"
 mode = "symlink-each"
-exclude = ["biwa", "*.gitconfig", "mimeapps.list", "*.tera", "pitchfork"]
+exclude = ["biwa", "*.gitconfig", "mimeapps.list", "*.tera"]
 
 [dotfiles."~/.config/biwa"]
 source = "unix/home/.config/biwa"
@@ -39,12 +39,6 @@ variants = [{ os = "linux" }]
 [dotfiles."~/.config/mise/miserc.toml"]
 source = "unix/home/.config/mise/miserc.toml.tera"
 mode = "template"
-
-# The supervisor user and daemon paths are specific to the personal WSL machine.
-[dotfiles."~/.config/pitchfork"]
-source = "unix/home/.config/pitchfork"
-mode = "symlink-each"
-variants = [{ os = "linux", profile = "personal" }]
 
 [dotfiles."~/.local"]
 source = "unix/home/.local"
