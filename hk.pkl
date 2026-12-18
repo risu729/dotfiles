@@ -47,10 +47,7 @@ steps = (picked) {
       ["mise-tasks"] = (mise.steps["mise-tasks"]) {
         glob =
           List(
-            "tasks.toml",
-            "tasks/**",
-            "worker/tasks.toml",
-            "worker/tasks/**",
+            "mise-tasks/**",
             "mise.toml",
             "mise/**",
             ".config/mise/conf.d/*.toml",

@@ -24,8 +24,7 @@ echo "==> Initialized sparse-checkout."
 
 git sparse-checkout set \
 	"mise.toml" \
-	"tasks.toml" \
-	"tasks/" \
+	"mise-tasks/" \
 	"worker/"
 echo "==> Sparse checkout paths configured."
 

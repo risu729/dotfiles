@@ -35,7 +35,7 @@ services:
       TEST_PROFILE: ${TEST_PROFILE:-bare}
       MISE_LOG_LEVEL: ${MISE_LOG_LEVEL:-info}
     volumes:
-      - ./tasks/test/installer-container:/usr/local/bin/test-installer:ro
+      - ./mise-tasks/test/installer-container:/usr/local/bin/test-installer:ro
     command:
       - bash
       - /usr/local/bin/test-installer

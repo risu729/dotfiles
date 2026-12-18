@@ -9,8 +9,8 @@ setup() {
 	REAL_MISE=$(command -v mise)
 	export REPOSITORY="${BATS_TEST_TMPDIR}/repository"
 	export FAKE_CALLS="${BATS_TEST_TMPDIR}/calls"
-	mkdir -p "${REPOSITORY}/tasks/verify" "${REPOSITORY}/unix/home/.config/mise" "${BATS_TEST_TMPDIR}/bin"
-	cp "${BATS_TEST_DIRNAME}/../tasks/verify/mise-backends" "${REPOSITORY}/tasks/verify/mise-backends"
+	mkdir -p "${REPOSITORY}/mise-tasks/verify" "${REPOSITORY}/unix/home/.config/mise" "${BATS_TEST_TMPDIR}/bin"
+	cp "${BATS_TEST_DIRNAME}/../mise-tasks/verify/mise-backends" "${REPOSITORY}/mise-tasks/verify/mise-backends"
 	for lockfile in mise.lock unix/home/.config/mise/mise.lock unix/home/.config/mise/mise.personal.lock; do
 		printf '# fixture\n' >"${REPOSITORY}/${lockfile}"
 	done
@@ -42,7 +42,7 @@ STUB
 @test "backend check covers both scopes and profiles without caller filters" {
 	export MISE_ENABLE_TOOLS=unrelated MISE_GLOBAL_CONFIG_FILE=/nonexistent
 	export MISE_ENV=unrelated MISE_QUIET=true MISE_LOG_LEVEL=error
-	run -0 bash "${REPOSITORY}/tasks/verify/mise-backends"
+	run -0 bash "${REPOSITORY}/mise-tasks/verify/mise-backends"
 	count=$(wc -l <"${FAKE_CALLS}")
 	[[ ${count} -eq 4 ]]
 	grep -q '^project|bare|.*|unset|unset$' "${FAKE_CALLS}"
@@ -53,7 +53,7 @@ STUB
 
 @test "backend check fails on migration stderr despite a zero exit status" {
 	export FAKE_RESULT=switch FAKE_TARGET=project:bare
-	run -1 bash "${REPOSITORY}/tasks/verify/mise-backends"
+	run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-backends"
 	[[ ${output} == *'would switch'* ]]
 	# Report every scope even when the first one failed.
 	count=$(wc -l <"${FAKE_CALLS}")
@@ -62,26 +62,26 @@ STUB
 
 @test "backend check detects stale version replacements in the personal global lock" {
 	export FAKE_RESULT=replace
-	run -1 bash "${REPOSITORY}/tasks/verify/mise-backends"
+	run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-backends"
 	[[ ${output} == *'would replace stale'* ]]
 }
 
 @test "backend check propagates resolver failures" {
 	export FAKE_RESULT=error
-	run -1 bash "${REPOSITORY}/tasks/verify/mise-backends"
+	run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-backends"
 	[[ ${output} == *'resolver failed'* ]]
 }
 
 @test "backend check fails closed on empty or changed command output" {
 	for result in empty unknown warning; do
 		export FAKE_RESULT=${result}
-		run -1 bash "${REPOSITORY}/tasks/verify/mise-backends"
+		run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-backends"
 	done
 }
 
 @test "backend check rejects a missing lockfile rather than reporting no migrations" {
 	rm "${REPOSITORY}/unix/home/.config/mise/mise.personal.lock"
-	run -1 bash "${REPOSITORY}/tasks/verify/mise-backends"
+	run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-backends"
 	[[ ${output} == *'Missing lockfile: unix/home/.config/mise/mise.personal.lock'* ]]
 	[[ ! -e ${FAKE_CALLS} ]]
 }
@@ -119,7 +119,7 @@ LOCK
 	real_fixture
 	sed 's|packslip:github.com/jdx/jactionlint|github:jdx/jactionlint|' "${REPOSITORY}/mise.lock" >"${BATS_TEST_TMPDIR}/old.lock"
 	cp "${BATS_TEST_TMPDIR}/old.lock" "${REPOSITORY}/mise.lock"
-	run -1 bash "${REPOSITORY}/tasks/verify/mise-backends"
+	run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-backends"
 	[[ ${output} == *'would switch jactionlint@2.3.0'* ]]
 	cmp "${BATS_TEST_TMPDIR}/old.lock" "${REPOSITORY}/mise.lock"
 }
@@ -129,7 +129,7 @@ LOCK
 	lockfile="${REPOSITORY}/unix/home/.config/mise/mise.personal.lock"
 	sed 's|packslip:github.com/jdx/jactionlint|github:jdx/jactionlint|' "${lockfile}" >"${BATS_TEST_TMPDIR}/old.lock"
 	cp "${BATS_TEST_TMPDIR}/old.lock" "${lockfile}"
-	run -1 bash "${REPOSITORY}/tasks/verify/mise-backends"
+	run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-backends"
 	[[ ${output} == *'would switch jactionlint@2.3.0'* ]]
 	[[ ${output} == *'mise.personal.lock'* ]]
 	cmp "${BATS_TEST_TMPDIR}/old.lock" "${lockfile}"
@@ -138,8 +138,8 @@ LOCK
 @test "real mise accepts current backends repeatedly without rewriting lockfiles" {
 	real_fixture
 	cp "${REPOSITORY}/mise.lock" "${BATS_TEST_TMPDIR}/current.lock"
-	run -0 bash "${REPOSITORY}/tasks/verify/mise-backends"
-	run -0 bash "${REPOSITORY}/tasks/verify/mise-backends"
+	run -0 bash "${REPOSITORY}/mise-tasks/verify/mise-backends"
+	run -0 bash "${REPOSITORY}/mise-tasks/verify/mise-backends"
 	cmp "${BATS_TEST_TMPDIR}/current.lock" "${REPOSITORY}/mise.lock"
 	cmp "${BATS_TEST_TMPDIR}/current.lock" "${REPOSITORY}/unix/home/.config/mise/mise.personal.lock"
 }

@@ -4,7 +4,7 @@
   working after a pull, before bootstrap replaces their old links. Use `unix/`
   for new source paths.
 - Bootstrap hooks and declarations live in `.config/mise/conf.d/`; keep
-  repository tools, task includes, and relative dotfile sources in root configs
+  repository tools, tasks, and relative dotfile sources in root configs
   to preserve their lockfile ownership and path resolution. Platform and
   personal overlays remain in `mise.<env>.toml`; some Linux-only declarations
   live in the conditional `mise/linux-*.toml` includes of `mise.personal.toml`.
@@ -41,6 +41,14 @@ with this setting.
 | Worker tests                    | `mise run worker:test`           |
 | Both test suites                | `mise run test`                  |
 | Affected test suites            | `mise run --affected --tag test` |
+
+Tasks live in [`mise.toml`](mise.toml) under `[tasks]`, the Worker tasks
+included. Put a file task in `mise-tasks/`, which mise loads by default, instead
+of adding a `tasks.toml` or `[task_config] includes` (risu, 2026-12-18). The
+global config (`unix/home/.config/mise/config.toml`) sets no `includes` either:
+mise loads `~/.config/mise/tasks` among its default global task directories,
+which also include `~/mise-tasks`, `~/.mise-tasks`, `~/.mise/tasks` and
+`~/mise/tasks`.
 
 The backend check reads both the repository and installed-global configuration
 sources, for bare and personal profiles. CI runs it on Linux and macOS with the

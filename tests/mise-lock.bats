@@ -10,8 +10,8 @@ setup() {
 	export REPOSITORY="${BATS_TEST_TMPDIR}/repository"
 	export GLOBAL="${REPOSITORY}/unix/home/.config/mise"
 	export FAKE_CALLS="${BATS_TEST_TMPDIR}/calls"
-	mkdir -p "${REPOSITORY}/tasks/verify" "${GLOBAL}" "${BATS_TEST_TMPDIR}/bin"
-	cp "${BATS_TEST_DIRNAME}/../tasks/verify/mise-lock" "${REPOSITORY}/tasks/verify/mise-lock"
+	mkdir -p "${REPOSITORY}/mise-tasks/verify" "${GLOBAL}" "${BATS_TEST_TMPDIR}/bin"
+	cp "${BATS_TEST_DIRNAME}/../mise-tasks/verify/mise-lock" "${REPOSITORY}/mise-tasks/verify/mise-lock"
 	for lockfile in mise.lock mise.personal.lock; do
 		printf '# fixture\n' >"${GLOBAL}/${lockfile}"
 	done
@@ -40,7 +40,7 @@ STUB
 @test "lock check covers both profiles of the repository's global config without caller overrides" {
 	export MISE_ENV=unrelated MISE_GLOBAL_CONFIG_FILE=/nonexistent MISE_LOCKED_SCOPES=project
 	export MISE_CONFIG_DIR=/nonexistent
-	run -0 bash "${REPOSITORY}/tasks/verify/mise-lock"
+	run -0 bash "${REPOSITORY}/mise-tasks/verify/mise-lock"
 	count=$(wc -l <"${FAKE_CALLS}")
 	[[ ${count} -eq 2 ]]
 	grep -Fxq "bare|${GLOBAL}|unset|unset" "${FAKE_CALLS}"
@@ -51,7 +51,7 @@ STUB
 
 @test "lock check reports both profiles when the first one is stale" {
 	export FAKE_RESULT=stale FAKE_TARGET=bare
-	run -1 bash "${REPOSITORY}/tasks/verify/mise-lock"
+	run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-lock"
 	[[ ${output} == *'jq@latest is not in the lockfile'* ]]
 	[[ ${output} == *'mise lock --global'* ]]
 	count=$(wc -l <"${FAKE_CALLS}")
@@ -61,13 +61,13 @@ STUB
 @test "lock check fails closed without an explicit clean result" {
 	for result in empty unconfigured warning; do
 		export FAKE_RESULT=${result}
-		run -1 bash "${REPOSITORY}/tasks/verify/mise-lock"
+		run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-lock"
 	done
 }
 
 @test "lock check rejects a missing lockfile" {
 	rm "${GLOBAL}/mise.personal.lock"
-	run -1 bash "${REPOSITORY}/tasks/verify/mise-lock"
+	run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-lock"
 	[[ ${output} == *'Missing lockfile: unix/home/.config/mise/mise.personal.lock'* ]]
 	[[ ! -e ${FAKE_CALLS} ]]
 }
@@ -97,7 +97,7 @@ LOCK
 @test "real mise accepts a lockfile whose latest pin is older than upstream, offline" {
 	real_fixture
 	cp "${GLOBAL}/mise.lock" "${BATS_TEST_TMPDIR}/current.lock"
-	HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 run -0 bash "${REPOSITORY}/tasks/verify/mise-lock"
+	HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 run -0 bash "${REPOSITORY}/mise-tasks/verify/mise-lock"
 	[[ ${output} == *'mise.personal.lock is up to date'* ]]
 	cmp "${BATS_TEST_TMPDIR}/current.lock" "${GLOBAL}/mise.lock"
 }
@@ -105,14 +105,14 @@ LOCK
 @test "real mise rejects a bare global tool missing from the lockfile" {
 	real_fixture
 	printf 'yq = "latest"\n' >>"${GLOBAL}/config.toml"
-	run -1 bash "${REPOSITORY}/tasks/verify/mise-lock"
+	run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-lock"
 	[[ ${output} == *'yq@latest is not in the lockfile'* ]]
 }
 
 @test "real mise rejects a personal request the personal lockfile does not bind" {
 	real_fixture
 	printf '[tools]\njq = "1.7"\n' >"${GLOBAL}/config.personal.toml"
-	run -1 bash "${REPOSITORY}/tasks/verify/mise-lock"
+	run -1 bash "${REPOSITORY}/mise-tasks/verify/mise-lock"
 	[[ ${output} == *'mise.personal.lock would fail a locked install'* ]]
 	[[ ${output} == *'jq@1.7'* ]]
 }

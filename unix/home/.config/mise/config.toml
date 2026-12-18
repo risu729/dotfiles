@@ -184,9 +184,6 @@ prune = true
 # disable python-build
 compile = false
 
-[task_config]
-includes = [".config/mise/tasks"]
-
 # Route plain `cargo` through the mbx build cache everywhere. This is what
 # `mbx setup --global` writes. The `mr_boxington` Rust tool option is not used
 # because a project's own `rust` entry replaces the global one, dropping the

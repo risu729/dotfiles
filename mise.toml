@@ -58,7 +58,7 @@ sources = ["package.json", "pnpm-lock.yaml", ".npmrc"]
 outputs = ["node_modules"]
 run = "aube install --frozen-lockfile"
 
-# Shared task metadata stays with the root task includes, not bootstrap fragments.
+# Shared task metadata stays with the root tasks, not bootstrap fragments.
 [task_templates.worker]
 dir = "{{ config_root }}/worker"
 
@@ -67,8 +67,118 @@ dir = "{{ config_root }}/worker"
 dir = "{{ config_root }}/worker"
 depends = ["worker:generate:types"]
 
-[task_config]
-includes = ["tasks.toml", "tasks", "worker/tasks.toml"]
+[tasks.check]
+usage = '''
+flag "--lint" help="Run hk check instead of fix"
+flag "--flaky" help="Also enable hk flaky profile (lychee)"
+'''
+run = """
+hk \
+  {% if usage.flaky %}--profile flaky {% endif %}\
+  {% if usage.lint %}check{% else %}fix{% endif %} \
+  {% if env.GITHUB_ACTIONS is defined %}--github-annotations {% endif %}\
+  --all --no-progress --no-fail-fast
+"""
+description = "Run hk linters and formatters."
+
+[tasks.test]
+depends = ["test:bats", "worker:test"]
+description = "Run Bats and Worker tests once."
+
+[tasks."test:bats"]
+output = "summary"
+tags = ["test"]
+# Sources select affected tests; explicit test runs must always execute.
+outputs = []
+sources = [
+  ".config/mise/conf.d/**",
+  ".mise/locks/**",
+  "macos/**",
+  "mise*.toml",
+  "mise-tasks/**",
+  "mise/**",
+  "tests/**",
+  "unix/**",
+  ".miserc.toml",
+  ".npmrc",
+  "mise.lock",
+  "package.json",
+  "pnpm-lock.yaml",
+  "tsconfig.json",
+]
+run = "bats tests"
+description = "Run all shell regression tests with Bats."
+
+[tasks."install:ps-script-analyzer"]
+# PowerShell modules are shared by checkouts; keep the check and install atomic.
+lock = "dotfiles-ps-script-analyzer"
+shell = "pwsh -Command"
+# Force is required to bypass untrusted repository confirmation
+# ref: https://github.com/PowerShell/PowerShellGetv2/issues/461
+run = """
+$RequiredVersion = '{{ vars.PS_SCRIPT_ANALYZER_VERSION }}'
+
+if (Get-Module -ListAvailable -FullyQualifiedName @{ ModuleName = 'PSScriptAnalyzer'; RequiredVersion = $RequiredVersion }) {
+  exit 0
+}
+
+Install-Module -Name PSScriptAnalyzer -RequiredVersion $RequiredVersion -Force
+"""
+
+[tasks."worker:build"]
+extends = "worker"
+run = "aube exec --no-install -- cf build"
+hide = true
+description = "Build the worker for production."
+
+[tasks."worker:dev"]
+extends = "worker:runtime"
+run = "aube exec --no-install -- cf dev"
+description = "Start a local development server for the worker."
+
+[tasks."worker:preview"]
+extends = "worker"
+depends = ["worker:build"]
+run = "aube exec --no-install -- vite preview"
+description = "Preview the built worker."
+
+[tasks."worker:test"]
+output = "summary"
+tags = ["test"]
+outputs = []
+sources = [
+  "*.json",
+  "*.ts",
+  "../.config/mise/conf.d/**",
+  "../.mise/locks/**",
+  "../mise*.toml",
+  "src/**",
+  "test/**",
+  "../.miserc.toml",
+  "../.npmrc",
+  "../mise.lock",
+  "../package.json",
+  "../pnpm-lock.yaml",
+  "../tsconfig.json",
+  "../unix/install.sh",
+  "../win/install.ps1",
+  ".npmrc",
+  "pnpm-lock.yaml",
+]
+extends = "worker:runtime"
+run = "aube exec --no-install -- vitest run"
+description = "Run Worker tests once."
+
+[tasks."worker:test:watch"]
+extends = "worker:runtime"
+run = "aube exec --no-install -- vitest watch --ui"
+description = "Watch Worker tests with the Vitest UI."
+
+[tasks."worker:generate:types"]
+extends = "worker"
+run = "aube exec --no-install -- cf workers types"
+hide = true
+description = "Generate types of Cloudflare Worker runtimes."
 
 # Keep sources here: relative paths are based on the declaring config directory.
 # Named groups apply by default and own their overrides and merged settings.

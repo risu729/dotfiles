@@ -236,8 +236,8 @@ TOML
 			throw new Error("Lazy tool produced diagnostics");
 		}
 	'
-	run -0 isolated bash "${root}/tasks/verify/mise-doctor"
+	run -0 isolated bash "${root}/mise-tasks/verify/mise-doctor"
 	printf '\n[tools]\nusage = "0.0.1"\n' >>mise.toml
-	run ! isolated bash "${root}/tasks/verify/mise-doctor"
+	run ! isolated bash "${root}/mise-tasks/verify/mise-doctor"
 	[[ ${output} == *'is not installed'* ]]
 }

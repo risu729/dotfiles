@@ -21,25 +21,25 @@ STUB
 }
 
 @test "mise diagnostics accept a clean report" {
-	run -0 bash "${root}/tasks/verify/mise-doctor"
+	run -0 bash "${root}/mise-tasks/verify/mise-doctor"
 	[[ -z ${output} ]]
 }
 
 @test "mise diagnostics reject warnings even when doctor exits successfully" {
-	run ! env DOCTOR_REPORT='{"warnings":["warning fixture"],"errors":[]}' bash "${root}/tasks/verify/mise-doctor"
+	run ! env DOCTOR_REPORT='{"warnings":["warning fixture"],"errors":[]}' bash "${root}/mise-tasks/verify/mise-doctor"
 	[[ ${output} == 'warning fixture' ]]
 }
 
 @test "mise diagnostics reject errors even when doctor exits successfully" {
-	run ! env DOCTOR_REPORT='{"warnings":[],"errors":["error fixture"]}' bash "${root}/tasks/verify/mise-doctor"
+	run ! env DOCTOR_REPORT='{"warnings":[],"errors":["error fixture"]}' bash "${root}/mise-tasks/verify/mise-doctor"
 	[[ ${output} == 'error fixture' ]]
 }
 
 @test "mise diagnostics propagate command failure and print its report" {
-	run ! env DOCTOR_STATUS=2 bash "${root}/tasks/verify/mise-doctor"
+	run ! env DOCTOR_STATUS=2 bash "${root}/mise-tasks/verify/mise-doctor"
 	[[ ${output} == "${DOCTOR_REPORT}" ]]
 }
 
 @test "mise diagnostics reject malformed JSON" {
-	run ! env DOCTOR_REPORT='not json' bash "${root}/tasks/verify/mise-doctor"
+	run ! env DOCTOR_REPORT='not json' bash "${root}/mise-tasks/verify/mise-doctor"
 }

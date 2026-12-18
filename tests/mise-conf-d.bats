@@ -27,7 +27,7 @@ setup() {
 	[[ ${output} == *'"path": "'"${root}"'/mise.toml"'* ]]
 }
 
-@test "root task includes still discover repository and Worker tasks" {
+@test "root tasks still discover repository and Worker tasks" {
 	run -0 mise tasks ls --name-only
 	[[ ${output} == *'test:bats'* ]]
 	[[ ${output} == *'worker:test'* ]]
