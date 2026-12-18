@@ -2116,40 +2116,6 @@ extras = "pdf,docx,pptx,xlsx"
 python = "3.14"
 with = """["onnxruntime>=1.31.0; python_version >= '3.14' and sys_platform != 'win32'"]"""
 
-[[tools.pitchfork]]
-version = "2.39.0"
-backend = "packslip:github.com/jdx/pitchfork"
-specifiers = ["latest"]
-unsupported_platforms = [
-    "linux-arm64-musl",
-    "linux-x64-musl",
-    "linux-x64-musl-baseline",
-]
-
-[tools.pitchfork."platforms.linux-arm64"]
-checksum = "sha256:29511bdfc0249a68e83de63cff6a21e043b952cde4a1aa001a08396c1064b6cf"
-url = "https://github.com/jdx/pitchfork/releases/download/v2.39.0/pitchfork-aarch64-unknown-linux-gnu.tar.gz"
-signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
-repository_ids = { repository = "899500793" }
-
-[tools.pitchfork."platforms.linux-x64"]
-checksum = "sha256:dcb8ad5e896fb1ec60f7d18d16c9f4ea45f11d0ff280485b8f8cf69cd26f293c"
-url = "https://github.com/jdx/pitchfork/releases/download/v2.39.0/pitchfork-x86_64-unknown-linux-gnu.tar.gz"
-signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
-repository_ids = { repository = "899500793" }
-
-[tools.pitchfork."platforms.linux-x64-baseline"]
-checksum = "sha256:dcb8ad5e896fb1ec60f7d18d16c9f4ea45f11d0ff280485b8f8cf69cd26f293c"
-url = "https://github.com/jdx/pitchfork/releases/download/v2.39.0/pitchfork-x86_64-unknown-linux-gnu.tar.gz"
-signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
-repository_ids = { repository = "899500793" }
-
-[tools.pitchfork."platforms.macos-arm64"]
-checksum = "sha256:8143402bc4a8811533c2382113f520d6468db4b7e4f313d7a68b036a93fbae48"
-url = "https://github.com/jdx/pitchfork/releases/download/v2.39.0/pitchfork-aarch64-apple-darwin.tar.gz"
-signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
-repository_ids = { repository = "899500793" }
-
 [[tools.pkl]]
 version = "0.33.2"
 backend = "aqua:apple/pkl"

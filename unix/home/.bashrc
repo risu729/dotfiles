@@ -109,13 +109,7 @@ if command -v zoxide &>/dev/null; then
 	unset zoxide_init
 fi
 
-# Activate pitchfork
-if command -v pitchfork &>/dev/null; then
-	pitchfork_activate="$(pitchfork activate bash)"
-	eval "${pitchfork_activate}"
-fi
-
-# Activated mise loads hk and pitchfork Packslip completions on demand.
+# Activated mise loads hk Packslip completions on demand.
 # Enable completion for mise itself.
 if command -v mise &>/dev/null; then
 	mise_completion="$(mise completion bash)"

@@ -171,13 +171,12 @@ const planSelections = selections.map((selection) => ({
 	linux: selection.os === "linux",
 	name: `${selection.os}/${selection.profile}`,
 	personal: selection.profile === "personal",
-	pitchfork: selection.os === "linux" && selection.profile === "personal",
 	selection,
 }));
 
 test.each(planSelections)(
 	"$name retains every planned source, destination and mode",
-	({ selection, personal, linux, pitchfork }) => {
+	({ selection, personal, linux }) => {
 		const before = plan(legacy, selection);
 		const after = plan(current, selection);
 
@@ -191,7 +190,6 @@ test.each(planSelections)(
 		);
 		expect(after.some((line) => line.includes("personal.gitconfig"))).toBe(personal);
 		expect(after.some((line) => line.includes("mimeapps.list"))).toBe(linux);
-		expect(after.some((line) => line.includes("pitchfork/"))).toBe(pitchfork);
 		expect(after.some((line) => line.includes(".agents/skills/pr-tree"))).toBe(false);
 		expect(after.some((line) => line.includes(".claude/skills/pr-tree"))).toBe(false);
 	},

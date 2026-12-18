@@ -72,45 +72,6 @@ kubeseal = { version = "latest", lazy = true }
 # Their private Python does not constrain the shell's default Python.
 mitmproxy = { version = "latest", python = "3.15", lazy = true }
 doggo = { version = "latest", lazy = true }
-# Restart an existing macOS supervisor with the newly installed binary.
-# The Linux boot service runs as my user. The script is a template, and
-# MISE_ENV is not exported to it, so the profile is checked here.
-pitchfork = { version = "latest", postinstall = """
-{% if os() == "macos" %}
-if "$MISE_TOOL_INSTALL_PATH/pitchfork" supervisor status >/dev/null 2>&1; then
-  exec "$MISE_TOOL_INSTALL_PATH/pitchfork" supervisor start --force
-fi
-{% elif os() == "linux" and mise_env is defined and "personal" in mise_env %}
-src="$(dirname "$(readlink -f ~/.config/mise/config.toml)")/../../../systemd/pitchfork-nonroot.conf"
-sudo install -D -m644 "$src" /etc/systemd/system/pitchfork.service.d/nonroot.conf
-sudo "$MISE_TOOL_INSTALL_PATH/pitchfork" boot disable
-sudo "$MISE_TOOL_INSTALL_PATH/pitchfork" boot enable
-if [ -d /run/systemd/system ]; then
-  sudo systemctl restart pitchfork.service
-  # The supervisor generates the proxy CA on its first start. It runs as my
-  # user, so it cannot add the CA to the system store itself. Under WSL, add
-  # it to the Windows user store as well so browsers on the host trust it.
-  ca="$HOME/.local/state/pitchfork/proxy/ca.pem"
-  for _ in $(seq 1 30); do
-    [ -f "$ca" ] && break
-    sleep 1
-  done
-  if [ -f "$ca" ]; then
-    sudo "$MISE_TOOL_INSTALL_PATH/pitchfork" proxy trust --cert "$ca"
-    certutil=/mnt/c/Windows/System32/certutil.exe
-    if [ -x "$certutil" ]; then
-      thumbprint=$(openssl x509 -in "$ca" -noout -fingerprint -sha1 | cut -d= -f2 | tr -d :)
-      # Read the whole listing before matching; closing certutil's pipe early
-      # can take the WSL interop relay down with it.
-      store=$("$certutil" -user -store Root 2>/dev/null </dev/null || true)
-      if ! echo "$store" | grep -qi "$thumbprint"; then
-        "$certutil" -user -addstore Root "$(wslpath -w "$ca")" </dev/null >/dev/null
-      fi
-    fi
-  fi
-fi
-{% endif %}
-""" }
 miller = { version = "latest", lazy = true }
 glow = { version = "latest", lazy = true }
 # markitdown 0.1.10 requires Python <3.15; Renovate holds this pin on 3.14.
