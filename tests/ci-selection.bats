@@ -136,13 +136,13 @@ setup_diverged_repository() {
 @test "PR selection ignores changes made only on an advancing target branch" {
 	setup_diverged_repository
 	run -0 env BASE_SHA=main HEAD_SHA=proposal CI_PULL_REQUEST=true bash "${root}/tasks/ci/select"
-	[[ ${output} == $'installers=false\nworker=false' ]]
+	[[ ${output} == $'installers=false\nworker=false\nwindows=false' ]]
 }
 
 @test "direct revision comparisons still include differences on both sides" {
 	setup_diverged_repository
 	run -0 env BASE_SHA=main HEAD_SHA=proposal bash "${root}/tasks/ci/select"
-	[[ ${output} == $'installers=true\nworker=true' ]]
+	[[ ${output} == $'installers=true\nworker=true\nwindows=false' ]]
 }
 
 @test "stacked PR selection excludes inherited parent changes" {
@@ -154,7 +154,7 @@ setup_diverged_repository() {
 	git add README.md
 	git commit --quiet -m child
 	run -0 env BASE_SHA=parent HEAD_SHA=HEAD CI_PULL_REQUEST=true bash "${root}/tasks/ci/select"
-	[[ ${output} == $'installers=false\nworker=false' ]]
+	[[ ${output} == $'installers=false\nworker=false\nwindows=false' ]]
 }
 
 @test "PR selection preserves changed and deleted installer inputs" {
@@ -163,7 +163,7 @@ setup_diverged_repository() {
 	git rm unix/home/.bashrc
 	git commit --quiet -m 'remove managed shell'
 	run -0 env BASE_SHA=main HEAD_SHA=HEAD CI_PULL_REQUEST=true bash "${root}/tasks/ci/select"
-	[[ ${output} == $'installers=true\nworker=false' ]]
+	[[ ${output} == $'installers=true\nworker=false\nwindows=false' ]]
 }
 
 @test "PR selection falls back to the full suite without a common ancestor" {
@@ -171,6 +171,6 @@ setup_diverged_repository() {
 	git checkout --quiet --orphan unrelated
 	git commit --quiet -m unrelated
 	run -0 --separate-stderr env BASE_SHA=main HEAD_SHA=HEAD CI_PULL_REQUEST=true bash "${root}/tasks/ci/select"
-	[[ ${output} == $'installers=true\nworker=true' ]]
+	[[ ${output} == $'installers=true\nworker=true\nwindows=true' ]]
 	[[ ${stderr} == *'Cannot find PR merge base'* ]]
 }
