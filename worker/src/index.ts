@@ -18,7 +18,7 @@ const scriptPaths = {
 // Git forbids empty, `.`, and `..` path components.
 // A `..` would also escape the repository path in the raw GitHub URL.
 const refRegex = /^(?!.*(?:^|\/)\.\.?(?:\/|$))[\w./-]+$/u;
-const profiles = ["personal"];
+const profiles = new Set(["personal"]);
 
 const app: Hono = new Hono();
 const repoName = "risu729/dotfiles";
@@ -42,7 +42,7 @@ app.get("/:os{mac|win|wsl}", async ({ req, text }) => {
 	if (ref !== undefined && !refRegex.test(ref)) {
 		throw new HTTPException(400, { message: "invalid ref" });
 	}
-	if (profile !== undefined && !profiles.includes(profile)) {
+	if (profile !== undefined && !profiles.has(profile)) {
 		throw new HTTPException(400, { message: `unknown profile: ${profile}` });
 	}
 

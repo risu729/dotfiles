@@ -1,0 +1,82 @@
+# ref: https://ryl-docs.pages.dev/config-presets/
+# Strict: every rule and every opt-in option is on, and warnings fail (`[lint] strict`).
+# Each exception below says why. Keep this file identical across risu729 repos.
+
+indent-width = 2
+# Not 80: an action pin (`uses: owner/repo@<40-char SHA> # vX.Y.Z`) cannot be wrapped and
+# reaches 94 characters.
+line-length = 100
+
+[format]
+quote-style = "double"
+comment-spacing = 1
+document-start = "remove"
+max-blank-lines = 1
+sequence-style = "block"
+mapping-style = "block"
+
+[lint]
+strict = true
+
+[lint.rules]
+ALL = "enable"
+# Alphabetical keys fight the semantic order of workflows, actions and compose files
+# (`name`, `on`, `jobs`; `name`, `uses`, `with`).
+key-ordering = "disable"
+
+[lint.rules.anchors]
+forbid-anchors-and-aliases = true
+forbid-aliases = true
+forbid-duplicated-anchors = true
+forbid-unused-anchors = true
+forbid-ambiguous-anchor-alias-names = true
+
+[lint.rules.braces]
+forbid = "non-empty"
+
+[lint.rules.brackets]
+forbid = "non-empty"
+
+# `hyphens.dash-on-own-line` stays off: it chooses a layout (`-` alone above a mapping) rather
+# than catching a mistake, and the compact `- name:` form matches `ryl format`'s default.
+
+[lint.rules.comments]
+min-spaces-from-content = 1
+max-spaces-from-content = 1
+
+[lint.rules.document-end]
+present = false
+
+[lint.rules.document-start]
+present = false
+
+[lint.rules.empty-lines]
+max = 1
+
+[lint.rules.float-values]
+require-numeral-before-decimal = true
+forbid-scientific-notation = true
+forbid-nan = true
+forbid-inf = true
+
+# `check-multi-line-strings` stays off: it requires every line of a block scalar at one
+# indent, so shell in `run: |` could not indent `if` bodies or continuation lines.
+
+[lint.rules.key-duplicates]
+forbid-duplicated-merge-keys = true
+check-canonical = true
+forbid-merge-key-shadowing = true
+
+[lint.rules.quoted-strings]
+required = "only-when-needed"
+quote-type = "double"
+check-keys = true
+allow-quoted-quotes = true
+allow-double-quotes-for-escaping = true
+
+[lint.rules.tags]
+forbid-unsafe-tags = true
+forbid-removed-types = true
+
+[lint.rules.yaml-directive]
+present = false
