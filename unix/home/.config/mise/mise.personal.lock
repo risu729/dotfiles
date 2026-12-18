@@ -22,17 +22,7 @@ checksum = "sha256:281c64f6079598de1a455292d533f3ae21837980a3d3012074bc14ad69532
 url = "https://github.com/mame/wsl2-ssh-agent/releases/download/v0.9.7/wsl2-ssh-agent"
 url_api = "https://api.github.com/repos/mame/wsl2-ssh-agent/releases/assets/321133717"
 
-[tools."aqua:mame/wsl2-ssh-agent"."platforms.linux-x64-baseline"]
-checksum = "sha256:281c64f6079598de1a455292d533f3ae21837980a3d3012074bc14ad695325d8"
-url = "https://github.com/mame/wsl2-ssh-agent/releases/download/v0.9.7/wsl2-ssh-agent"
-url_api = "https://api.github.com/repos/mame/wsl2-ssh-agent/releases/assets/321133717"
-
 [tools."aqua:mame/wsl2-ssh-agent"."platforms.linux-x64-musl"]
-checksum = "sha256:281c64f6079598de1a455292d533f3ae21837980a3d3012074bc14ad695325d8"
-url = "https://github.com/mame/wsl2-ssh-agent/releases/download/v0.9.7/wsl2-ssh-agent"
-url_api = "https://api.github.com/repos/mame/wsl2-ssh-agent/releases/assets/321133717"
-
-[tools."aqua:mame/wsl2-ssh-agent"."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:281c64f6079598de1a455292d533f3ae21837980a3d3012074bc14ad695325d8"
 url = "https://github.com/mame/wsl2-ssh-agent/releases/download/v0.9.7/wsl2-ssh-agent"
 url_api = "https://api.github.com/repos/mame/wsl2-ssh-agent/releases/assets/321133717"
@@ -60,19 +50,7 @@ checksum_source = "mise-versions"
 url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.11.2/bw-bit-linux-2026.11.2.zip"
 url_api = "https://api.github.com/repos/bitwarden/clients/releases/assets/862253436"
 
-[tools.bitwarden."platforms.linux-x64-baseline"]
-checksum = "sha256:977bd4e52e0164285cd0567fc1767d5ce768eb325ca3cf6fde07ae0782f480c1"
-checksum_source = "mise-versions"
-url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.11.2/bw-bit-linux-2026.11.2.zip"
-url_api = "https://api.github.com/repos/bitwarden/clients/releases/assets/862253436"
-
 [tools.bitwarden."platforms.linux-x64-musl"]
-checksum = "sha256:977bd4e52e0164285cd0567fc1767d5ce768eb325ca3cf6fde07ae0782f480c1"
-checksum_source = "mise-versions"
-url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.11.2/bw-bit-linux-2026.11.2.zip"
-url_api = "https://api.github.com/repos/bitwarden/clients/releases/assets/862253436"
-
-[tools.bitwarden."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:977bd4e52e0164285cd0567fc1767d5ce768eb325ca3cf6fde07ae0782f480c1"
 checksum_source = "mise-versions"
 url = "https://github.com/bitwarden/clients/releases/download/cli-v2026.11.2/bw-bit-linux-2026.11.2.zip"
@@ -104,15 +82,7 @@ url = "https://downloads.cursor.com/lab/2026.12.15-99da7c2/linux/arm64/agent-cli
 checksum = "sha256:af67770ce88e20bd9271acf9f72f2b734aa8a1b4d2d3b557691358ced1c46343"
 url = "https://downloads.cursor.com/lab/2026.12.15-99da7c2/linux/x64/agent-cli-package.tar.gz"
 
-[tools.cursor-agent."platforms.linux-x64-baseline"]
-checksum = "sha256:af67770ce88e20bd9271acf9f72f2b734aa8a1b4d2d3b557691358ced1c46343"
-url = "https://downloads.cursor.com/lab/2026.12.15-99da7c2/linux/x64/agent-cli-package.tar.gz"
-
 [tools.cursor-agent."platforms.linux-x64-musl"]
-checksum = "sha256:af67770ce88e20bd9271acf9f72f2b734aa8a1b4d2d3b557691358ced1c46343"
-url = "https://downloads.cursor.com/lab/2026.12.15-99da7c2/linux/x64/agent-cli-package.tar.gz"
-
-[tools.cursor-agent."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:af67770ce88e20bd9271acf9f72f2b734aa8a1b4d2d3b557691358ced1c46343"
 url = "https://downloads.cursor.com/lab/2026.12.15-99da7c2/linux/x64/agent-cli-package.tar.gz"
 
@@ -137,15 +107,7 @@ url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.1
 checksum = "sha256:ad9949a7c7827207134d8a1b9da1505e4dd9d2924bf36cf44d1acd44c0e1e1a7"
 url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.1-linux-x86_64.tar.gz"
 
-[tools.gcloud."platforms.linux-x64-baseline"]
-checksum = "sha256:ad9949a7c7827207134d8a1b9da1505e4dd9d2924bf36cf44d1acd44c0e1e1a7"
-url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.1-linux-x86_64.tar.gz"
-
 [tools.gcloud."platforms.linux-x64-musl"]
-checksum = "sha256:ad9949a7c7827207134d8a1b9da1505e4dd9d2924bf36cf44d1acd44c0e1e1a7"
-url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.1-linux-x86_64.tar.gz"
-
-[tools.gcloud."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:ad9949a7c7827207134d8a1b9da1505e4dd9d2924bf36cf44d1acd44c0e1e1a7"
 url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.1-linux-x86_64.tar.gz"
 
@@ -176,19 +138,7 @@ url = "https://github.com/risu729/biwa/releases/download/v1.0.0/biwa-x86_64-unkn
 url_api = "https://api.github.com/repos/risu729/biwa/releases/assets/487502172"
 provenance = "github-attestations"
 
-[tools."github:risu729/biwa"."platforms.linux-x64-baseline"]
-checksum = "sha256:a9027c23858f9879868d43e9957ea70fb16c0dc7925ede5eeeadeafd6eea157b"
-url = "https://github.com/risu729/biwa/releases/download/v1.0.0/biwa-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/risu729/biwa/releases/assets/487502172"
-provenance = "github-attestations"
-
 [tools."github:risu729/biwa"."platforms.linux-x64-musl"]
-checksum = "sha256:a2d765b9610306e79896ebd14c0153b5cec52ce48982647896501495ab5888a4"
-url = "https://github.com/risu729/biwa/releases/download/v1.0.0/biwa-x86_64-unknown-linux-musl.tar.xz"
-url_api = "https://api.github.com/repos/risu729/biwa/releases/assets/487502174"
-provenance = "github-attestations"
-
-[tools."github:risu729/biwa"."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:a2d765b9610306e79896ebd14c0153b5cec52ce48982647896501495ab5888a4"
 url = "https://github.com/risu729/biwa/releases/download/v1.0.0/biwa-x86_64-unknown-linux-musl.tar.xz"
 url_api = "https://api.github.com/repos/risu729/biwa/releases/assets/487502174"
@@ -211,19 +161,7 @@ url = "https://github.com/risu729/kuebiko/releases/download/v1.3.13/kuebiko-v1.3
 url_api = "https://api.github.com/repos/risu729/kuebiko/releases/assets/865263047"
 provenance = "github-attestations"
 
-[tools."github:risu729/kuebiko"."platforms.linux-x64-baseline"]
-checksum = "sha256:16f369b2e7ae61e735bc2c1de3f2b7d50170ad2dd14337563aaf024c18428701"
-url = "https://github.com/risu729/kuebiko/releases/download/v1.3.13/kuebiko-v1.3.13-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/risu729/kuebiko/releases/assets/865263047"
-provenance = "github-attestations"
-
 [tools."github:risu729/kuebiko"."platforms.linux-x64-musl"]
-checksum = "sha256:16f369b2e7ae61e735bc2c1de3f2b7d50170ad2dd14337563aaf024c18428701"
-url = "https://github.com/risu729/kuebiko/releases/download/v1.3.13/kuebiko-v1.3.13-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/risu729/kuebiko/releases/assets/865263047"
-provenance = "github-attestations"
-
-[tools."github:risu729/kuebiko"."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:16f369b2e7ae61e735bc2c1de3f2b7d50170ad2dd14337563aaf024c18428701"
 url = "https://github.com/risu729/kuebiko/releases/download/v1.3.13/kuebiko-v1.3.13-linux-x64.tar.gz"
 url_api = "https://api.github.com/repos/risu729/kuebiko/releases/assets/865263047"
@@ -246,19 +184,7 @@ url = "https://github.com/risu729/mikoto/releases/download/v1.0.56/mikoto-v1.0.5
 url_api = "https://api.github.com/repos/risu729/mikoto/releases/assets/609960378"
 provenance = "github-attestations"
 
-[tools."github:risu729/mikoto"."platforms.linux-x64-baseline"]
-checksum = "sha256:41cf8f18782942614ffa1d95260e2435eb53da32a2b9871ef4619590ea41de13"
-url = "https://github.com/risu729/mikoto/releases/download/v1.0.56/mikoto-v1.0.56-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/risu729/mikoto/releases/assets/609960378"
-provenance = "github-attestations"
-
 [tools."github:risu729/mikoto"."platforms.linux-x64-musl"]
-checksum = "sha256:41cf8f18782942614ffa1d95260e2435eb53da32a2b9871ef4619590ea41de13"
-url = "https://github.com/risu729/mikoto/releases/download/v1.0.56/mikoto-v1.0.56-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/risu729/mikoto/releases/assets/609960378"
-provenance = "github-attestations"
-
-[tools."github:risu729/mikoto"."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:41cf8f18782942614ffa1d95260e2435eb53da32a2b9871ef4619590ea41de13"
 url = "https://github.com/risu729/mikoto/releases/download/v1.0.56/mikoto-v1.0.56-linux-x64.tar.gz"
 url_api = "https://api.github.com/repos/risu729/mikoto/releases/assets/609960378"
@@ -290,17 +216,7 @@ checksum = "sha256:122d79b077a23cebe169e9fc529b2fb94dcb7591babf9dfd6ece0ef32ef12
 url = "https://gitlab.com/gitlab-org/cli/-/releases/v1.140.0/downloads/glab_1.140.0_linux_amd64.tar.gz"
 url_api = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1%2E140%2E0/glab_1%2E140%2E0_linux_amd64%2Etar%2Egz"
 
-[tools.glab."platforms.linux-x64-baseline"]
-checksum = "sha256:122d79b077a23cebe169e9fc529b2fb94dcb7591babf9dfd6ece0ef32ef12b3c"
-url = "https://gitlab.com/gitlab-org/cli/-/releases/v1.140.0/downloads/glab_1.140.0_linux_amd64.tar.gz"
-url_api = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1%2E140%2E0/glab_1%2E140%2E0_linux_amd64%2Etar%2Egz"
-
 [tools.glab."platforms.linux-x64-musl"]
-checksum = "sha256:122d79b077a23cebe169e9fc529b2fb94dcb7591babf9dfd6ece0ef32ef12b3c"
-url = "https://gitlab.com/gitlab-org/cli/-/releases/v1.140.0/downloads/glab_1.140.0_linux_amd64.tar.gz"
-url_api = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1%2E140%2E0/glab_1%2E140%2E0_linux_amd64%2Etar%2Egz"
-
-[tools.glab."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:122d79b077a23cebe169e9fc529b2fb94dcb7591babf9dfd6ece0ef32ef12b3c"
 url = "https://gitlab.com/gitlab-org/cli/-/releases/v1.140.0/downloads/glab_1.140.0_linux_amd64.tar.gz"
 url_api = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1%2E140%2E0/glab_1%2E140%2E0_linux_amd64%2Etar%2Egz"
@@ -343,17 +259,7 @@ checksum = "sha256:a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded331
 url = "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz"
 url_api = "https://api.github.com/repos/typst/typst/releases/assets/480300761"
 
-[tools.typst."platforms.linux-x64-baseline"]
-checksum = "sha256:a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c"
-url = "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz"
-url_api = "https://api.github.com/repos/typst/typst/releases/assets/480300761"
-
 [tools.typst."platforms.linux-x64-musl"]
-checksum = "sha256:a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c"
-url = "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz"
-url_api = "https://api.github.com/repos/typst/typst/releases/assets/480300761"
-
-[tools.typst."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c"
 url = "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz"
 url_api = "https://api.github.com/repos/typst/typst/releases/assets/480300761"
