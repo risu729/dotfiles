@@ -60,6 +60,23 @@ lock file maintenance bumps them. Relock with
 `MISE_CONFIG_DIR=unix/home/.config/mise mise lock --global`, then again with
 `MISE_ENV=personal`.
 
+The root `mise.lock` covers `linux-x64`, `macos-arm64` and `windows-x64`, with
+the `-baseline` and `-musl` variants that bun declares (owner decision,
+2026-12-18). Every repository tool has a `windows-x64` entry except bats, which
+aqua supports only on Linux and macOS. No `lockfile_platforms` setting keeps
+this: in the root config it would also apply when Renovate relocks the global
+configuration from `unix/home/.config/mise/` and drop the global locks'
+platforms (#4059), and in the global configuration it would add its platforms
+to other projects' lockfiles. mise keeps the platforms a lockfile already
+records, so plain `mise lock` and Renovate keep this set. To rebuild it, run
+once:
+
+```sh
+MISE_LOCKFILE_PLATFORMS=linux-x64,linux-x64-baseline,linux-x64-musl,\
+linux-x64-musl-baseline,macos-arm64,windows-x64,windows-x64-baseline \
+  mise lock
+```
+
 Worker tests fetch installer scripts from GitHub at the checked-out commit;
 that commit must be pushed before running them. Bats tests use local fixtures.
 For one shell suite, use
