@@ -1,6 +1,6 @@
-amends "https://raw.githubusercontent.com/risu729/hk-config/v8.0.0/presets.pkl"
+amends "https://raw.githubusercontent.com/risu729/hk-config/v9.0.0/presets.pkl"
 
-import "https://raw.githubusercontent.com/risu729/hk-config/v8.0.0/helpers.pkl"
+import "https://raw.githubusercontent.com/risu729/hk-config/v9.0.0/helpers.pkl"
 
 local tsc = helpers.pick(new Listing { "tsc" })["tsc"] as Step
 
