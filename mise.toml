@@ -77,10 +77,11 @@ depends = ["worker:generate:types"]
 usage = '''
 flag "--lint" help="Run hk check instead of fix"
 '''
+# In GitHub Actions, also run hk's `ci` profile (GitHub API checks, hk-config ADR 0004).
 run = """
 hk \
   {% if usage.lint %}check{% else %}fix{% endif %} \
-  {% if env.GITHUB_ACTIONS is defined %}--github-annotations {% endif %}\
+  {% if env.GITHUB_ACTIONS is defined %}--github-annotations --profile ci {% endif %}\
   --all --no-progress --no-fail-fast
 """
 description = "Run hk linters and formatters."

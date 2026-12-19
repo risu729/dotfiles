@@ -79,8 +79,6 @@ jobs:
       - name: Run check
         run: mise run check --lint
         env:
-          # hk profile for the checks that call the GitHub API (hk-config ADR 0004).
-          HK_PROFILE: ci
           GITHUB_TOKEN: ${{ github.token }}
       # Runs with the pinned mise, and also when the lint failed.
       - name: Check global lockfiles
