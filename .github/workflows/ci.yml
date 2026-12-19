@@ -148,7 +148,7 @@ jobs:
       - name: Install native mise without Unix repository tools
         uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.12.11
+          version: 2026.12.12
           install: false
           cache: false
           env: false
