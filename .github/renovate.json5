@@ -53,13 +53,6 @@
 			matchDepNames: ["pipx:markitdown python"],
 			allowedVersions: "<3.15",
 		},
-		// Hold the global jactionlint on 2.x; config.toml explains why mise
-		// cannot install 3.0.0 yet.
-		{
-			matchFileNames: ["unix/home/.config/mise/config.toml"],
-			matchDepNames: ["jactionlint"],
-			allowedVersions: "<3",
-		},
 	],
 	// ref: https://docs.renovatebot.com/modules/manager/jsonata/
 	customManagers: [
