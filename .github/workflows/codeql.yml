@@ -29,6 +29,7 @@ jobs:
         language:
           - javascript-typescript
           - actions
+          - csharp
     steps:
       - uses: actions/checkout@v7.0.1
         with:
