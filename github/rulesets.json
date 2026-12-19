@@ -38,7 +38,48 @@
 				"do_not_enforce_on_create": false,
 				"required_status_checks": [
 					{
-						"context": "CI Check"
+						"context": "Bats",
+						"integration_id": 15368
+					},
+					{
+						"context": "Deploy Worker Preview",
+						"integration_id": 15368
+					},
+					{
+						"context": "Lint",
+						"integration_id": 15368
+					},
+					{
+						"context": "Linux installer",
+						"integration_id": 15368
+					},
+					{
+						"context": "Mise backends",
+						"integration_id": 15368
+					},
+					{
+						"context": "Select checks",
+						"integration_id": 15368
+					},
+					{
+						"context": "Verify Worker artifact",
+						"integration_id": 15368
+					},
+					{
+						"context": "Windows packages",
+						"integration_id": 15368
+					},
+					{
+						"context": "Worker (Vitest)",
+						"integration_id": 15368
+					},
+					{
+						"context": "Worker container",
+						"integration_id": 15368
+					},
+					{
+						"context": "macOS installer",
+						"integration_id": 15368
 					}
 				],
 				"strict_required_status_checks_policy": false
