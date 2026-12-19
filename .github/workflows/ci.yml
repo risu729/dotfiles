@@ -615,14 +615,12 @@ jobs:
   actions-timeline:
     name: Generate Actions Timeline
     needs:
-      - changes
       - lint
       - mise-backends
       - test-bats
       - test-windows-packages
       - test-linux
       - test-macos
-      - test-worker
       - test-worker-container
       - verify-worker-artifact
       - preview-worker
