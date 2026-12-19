@@ -30,6 +30,11 @@ prevent eager installation of unrelated non-lazy globals. Keep required hook
 tools installed explicitly; lazy command providers still install on use even
 with this setting.
 
+Outside CI, the postinstall hook in `mise.toml` also runs `hk install --mise`,
+which installs the git hooks. Commit through the pre-commit hook, which runs the
+hk checks on the staged files before CI does; do not bypass it with
+`git commit --no-verify` or `HK=0`.
+
 | Task                            | Command                          |
 | ------------------------------- | -------------------------------- |
 | Lint and format with fixes      | `mise run check`                 |
