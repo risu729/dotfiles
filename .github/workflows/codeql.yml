@@ -42,7 +42,7 @@ jobs:
           # .github/workflows/actions.lock pins the tags in the same-repository composite
           # actions, but actions/unpinned-tag credits the lockfile only in workflow files.
           # arbitre and gh-actions-lock check the pins instead (hk-config ADR 0005).
-          config: |
+          config: |-
             query-filters:
               - exclude:
                   id: actions/unpinned-tag
