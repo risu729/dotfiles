@@ -4,9 +4,6 @@ name: Delete Action Cache
     types:
       - closed
   workflow_dispatch: {}
-# arbitre 3.0.0 does not see the values of case() in a concurrency group:
-# https://github.com/jdx/arbitre/issues/445
-# arbitre ignore=concurrency-cancels-prs
 concurrency:
   group: >-
     ${{ github.workflow }}-${{ case(github.event_name == 'pull_request',
