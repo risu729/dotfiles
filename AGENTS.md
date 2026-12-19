@@ -224,19 +224,19 @@ with Vite. CI archives `.cloudflare/output/v1` and always uses `--prebuilt` when
 uploading. PRs use named Workers Previews. CI lets `wrangler-deploy-action` run
 `cf previews deploy` without `--prebuilt`, Cloudflare's documented flow, so cf
 builds with Preview context and drops production domains. The deploy runs in a
-job required by the branch ruleset, so a broken Preview build or deployment blocks
-merging. Fork PRs only run validation; runs without Preview credentials, such as
-Dependabot's, skip the Preview. Superseded PR runs are cancelled with the rest
-of CI. Before deploying, the job checks that the PR is open at the tested head,
-so re-running an old run cannot replace the current Preview. Because cf builds
-while holding the API token, build-time code from same-repository PRs, including
-Renovate's dependency updates, can read it. Cloudflare's documented Preview flow
-has the same premise; keep the token scoped to this Worker. The pinned
-`wrangler-deploy-action` v3 runs cf for previews, dry runs, and production. It
-reads back the deployment to verify the exact version at 100%. Use
-`deploy-triggers: true` for production; dry-run and Preview keep it false. The
-action owns the beta CLI output contract; validate CLI and action upgrades
-together.
+job required by the branch ruleset, so a broken Preview build or deployment
+blocks merging. Fork PRs only run validation; runs without Preview credentials,
+such as Dependabot's, skip the Preview. Superseded PR runs are cancelled with
+the rest of CI. Before deploying, the job checks that the PR is open at the
+tested head, so re-running an old run cannot replace the current Preview.
+Because cf builds while holding the API token, build-time code from
+same-repository PRs, including Renovate's dependency updates, can read it.
+Cloudflare's documented Preview flow has the same premise; keep the token scoped
+to this Worker. The pinned `wrangler-deploy-action` v3 runs cf for previews, dry
+runs, and production. It reads back the deployment to verify the exact version
+at 100%. Use `deploy-triggers: true` for production; dry-run and Preview keep it
+false. The action owns the beta CLI output contract; validate CLI and action
+upgrades together.
 
 Previews of closed PRs are not deleted. Cloudflare evicts the least recently
 deployed Preview once a Worker reaches its Preview limit, and this Worker has

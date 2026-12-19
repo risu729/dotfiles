@@ -605,7 +605,8 @@ jobs:
     if: >-
       ${{ !cancelled() && !(
       (needs.changes.outputs.worker == 'true' && needs.test-worker-container.result == 'success') ||
-      (needs.changes.outputs.worker == 'false' && needs.test-worker-container.result == 'skipped')) }}
+      (needs.changes.outputs.worker == 'false' &&
+      needs.test-worker-container.result == 'skipped')) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     permissions: {}
