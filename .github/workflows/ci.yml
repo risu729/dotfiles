@@ -557,8 +557,63 @@ jobs:
           deploy-triggers: "true"
           cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-  ci-check:
-    name: CI Check
+  # A skipped guard is expected. Only a bad matrix result needs a runner.
+  mise-backends-guard:
+    name: Mise backends
+    needs:
+      - mise-backends
+    if: >-
+      ${{ !cancelled() && needs.mise-backends.result != 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - run: exit 1
+  test-linux-guard:
+    name: Linux installer
+    needs:
+      - changes
+      - test-linux
+    if: >-
+      ${{ !cancelled() && !(
+      (needs.changes.outputs.installers == 'true' && needs.test-linux.result == 'success') ||
+      (needs.changes.outputs.installers == 'false' && needs.test-linux.result == 'skipped')) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - run: exit 1
+  test-macos-guard:
+    name: macOS installer
+    needs:
+      - changes
+      - test-macos
+    if: >-
+      ${{ !cancelled() && !(
+      (needs.changes.outputs.installers == 'true' && needs.test-macos.result == 'success') ||
+      (needs.changes.outputs.installers == 'false' && needs.test-macos.result == 'skipped')) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - run: exit 1
+  test-worker-container-guard:
+    name: Worker container
+    needs:
+      - changes
+      - test-worker-container
+    if: >-
+      ${{ !cancelled() && !(
+      (needs.changes.outputs.worker == 'true' && needs.test-worker-container.result == 'success') ||
+      (needs.changes.outputs.worker == 'false' &&
+      needs.test-worker-container.result == 'skipped')) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - run: exit 1
+  actions-timeline:
+    name: Generate Actions Timeline
     needs:
       - changes
       - lint
@@ -571,17 +626,10 @@ jobs:
       - test-worker-container
       - verify-worker-artifact
       - preview-worker
-    if: >-
-      ${{ !cancelled() && (contains(needs.*.result, 'failure')
-      || contains(needs.*.result, 'cancelled')) }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - run: exit 1
-  actions-timeline:
-    name: Generate Actions Timeline
-    needs:
-      - ci-check
+      - mise-backends-guard
+      - test-linux-guard
+      - test-macos-guard
+      - test-worker-container-guard
     if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
