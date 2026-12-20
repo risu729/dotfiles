@@ -15,7 +15,8 @@ services:
         - curl
         - --fail
         - http://localhost:4173
-      # A cold boot downloads pinned tool artifacts before the HTTP server starts.
+      # A cold boot downloads pinned tool artifacts before the HTTP server
+      # starts.
       start_period: 90s
       interval: 10s
       timeout: 5s

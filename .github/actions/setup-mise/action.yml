@@ -1,8 +1,10 @@
 name: Prepare repository tools
-description: Install the pinned mise tools, optionally caching verified downloads.
+description: >-
+  Install the pinned mise tools, optionally caching verified downloads.
 inputs:
   cache-downloads:
-    description: Restore and save verified downloads; never cache installed tools.
+    description: >-
+      Restore and save verified downloads; never cache installed tools.
     default: 'true'
     required: false
 runs:
@@ -14,9 +16,11 @@ runs:
       with:
         path: ~/.cache/mise/downloads-cas
         key: >-
-          mise-downloads-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{
+          mise-downloads-${{ runner.os }}-${{ runner.arch }}-${{ github.job
+          }}-${{
           hashFiles('mise.lock') }}
-        restore-keys: mise-downloads-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
+        restore-keys: >-
+          mise-downloads-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
     - name: Install mise
       uses: jdx/mise-action@v5.6.2
       with:

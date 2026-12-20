@@ -6,14 +6,14 @@ name: CodeQL
       - main
   schedule:
     - cron: '18 3 * * 2'
-# A newer PR push cancels the older analysis; every main push and scheduled run finishes, so
-# each main commit keeps its own result.
+# A newer PR push cancels the older analysis; every main push and scheduled run
+# finishes, so each main commit keeps its own result.
 concurrency:
   group: codeql-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions: {}
-# Advanced setup turns dependency caching off and the init step turns TRAP caching off,
-# so CodeQL needs no Actions cache.
+# Advanced setup turns dependency caching off and the init step turns TRAP
+# caching off, so CodeQL needs no Actions cache.
 cache-mode: none
 jobs:
   analyze:
@@ -40,9 +40,12 @@ jobs:
           build-mode: none
           queries: security-extended
           trap-caching: false
-          # .github/workflows/actions.lock pins the tags in the same-repository composite
-          # actions, but actions/unpinned-tag credits the lockfile only in workflow files.
-          # arbitre and gh-actions-lock check the pins instead (hk-config ADR 0005).
+          # .github/workflows/actions.lock pins the tags in the same-repository
+          # composite
+          # actions, but actions/unpinned-tag credits the lockfile only in
+          # workflow files.
+          # arbitre and gh-actions-lock check the pins instead (hk-config ADR
+          # 0005).
           config: |-
             query-filters:
               - exclude:
