@@ -503,10 +503,10 @@ jobs:
         run: |-
           printf 'Preview URL: %s\nDeployment URL: %s\n' "${PREVIEW_URL}" \
             "${DEPLOYMENT_URL}"
-          [[ "$(curl --retry 5 --retry-all-errors --retry-delay 2 \
-            --silent --show-error \
-            --output /dev/null --write-out '%{http_code}' \
-              "${PREVIEW_URL}/")" == 307 ]]
+          status=$(curl --retry 5 --retry-all-errors --retry-delay 2 \
+            -sS --output /dev/null --write-out '%{http_code}' \
+            "${PREVIEW_URL}/")
+          [[ "${status}" == 307 ]]
           # The stable Preview URL echoes any requested ref; the deployment URL
           # pins this build.
           curl --fail --retry 5 --retry-all-errors --retry-delay 2 --silent \
