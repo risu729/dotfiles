@@ -1,0 +1,46 @@
+name: mise audit
+'on':
+  pull_request:
+    paths:
+      - '**/mise*.toml'
+      - '**/mise.lock'
+      - '**/.config/mise/**'
+      - .miserc.toml
+      - .github/workflows/mise-audit.yml
+  push:
+    branches:
+      - main
+  schedule:
+    # New advisories can affect unchanged pins.
+    - cron: '10 3 * * *'
+  workflow_dispatch: {}
+concurrency:
+  group: mise-audit-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions: {}
+jobs:
+  audit:
+    name: Audit mise tools
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write  # Upload SARIF to code scanning.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          version: 2026.12.12
+          install: false
+          cache: false
+      - name: Audit tool versions
+        uses: risu729/hk-config/.github/actions/mise-audit@v11.1.0
+      - name: Upload to code scanning
+        uses: github/codeql-action/upload-sarif@v4.39.7
+        with:
+          sarif_file: ${{ runner.temp }}/mise-audit.sarif
+          category: mise-audit

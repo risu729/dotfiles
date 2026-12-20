@@ -289,6 +289,13 @@ pnpm format. Do not run `aube import`, which would create a higher-precedence
 
 ## Change Workflow
 
+- The optional `Audit mise tools` job runs on PRs that change mise TOML
+  files, `mise.lock` or the audit workflow, on every push to `main`, daily
+  and on manual dispatch. It checks supported project tools against
+  OSV. Review warnings and code scanning alerts when adding or updating
+  tools. Findings do not block merging. An incomplete audit fails the job.
+  This covers the root project. Global profiles under `unix/home` are
+  outside its scope.
 - Keep one scope per pull request.
 - Branch from the latest `main`, or from a prerequisite PR's branch when
   stacking under the global agent rules. Do not push to `main` directly.

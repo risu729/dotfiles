@@ -18,6 +18,11 @@ workflows:
         - 'kesin11/actions-timeline@v4.0.0'
         - 'toshimaru/delete-action-cache@v1.0.1'
     '.github/workflows/health.yml': []
+    '.github/workflows/mise-audit.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'github/codeql-action@v4.39.7'
+        - 'jdx/mise-action@v5.6.2'
+        - 'risu729/hk-config@v11.1.0'
 dependencies:
     'actions/cache@v6.1.0':
         ref: 'v6.1.0'
@@ -54,6 +59,11 @@ dependencies:
         commit: 'sha1-d547cc51bd6e8016ac50219eeb29a9eb385a2546'
         owner_id: 1324862
         repo_id: 681708168
+    'risu729/hk-config@v11.1.0':
+        ref: 'v11.1.0'
+        commit: 'sha1-c6e164fb5d0f9cc69dd6da0a28e08b76a0595481'
+        owner_id: 79110363
+        repo_id: 1278627399
     'risu729/wrangler-deploy-action@v4.2.0':
         ref: 'v4.2.0'
         commit: 'sha1-c7fc8adbdc5246493dbdecf1983dc88de9aefeae'
