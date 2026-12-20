@@ -1,101 +1,13 @@
-# Shared exclusions apply to the root package and Worker.
-# Based on oven-sh/bun and github/gitignore platform/editor templates.
-
-# Dependencies, build output, coverage, logs, and local environment
-node_modules
-out
-dist
-*.tgz
-coverage
-*.lcov
-logs
-_.log
-report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
-.env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
-.eslintcache
-.cache
+node_modules/
 *.tsbuildinfo
-.idea
+coverage/
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
 
-# Editor files
-.vscode/
-*.code-workspace
-*.vsix
-
-# Windows metadata, installers, and shortcuts
-Thumbs.db
-Thumbs.db:encryptable
-ehthumbs.db
-ehthumbs_vista.db
-*.stackdump
-[Dd]esktop.ini
-$RECYCLE.BIN/
-*.cab
-*.msi
-*.msix
-*.msm
-*.msp
-*.lnk
-
-# macOS metadata and filesystem artifacts
-.DS_Store
-.localized
-__MACOSX/
-.AppleDouble
-.LSOverride
-Icon[
-]
-._*
-.DocumentRevisions-V100
-.fseventsd
-.Spotlight-V100
-.TemporaryItems
-.Trashes
-.VolumeIcon.icns
-.com.apple.timemachine.donotpresent
-.com.apple.timemachine.supported
-.PKInstallSandboxManager
-.PKInstallSandboxManager-SystemSoftware
-.hotfiles.btree
-.vol
-.file
-.disk_label*
-lost+found
-.HFS+ Private Directory Data[
-]
-.AppleDB
-.AppleDesktop
-Network Trash Folder
-Temporary Items
-.apdisk
-Desktop DB
-Desktop DF
-TheFindByContentFolder
-TheVolumeSettingsFolder
-.FBCIndex
-.FBCSemaphoreFile
-.FBCLockFolder
-.quota.group
-.quota.user
-.quota.ops.group
-.quota.ops.user
-Backups.backupdb
-.MobileBackups
-.MobileBackups.trash
-MobileBackups.trash
-tmbootpicker.efi
-
-# Linux metadata and temporary files
-*~
-.fuse_hidden*
-.directory
-.Trash-*
-.nfs*
-nohup.out
-
-# mise config fragments (the global ignore excludes *.d)
-!/.config/mise/conf.d/
+# Local mise and hk overrides
+mise.local.toml
+mise.local.lock
+hk.local.pkl
