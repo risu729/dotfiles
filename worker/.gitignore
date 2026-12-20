@@ -1,19 +1,5 @@
-# Shared build output, dependencies, editors, and OS files inherit ../.gitignore.
-
-# Cloudflare local state, generated types, and build output
 .cloudflare/
-.wrangler
+.wrangler/
 .dev.vars
-
-# Worker environment
-.env.production
-
-# Package manager state and logs
-.yarn/
-!.yarn/releases
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+.dev.vars.*
+!.dev.vars.example
