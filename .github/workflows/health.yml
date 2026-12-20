@@ -1,7 +1,7 @@
 name: Upstream Health
-"on":
+'on':
   schedule:
-    - cron: "0 0 * * SUN"
+    - cron: '0 0 * * SUN'
   workflow_dispatch: {}
 concurrency:
   # The caller and called CI must hold different groups. Keep every health run.
@@ -13,9 +13,9 @@ jobs:
   health:
     name: Full installer and upstream checks
     permissions:
-      contents: read # for checkout in the reusable workflow
-      actions: read # for the actions timeline in the reusable workflow
-      pull-requests: read # for Preview PR state checks in the reusable workflow
+      contents: read  # for checkout in the reusable workflow
+      actions: read  # for the actions timeline in the reusable workflow
+      pull-requests: read  # for Preview PR state checks in the reusable workflow
     uses: $/.github/workflows/ci.yml
     with:
       full: true

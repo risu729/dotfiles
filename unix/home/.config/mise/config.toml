@@ -116,11 +116,11 @@ install_layout = "identity"
 # also extends project locks that set none.
 lockfile = true
 lockfile_platforms = [
-	"linux-x64",
-	"linux-x64-musl",
-	"linux-arm64",
-	"linux-arm64-musl",
-	"macos-arm64",
+  "linux-x64",
+  "linux-x64-musl",
+  "linux-arm64",
+  "linux-arm64-musl",
+  "macos-arm64",
 ]
 minimum_release_age = "3h"
 # Keep replaced installs for a week instead of a day; auto_prune is on by default.
