@@ -5,7 +5,7 @@ import "https://raw.githubusercontent.com/risu729/hk-config/v9.3.0/helpers.pkl"
 subprojects = List("worker")
 
 // Preserve all mise-generated dependency manifests and lockfiles.
-exclude = List(".mise/locks/**", "unix/home/.config/mise/locks/**")
+local const homeLocks = List("unix/home/.config/mise/locks/**")
 
 local const shellGlobs = List("unix/home/.bashrc", "tests/**/*.bats")
 
@@ -41,6 +41,18 @@ local mise = picked["mise"] as Group
 local shell = picked["shell"] as Group
 
 steps = (picked) {
+  ["oxfmt"] = (picked["oxfmt"]) {
+    exclude = picked["oxfmt"].exclude + homeLocks
+  }
+  ["tombi"] = (picked["tombi"] as Group) {
+    steps = ((picked["tombi"] as Group).steps) {
+      ["tombi-format"] = ((picked["tombi"] as Group).steps["tombi-format"]) {
+        exclude =
+          (((picked["tombi"] as Group).steps["tombi-format"] as Step).exclude as List<String>)
+            + homeLocks
+      }
+    }
+  }
   ["rumdl"] = helpers.markdown(helpers.strictMarkdown + List("MD013.strict = true"), List())
   ["shell"] = (shell) {
     steps {
