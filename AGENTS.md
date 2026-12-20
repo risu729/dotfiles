@@ -429,6 +429,8 @@ consumers outside these eight. Before changing one, follow its AGENTS.md.
 
 ## Renovate Pull Requests
 
+Keep Renovate PRs unlabeled, including updates under `worker/`.
+
 Check open Renovate PRs in all eight repositories listed above every day.
 
 Merge a Renovate PR by hand only when it is a major update, or a grouped PR
