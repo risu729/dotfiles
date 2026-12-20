@@ -25,7 +25,8 @@ name: CI
         default: false
 concurrency:
   group: >-
-    ${{ github.workflow }}-${{ inputs.health && 'health' || 'ci' }}-${{ case(github.event_name ==
+    ${{ github.workflow }}-${{ inputs.health && 'health' || 'ci' }}-${{
+    case(github.event_name ==
     'pull_request', github.event.pull_request.number, github.ref) }}
   # Finish running main validations/deployments; superseded PR runs can stop.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -55,12 +56,15 @@ jobs:
         # No mise is installed in this lightweight path-selection job.
         run: bash mise-tasks/ci/select >> "${GITHUB_OUTPUT}"
         env:
-          # Validate the complete main tree, including commits coalesced by concurrency.
+          # Validate the complete main tree, including commits coalesced by
+          # concurrency.
           CI_FULL: >-
-            ${{ inputs.full || inputs.health || github.event_name == 'push' || inputs.deploy }}
+            ${{ inputs.full || inputs.health || github.event_name == 'push' ||
+            inputs.deploy }}
           CI_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
           BASE_SHA: >-
-            ${{ github.event.pull_request.base.sha || github.event.before || format('{0}^',
+            ${{ github.event.pull_request.base.sha || github.event.before ||
+            format('{0}^',
             github.sha) }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   lint:
@@ -104,7 +108,8 @@ jobs:
       - name: Install latest mise registry
         uses: jdx/mise-action@v5.6.2
         with:
-          # Discover registry migrations even before the pinned mise is upgraded.
+          # Discover registry migrations even before the pinned mise is
+          # upgraded.
           minimum_release_age: 0s
           install: false
           cache: false
@@ -188,7 +193,8 @@ jobs:
       contents: read  # for checkout
     env:
       COMPOSE_PROJECT_NAME: >-
-        dotfiles-ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.profile }}
+        dotfiles-ci-${{ github.run_id }}-${{ github.run_attempt }}-${{
+        matrix.profile }}
       # Match the Ubuntu release installed by win/install.ps1.
       WSL_IMAGE_URL: >-
         https://cdimages.ubuntu.com/ubuntu-wsl/resolute/daily-live/current/resolute-wsl-amd64.wsl
@@ -229,7 +235,9 @@ jobs:
           key: ubuntu-wsl-resolute-${{ steps.wsl-image.outputs.etag }}
       - name: Download Ubuntu WSL image
         if: ${{ steps.wsl-cache.outputs.cache-hit != 'true' }}
-        run: curl --fail-with-body --location --output wsl-amd64.wsl "${WSL_IMAGE_URL}"
+        run: >-
+          curl --fail-with-body --location --output wsl-amd64.wsl
+          "${WSL_IMAGE_URL}"
       - name: Run installer
         # Keep the Docker host independent of the installation under test.
         run: bash mise-tasks/test/installer-linux
@@ -237,9 +245,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           __CI: true
           TEST_PROFILE: ${{ matrix.profile }}
-          # use head sha for pull requests because github.sha is set to the merge commit
+          # use head sha for pull requests because github.sha is set to the
+          # merge commit
           GIT_COMMIT_SHA: >-
-            ${{ case(github.event_name == 'pull_request', github.event.pull_request.head.sha,
+            ${{ case(github.event_name == 'pull_request',
+            github.event.pull_request.head.sha,
             github.sha) }}
           MISE_LOG_LEVEL: ${{ case(runner.debug == '1', 'debug', 'info') }}
   test-worker-container:
@@ -267,7 +277,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GIT_COMMIT_SHA: >-
-            ${{ case(github.event_name == 'pull_request', github.event.pull_request.head.sha,
+            ${{ case(github.event_name == 'pull_request',
+            github.event.pull_request.head.sha,
             github.sha) }}
   test-macos:
     needs: changes
@@ -296,7 +307,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           __CI: true
           GIT_COMMIT_SHA: >-
-            ${{ case(github.event_name == 'pull_request', github.event.pull_request.head.sha,
+            ${{ case(github.event_name == 'pull_request',
+            github.event.pull_request.head.sha,
             github.sha) }}
           MISE_LOG_LEVEL: ${{ case(runner.debug == '1', 'debug', 'info') }}
       - name: Check Bash and Zsh navigation
@@ -305,7 +317,8 @@ jobs:
           MISE_ENABLE_TOOLS: bats
         run: |-
           command -v zsh >/dev/null
-          # Bootstrap already installed the root's pinned Bats in this trusted checkout.
+          # Bootstrap already installed the root's pinned Bats in this trusted
+          # checkout.
           cd "${HOME}/.ghr/github.com/risu729/dotfiles"
           "${HOME}/.local/bin/mise" exec --no-deps -- bats tests/ghr-shell.bats
   test-worker:
@@ -330,7 +343,8 @@ jobs:
       - name: Prepare repository tools
         uses: $/.github/actions/setup-mise
       - name: Install Worker dependencies
-        # The Worker tasks need only the Worker dependencies, so skip the root ones.
+        # The Worker tasks need only the Worker dependencies, so skip the root
+        # ones.
         run: mise deps aube-worker
       - name: Run tests
         run: mise run --no-deps --output interleave worker:test
@@ -371,7 +385,8 @@ jobs:
       contents: read  # for checkout
     env:
       MISE_ENABLE_TOOLS: aube,bun,node
-    # Validation passes no Cloudflare credentials; only deploy jobs reference secrets.
+    # Validation passes no Cloudflare credentials; only deploy jobs reference
+    # secrets.
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -411,7 +426,8 @@ jobs:
       - test-worker
     # Fork PRs receive no Cloudflare credentials and only run validation.
     if: >-
-      ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name ==
+      ${{ github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name ==
       github.repository && needs.changes.outputs.worker == 'true' }}
     environment: preview
     runs-on: ubuntu-26.04
@@ -450,11 +466,14 @@ jobs:
             exit 0
           fi
           [[ -n "${ACCOUNT_ID}" && -n "${API_TOKEN}" ]] || exit 1
-          # Re-run superseded or closed-PR runs must not replace the current Preview.
+          # Re-run superseded or closed-PR runs must not replace the current
+          # Preview.
           pr="$(gh pr view "${PR_NUMBER}" --json state,headRefOid)"
-          if ! jq -e --arg head "${EXPECTED_HEAD}" '.state == "OPEN" and .headRefOid == $head' \
+          if ! jq -e --arg head "${EXPECTED_HEAD}" \
+            '.state == "OPEN" and .headRefOid == $head' \
             <<< "${pr}" > /dev/null; then
-            echo 'The PR is closed or has a newer head; skipped the Preview deployment.' \
+            echo 'The PR is closed or has a newer' \
+              'head; skipped the Preview deployment.' \
               >> "${GITHUB_STEP_SUMMARY}"
             exit 0
           fi
@@ -465,7 +484,8 @@ jobs:
       - name: Build and deploy Preview
         id: preview
         if: ${{ steps.current.outputs.run == 'true' }}
-        # cf previews deploy builds with Preview context, which drops production domains.
+        # cf previews deploy builds with Preview context, which drops production
+        # domains.
         uses: risu729/wrangler-deploy-action@v4.2.0
         with:
           mode: worker-preview
@@ -481,12 +501,18 @@ jobs:
           DEPLOYMENT_URL: ${{ steps.preview.outputs.deployment-url }}
           EXPECTED_REVISION: ${{ github.sha }}
         run: |-
-          printf 'Preview URL: %s\nDeployment URL: %s\n' "${PREVIEW_URL}" "${DEPLOYMENT_URL}"
-          [[ "$(curl --retry 5 --retry-all-errors --retry-delay 2 --silent --show-error \
-            --output /dev/null --write-out '%{http_code}' "${PREVIEW_URL}/")" == 307 ]]
-          # The stable Preview URL echoes any requested ref; the deployment URL pins this build.
-          curl --fail --retry 5 --retry-all-errors --retry-delay 2 --silent --show-error \
-            "${DEPLOYMENT_URL}/wsl?ref=${EXPECTED_REVISION}" | grep -F "${EXPECTED_REVISION}"
+          printf 'Preview URL: %s\nDeployment URL: %s\n' "${PREVIEW_URL}" \
+            "${DEPLOYMENT_URL}"
+          [[ "$(curl --retry 5 --retry-all-errors --retry-delay 2 \
+            --silent --show-error \
+            --output /dev/null --write-out '%{http_code}' \
+              "${PREVIEW_URL}/")" == 307 ]]
+          # The stable Preview URL echoes any requested ref; the deployment URL
+          # pins this build.
+          curl --fail --retry 5 --retry-all-errors --retry-delay 2 --silent \
+            --show-error \
+            "${DEPLOYMENT_URL}/wsl?ref=${EXPECTED_REVISION}" | grep -F \
+              "${EXPECTED_REVISION}"
   deploy-worker:
     name: Deploy validated Worker
     needs:
@@ -501,12 +527,18 @@ jobs:
       - test-macos
       - verify-worker-artifact
     if: >-
-      ${{ !cancelled() && !inputs.health && github.ref == 'refs/heads/main' && (github.event_name ==
-      'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy)) && needs.changes.result
-      == 'success' && needs.lint.result == 'success' && needs.mise-backends.result == 'success' &&
-      needs.test-bats.result == 'success' && needs.test-windows-packages.result == 'success' &&
-      needs.test-worker.result == 'success' && needs.test-worker-container.result == 'success' &&
-      needs.test-linux.result == 'success' && needs.test-macos.result == 'success' &&
+      ${{ !cancelled() && !inputs.health && github.ref == 'refs/heads/main' &&
+      (github.event_name ==
+      'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy)) &&
+      needs.changes.result
+      == 'success' && needs.lint.result == 'success' &&
+      needs.mise-backends.result == 'success' &&
+      needs.test-bats.result == 'success' && needs.test-windows-packages.result
+      == 'success' &&
+      needs.test-worker.result == 'success' &&
+      needs.test-worker-container.result == 'success' &&
+      needs.test-linux.result == 'success' && needs.test-macos.result ==
+      'success' &&
       needs.verify-worker-artifact.result == 'success' }}
     environment: production
     runs-on: ubuntu-26.04
@@ -553,7 +585,8 @@ jobs:
           working-directory: worker
           worker: dotfiles-worker
           build-mode: production
-          # Reconcile the configured domain after verifying the deployed version.
+          # Reconcile the configured domain after verifying the deployed
+          # version.
           deploy-triggers: 'true'
           cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -576,8 +609,10 @@ jobs:
       - test-linux
     if: >-
       ${{ !cancelled() && !(
-      (needs.changes.outputs.installers == 'true' && needs.test-linux.result == 'success') ||
-      (needs.changes.outputs.installers == 'false' && needs.test-linux.result == 'skipped')) }}
+      (needs.changes.outputs.installers == 'true' && needs.test-linux.result ==
+      'success') ||
+      (needs.changes.outputs.installers == 'false' && needs.test-linux.result ==
+      'skipped')) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     permissions: {}
@@ -590,8 +625,10 @@ jobs:
       - test-macos
     if: >-
       ${{ !cancelled() && !(
-      (needs.changes.outputs.installers == 'true' && needs.test-macos.result == 'success') ||
-      (needs.changes.outputs.installers == 'false' && needs.test-macos.result == 'skipped')) }}
+      (needs.changes.outputs.installers == 'true' && needs.test-macos.result ==
+      'success') ||
+      (needs.changes.outputs.installers == 'false' && needs.test-macos.result ==
+      'skipped')) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     permissions: {}
@@ -604,7 +641,8 @@ jobs:
       - test-worker-container
     if: >-
       ${{ !cancelled() && !(
-      (needs.changes.outputs.worker == 'true' && needs.test-worker-container.result == 'success') ||
+      (needs.changes.outputs.worker == 'true' &&
+      needs.test-worker-container.result == 'success') ||
       (needs.changes.outputs.worker == 'false' &&
       needs.test-worker-container.result == 'skipped')) }}
     runs-on: ubuntu-26.04
