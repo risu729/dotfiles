@@ -1,6 +1,8 @@
-amends "https://raw.githubusercontent.com/risu729/hk-config/v9.1.0/presets.pkl"
+amends
+  "https://raw.githubusercontent.com/risu729/hk-config/f3761d0450148c540024598054cd46f05fc42736/presets.pkl"
 
-import "https://raw.githubusercontent.com/risu729/hk-config/v9.1.0/helpers.pkl"
+import
+  "https://raw.githubusercontent.com/risu729/hk-config/f3761d0450148c540024598054cd46f05fc42736/helpers.pkl"
 
 subprojects = List("worker")
 
@@ -41,10 +43,11 @@ local mise = picked["mise"] as Group
 local shell = picked["shell"] as Group
 
 steps = (picked) {
+  ["rumdl"] = helpers.markdown(helpers.strictMarkdown + List("MD013.strict = true"), List())
   ["shell"] = (shell) {
     steps {
       ["shfmt"] = includeShellFiles(shell.steps["shfmt"] as Step)
-      ["shellcheck"] = includeShellFiles(shell.steps["shellcheck"] as Step)
+      ["shellcheck"] = includeShellFiles(helpers.bashShellcheck(shell.steps["shellcheck"] as Step))
     }
   }
   ["mise"] = (mise) {

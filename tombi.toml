@@ -1,14 +1,7 @@
 #:schema tombi://www.schemastore.org/tombi.json
 # ref: https://tombi-toml.github.io/tombi/docs/configuration/
 
-[format.rules]
-indent-style = "tab"
-trailing-comment-space-width = 1
-
-[lint.rules]
-dotted-keys-out-of-order = "error"
-key-empty = "error"
-tables-out-of-order = "error"
+extends = ["https://raw.githubusercontent.com/risu729/hk-config/f3761d0450148c540024598054cd46f05fc42736/tombi.toml"]
 
 # Keep mise schema changes reviewable. Renovate updates these release pins.
 # Store the URLs as TOML values so its JSONata manager can read them.
