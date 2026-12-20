@@ -3,7 +3,7 @@ description: Install the pinned mise tools, optionally caching verified download
 inputs:
   cache-downloads:
     description: Restore and save verified downloads; never cache installed tools.
-    default: "true"
+    default: 'true'
     required: false
 runs:
   using: composite

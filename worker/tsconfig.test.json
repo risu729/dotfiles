@@ -1,9 +1,9 @@
 {
-	// ref: https://www.typescriptlang.org/tsconfig/
-	"$schema": "https://json.schemastore.org/tsconfig",
-	"compilerOptions": {
-		"types": ["@cloudflare/vitest-plugin/types"]
-	},
-	"extends": ["./tsconfig.src.json"],
-	"include": ["src/vite-env.d.ts", ".cloudflare/types/index.d.ts", "test"]
+  // ref: https://www.typescriptlang.org/tsconfig/
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "types": ["@cloudflare/vitest-plugin/types"]
+  },
+  "extends": ["./tsconfig.src.json"],
+  "include": ["src/vite-env.d.ts", ".cloudflare/types/index.d.ts", "test"]
 }

@@ -1,106 +1,106 @@
 {
-	"bypass_actors": [],
-	"conditions": {
-		"ref_name": {
-			"exclude": [],
-			"include": ["~DEFAULT_BRANCH"]
-		}
-	},
-	"enforcement": "active",
-	"name": "main",
-	"rules": [
-		{
-			"type": "deletion"
-		},
-		{
-			"type": "non_fast_forward"
-		},
-		{
-			"type": "creation"
-		},
-		{
-			"type": "required_linear_history"
-		},
-		{
-			"parameters": {
-				"allowed_merge_methods": ["squash"],
-				"automatic_copilot_code_review_enabled": false,
-				"dismiss_stale_reviews_on_push": true,
-				"require_code_owner_review": false,
-				"require_last_push_approval": false,
-				"required_approving_review_count": 0,
-				"required_review_thread_resolution": false
-			},
-			"type": "pull_request"
-		},
-		{
-			"parameters": {
-				"do_not_enforce_on_create": false,
-				"required_status_checks": [
-					{
-						"context": "Bats",
-						"integration_id": 15368
-					},
-					{
-						"context": "Deploy Worker Preview",
-						"integration_id": 15368
-					},
-					{
-						"context": "Lint",
-						"integration_id": 15368
-					},
-					{
-						"context": "Linux installer",
-						"integration_id": 15368
-					},
-					{
-						"context": "Mise backends",
-						"integration_id": 15368
-					},
-					{
-						"context": "Select checks",
-						"integration_id": 15368
-					},
-					{
-						"context": "Verify Worker artifact",
-						"integration_id": 15368
-					},
-					{
-						"context": "Windows packages",
-						"integration_id": 15368
-					},
-					{
-						"context": "Worker (Vitest)",
-						"integration_id": 15368
-					},
-					{
-						"context": "Worker container",
-						"integration_id": 15368
-					},
-					{
-						"context": "macOS installer",
-						"integration_id": 15368
-					}
-				],
-				"strict_required_status_checks_policy": false
-			},
-			"type": "required_status_checks"
-		},
-		{
-			"type": "required_signatures"
-		},
-		{
-			"parameters": {
-				"code_scanning_tools": [
-					{
-						"alerts_threshold": "all",
-						"security_alerts_threshold": "all",
-						"tool": "CodeQL"
-					}
-				]
-			},
-			"type": "code_scanning"
-		}
-	],
-	"target": "branch"
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": ["~DEFAULT_BRANCH"]
+    }
+  },
+  "enforcement": "active",
+  "name": "main",
+  "rules": [
+    {
+      "type": "deletion"
+    },
+    {
+      "type": "non_fast_forward"
+    },
+    {
+      "type": "creation"
+    },
+    {
+      "type": "required_linear_history"
+    },
+    {
+      "parameters": {
+        "allowed_merge_methods": ["squash"],
+        "automatic_copilot_code_review_enabled": false,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_approving_review_count": 0,
+        "required_review_thread_resolution": false
+      },
+      "type": "pull_request"
+    },
+    {
+      "parameters": {
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "Bats",
+            "integration_id": 15368
+          },
+          {
+            "context": "Deploy Worker Preview",
+            "integration_id": 15368
+          },
+          {
+            "context": "Lint",
+            "integration_id": 15368
+          },
+          {
+            "context": "Linux installer",
+            "integration_id": 15368
+          },
+          {
+            "context": "Mise backends",
+            "integration_id": 15368
+          },
+          {
+            "context": "Select checks",
+            "integration_id": 15368
+          },
+          {
+            "context": "Verify Worker artifact",
+            "integration_id": 15368
+          },
+          {
+            "context": "Windows packages",
+            "integration_id": 15368
+          },
+          {
+            "context": "Worker (Vitest)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Worker container",
+            "integration_id": 15368
+          },
+          {
+            "context": "macOS installer",
+            "integration_id": 15368
+          }
+        ],
+        "strict_required_status_checks_policy": false
+      },
+      "type": "required_status_checks"
+    },
+    {
+      "type": "required_signatures"
+    },
+    {
+      "parameters": {
+        "code_scanning_tools": [
+          {
+            "alerts_threshold": "all",
+            "security_alerts_threshold": "all",
+            "tool": "CodeQL"
+          }
+        ]
+      },
+      "type": "code_scanning"
+    }
+  ],
+  "target": "branch"
 }

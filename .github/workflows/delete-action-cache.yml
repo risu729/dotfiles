@@ -1,5 +1,5 @@
 name: Delete Action Cache
-"on":
+'on':
   pull_request:
     types:
       - closed
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
-      actions: write # for delete cache
+      actions: write  # for delete cache
     steps:
       - name: Delete Action Cache
         uses: toshimaru/delete-action-cache@v1.0.1
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
-      actions: read # for actions-timeline
+      actions: read  # for actions-timeline
     steps:
       - name: actions-timeline
         uses: Kesin11/actions-timeline@v4.0.0
