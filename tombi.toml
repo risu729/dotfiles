@@ -1,7 +1,7 @@
 #:schema tombi://www.schemastore.org/tombi.json
 # ref: https://tombi-toml.github.io/tombi/docs/configuration/
 
-extends = ["https://raw.githubusercontent.com/risu729/hk-config/v11.0.0/tombi.toml"]
+extends = ["https://raw.githubusercontent.com/risu729/hk-config/v11.1.0/tombi.toml"]
 
 # Keep mise schema changes reviewable. Renovate updates these release pins.
 # Store the URLs as TOML values so its JSONata manager can read them.
