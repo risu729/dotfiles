@@ -1,6 +1,6 @@
 # Docker Hub, not ghcr.io/jdx/mise: Renovate only reads release timestamps from
 # Docker Hub, so this tag waits out the release cooldown like the other mise pins.
-FROM jdxcode/mise:2026.12.13@sha256:6682e90f8cd46ac9f00398e130996b2bb9dfe371227c9d9d1d85ed4c2a2e94ae AS mise
+FROM jdxcode/mise:2026.12.14@sha256:68ceb7211167d149314203a33d18f004085412d61b0187b2923b564b43586ea7 AS mise
 
 FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
 
