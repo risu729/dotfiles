@@ -432,8 +432,8 @@ other consumers. Before changing one, follow its AGENTS.md.
 Keep Renovate PRs unlabeled, including updates under `worker/`.
 
 The handbook decides [who acts on an update][repository-ownership] and describes
-the [daily review][daily-review]. Repos maintains this repository, so it handles
-every update here.
+the [daily review][daily-review]. The Repos project maintains this repository,
+so it handles every update here.
 
 Renovate automerges what its settings allow; do not merge those PRs by hand. For
 a major update, or a grouped PR containing one (risu, 2026-12-20):
@@ -446,8 +446,8 @@ a major update, or a grouped PR containing one (risu, 2026-12-20):
 - Merge it once nothing is left to change, following the merge rules in
   [Change Workflow](#change-workflow).
 
-Never push to, close or reopen a Renovate branch; request a rebase from Renovate
-instead.
+Never push to a Renovate branch, or close or reopen its PR; request a rebase
+from Renovate instead.
 
 The [shared preset][preset] (consumers pin a release of it, so check the pinned
 tag when it differs from `main`) waits one day after a timestamped release
@@ -459,10 +459,11 @@ checks pass (Renovate's default `platformAutomerge: true`). A Renovate PR
 that stays open usually has a failing check or is a major update.
 
 When a Renovate PR fails, find the root cause instead of retrying. The same
-update often lands in several of the repositories at once, for example a shared
-dev tool such as hk, oxlint or mise. Check the same update in the other
+update often lands in several of risu729's repositories at once, for example a
+shared dev tool such as hk, oxlint or mise. Check the same update in the other
 repositories, fix the cause once, and apply the same fix to every affected
-repository. When the cause is in a shared configuration repository, fix it there
+repository where [repository ownership][repository-ownership] assigns the update
+to Repos. When the cause is in a shared configuration repository, fix it there
 with a `fix:` or `feat:` commit so that a release is published; consumers
 receive it through the Renovate update of their pin.
 
