@@ -322,8 +322,9 @@ pnpm format. Do not run `aube import`, which would create a higher-precedence
 - Branches of merged PRs are deleted automatically. Delete branches of closed or
   abandoned PRs and other stale branches you created; leave `renovate/*`
   branches to Renovate.
-- Do not merge a PR in a repository outside the eight listed in
-  [Related Repositories](#related-repositories) unless the owner says to.
+- In another repository, merge only what the handbook's
+  [repository ownership][repository-ownership] page allows (risu, 2026-12-20),
+  under that repository's own review, CI and release rules.
 - Merging to `main` deploys the Worker to production once CI passes (see [Worker
   Maintenance](#worker-maintenance)). This repository has no releases.
 
@@ -392,9 +393,8 @@ which can be older than the package's `engines.node`.
 
 ## Related Repositories
 
-These repositories are maintained together. The shared configuration
-repositories release independently; consumers pin a released version, and
-Renovate updates the pin.
+The shared configuration repositories release independently; consumers pin a
+released version, and Renovate updates the pin.
 
 - [renovate-config](https://github.com/risu729/renovate-config) provides the
   Renovate preset. Consumers extend it in `.github/renovate.json5`, for example
@@ -419,33 +419,35 @@ Renovate updates the pin.
 [fuyugomori](https://github.com/risu729/fuyugomori) consume all three shared
 configurations and call wrangler-deploy-action.
 [railnet](https://github.com/risu729/railnet) consumes the shared configurations
-and does not call wrangler-deploy-action yet. wrangler-deploy-action uses
-renovate-config and hk-config. The shared configuration repositories also
-consume each other: renovate-config uses hk-config and tsconfigs, tsconfigs uses
-renovate-config and hk-config, and hk-config uses renovate-config.
+and calls wrangler-deploy-action. wrangler-deploy-action uses renovate-config
+and hk-config. The shared configuration repositories also consume each other:
+renovate-config uses hk-config and tsconfigs, tsconfigs uses renovate-config and
+hk-config, and hk-config uses renovate-config.
 
 The shared configuration repositories and wrangler-deploy-action also have
-consumers outside these eight. Before changing one, follow its AGENTS.md.
+other consumers. Before changing one, follow its AGENTS.md.
 
 ## Renovate Pull Requests
 
 Keep Renovate PRs unlabeled, including updates under `worker/`.
 
-Check open Renovate PRs in all eight repositories listed above every day.
+The handbook decides [who acts on an update][repository-ownership] and describes
+the [daily review][daily-review]. The Repos project maintains this repository,
+so it handles every update here.
 
-Merge a Renovate PR by hand only when it is a major update, or a grouped PR
-containing one, that meets all of these conditions:
+Renovate automerges what its settings allow; do not merge those PRs by hand. For
+a major update, or a grouped PR containing one (risu, 2026-12-20):
 
-- It needs no code or configuration change in this repository.
-- It brings no new feature that this repository would want to adopt.
-- It does not affect this repository, for example by changing the behavior of a
-  command, check or build output it relies on.
+- Read the release notes and changelog, and the source at the new version when
+  they are unclear. Check how the update affects this repository.
+- When it needs a code or configuration change, or brings a feature worth
+  adopting, make the change in a separate PR. Include the update itself there
+  when both must land together.
+- Merge it once nothing is left to change, following the merge rules in
+  [Change Workflow](#change-workflow).
 
-Judge these from the release notes and changelog, and from the source at the
-new version when they are unclear, and follow the merge rules in
-[Change Workflow](#change-workflow). Do not merge any other Renovate PR by
-hand; Renovate automerges what its settings allow. When a major update fails a
-condition, do not change code for it; report to the owner what it would need.
+Never push to a Renovate branch, or close or reopen its PR; request a rebase
+from Renovate instead.
 
 The [shared preset][preset] (consumers pin a release of it, so check the pinned
 tag when it differs from `main`) waits one day after a timestamped release
@@ -457,13 +459,16 @@ checks pass (Renovate's default `platformAutomerge: true`). A Renovate PR
 that stays open usually has a failing check or is a major update.
 
 When a Renovate PR fails, find the root cause instead of retrying. The same
-update often lands in several of the repositories at once, for example a shared
-dev tool such as hk, oxlint or mise. Check the same update in the other
+update often lands in several of risu729's repositories at once, for example a
+shared dev tool such as hk, oxlint or mise. Check the same update in the other
 repositories, fix the cause once, and apply the same fix to every affected
-repository. When the cause is in a shared configuration repository, fix it there
+repository where [repository ownership][repository-ownership] assigns the update
+to Repos. When the cause is in a shared configuration repository, fix it there
 with a `fix:` or `feat:` commit so that a release is published; consumers
 receive it through the Renovate update of their pin.
 
+[repository-ownership]: https://github.com/risu729/handbook/blob/main/agents/repository-ownership.md
+[daily-review]: https://github.com/risu729/handbook/blob/main/agents/scheduled-tasks.md
 [preset]: https://github.com/risu729/renovate-config/blob/main/src/default.json5
 [gnc]: https://github.com/risu729/github-notification-cleanup
 [mise-npm-deps]: https://github.com/jdx/mise/blob/v2026.11.8/src/backend/npm.rs#L1039-L1046
