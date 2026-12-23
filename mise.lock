@@ -494,45 +494,45 @@ backend = "npm:typescript"
 specifiers = ["7.1.2"]
 
 [[tools.oxlint]]
-version = "1.98.0"
+version = "1.99.0"
 backend = "aqua:oxc-project/oxc/oxlint"
-specifiers = ["1.98.0"]
+specifiers = ["1.99.0"]
 
 [tools.oxlint."platforms.linux-arm64"]
-checksum = "sha256:4698e95af76f890d10b1f0df689eec041071329cfc71520e9d4fb358ff9f88fc"
+checksum = "sha256:8549d144786c6efae1c18bfeb6d4bd09403b8274188db14b808cb123bb3ad103"
 checksum_source = "mise-versions"
-url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.98.0/oxlint-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562542"
+url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.99.0/oxlint-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/917447445"
 
 [tools.oxlint."platforms.linux-arm64-musl"]
-checksum = "sha256:a7244cd7780cf00454a1c5e6760f3b11cf9f0b007e06398ff24402f1ba456dba"
+checksum = "sha256:4e7c9fbd66b627adab7bcf86919e09806b47edc269d6328d2cd79405689803bf"
 checksum_source = "mise-versions"
-url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.98.0/oxlint-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562547"
+url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.99.0/oxlint-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/917447449"
 
 [tools.oxlint."platforms.linux-x64"]
-checksum = "sha256:d2164b6549c2caf308ea755ca5aeab486fe7a0132e1bdc7f29d5f9423d1c559f"
+checksum = "sha256:32fd71a9a1e134f194f773cb6fd7c606325aa949d99348a81c152ce0673c057b"
 checksum_source = "mise-versions"
-url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.98.0/oxlint-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562714"
+url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.99.0/oxlint-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/917447725"
 
 [tools.oxlint."platforms.linux-x64-musl"]
-checksum = "sha256:72eb71df0560331f1277b1158beabe2dc3b807001acd4d33d7f4c1c5bdea4c05"
+checksum = "sha256:420cbad7bd54dd4842565ea9987ca87a8c990f5215d91cf69678d54aaafa730c"
 checksum_source = "mise-versions"
-url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.98.0/oxlint-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562773"
+url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.99.0/oxlint-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/917447738"
 
 [tools.oxlint."platforms.macos-arm64"]
-checksum = "sha256:4502b0981bdcb2baf3742da4a360dd27698e203b71efc40356967bbb5e9297e4"
+checksum = "sha256:5ea3bf0f98759de4304e4e2b755a8a9dc841124e96464681c21782625ddb3435"
 checksum_source = "mise-versions"
-url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.98.0/oxlint-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562565"
+url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.99.0/oxlint-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/917447444"
 
 [tools.oxlint."platforms.windows-x64"]
-checksum = "sha256:2b12e721566d7d92d8a89482f85fec7efb246b147a12274f46bed8079b67becf"
+checksum = "sha256:e9f3e7cfce2f6c24231726549949a09cb0f8e9612c2e66e94d087da932fdc6ee"
 checksum_source = "mise-versions"
-url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.98.0/oxlint-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/879562708"
+url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.99.0/oxlint-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/917447679"
 
 [[tools.pkl]]
 version = "0.33.2"
