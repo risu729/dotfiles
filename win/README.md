@@ -27,6 +27,35 @@ The full Windows installer invokes `Apply -BootstrapMise` after WSL setup and
 still configures the PowerToys backup path, persists WSLENV, and removes desktop
 shortcuts. Standalone package commands do not remove shortcuts.
 
+## After Installing
+
+The installer cannot sign in to apps. Do these once on a new machine, in this
+order. Apps from `mise.toml` that are not listed need no setup.
+
+1. **Bitwarden**: sign in, unlock the vault and enable the SSH agent in the
+   settings. Git in WSL signs commits and reaches SSH hosts with its keys
+   through `wsl2-ssh-agent`.
+2. **Google Chrome Beta**: sign in, turn on sync and make it the default
+   browser.
+3. **Git in WSL**: the installer opens the GitHub sign-in at its end. If it
+   failed or was closed, run
+   `~/.ghr/github.com/risu729/dotfiles/unix/setup-git.ts` in WSL. Check signing
+   with a test commit, then [clone the private repositories](../README.md#wsl2)
+   that the installer skipped.
+4. **PowerToys**: restore the backup under **General > Back up & restore**. The
+   installer has already set the directory.
+5. **Cloudflare WARP**: finish the first run and sign in to the Zero Trust
+   organization.
+6. **Google Drive**: sign in and choose what to sync.
+7. **Visual Studio Code Insiders**: sign in and turn on Settings Sync.
+8. **Claude** and **ChatGPT**: sign in. For ChatGPT, also apply the
+   [Codex setting](../README.md#windows-11).
+9. **Discord Canary**, **Zoom** and **Termius**: sign in.
+10. **Logi Options+**: connect the devices and check their settings.
+
+Install the apps that WinGet does not cover from the
+[main README](../README.md#windows-11).
+
 ## Installation and Updating Are Separate
 
 Every declaration is unpinned (`latest`). During **Apply**, any version that
@@ -144,7 +173,8 @@ conservatively excluded too.
 
 When adding an app to `mise.toml`, establish who owns its updates first and
 record it here. Document a named upgrade command only after verifying that
-managed upgrades are appropriate.
+managed upgrades are appropriate. If the app needs a sign-in or first-run setup,
+add it to [After Installing](#after-installing); remove its entry with the app.
 
 ## WinGet Source Selection and Troubleshooting
 
