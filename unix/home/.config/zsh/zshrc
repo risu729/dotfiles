@@ -16,10 +16,9 @@ export PATH="${HOME}/.local/bin:/opt/homebrew/bin:${PATH}"
 # with the default dump file instead of the one below.
 if [[ -o interactive ]]; then
 	fpath=(/opt/homebrew/share/zsh/site-functions "${fpath[@]}")
-	autoload -Uz compinit bashcompinit
+	autoload -Uz compinit
 	mkdir -p "${XDG_CACHE_HOME:-${HOME}/.cache}/zsh"
 	compinit -d "${XDG_CACHE_HOME:-${HOME}/.cache}/zsh/zcompdump"
-	bashcompinit
 	zstyle ':completion:*' menu select
 	zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 fi

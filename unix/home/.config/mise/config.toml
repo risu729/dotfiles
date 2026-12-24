@@ -154,10 +154,9 @@ command = "mbx"
 env = { MBX_CARGO_SHIM_MODE = "1" }
 
 # Completions that activated mise loads on the first Tab. mise's registry has
-# defaults for gh and yq but none for ghr, whose only completion script is for
-# bash; zsh loads it through bashcompinit.
+# defaults for gh and yq, but none for ghr.
 [completions]
-ghr = "ghr shell bash --completion"
+ghr = "ghr shell {shell} --completion"
 
 [shell_alias]
 m = "mise"
