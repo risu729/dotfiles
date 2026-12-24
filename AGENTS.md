@@ -105,7 +105,8 @@ other workflows and version updates of tools that only linters run select none
 of them, and Worker changes skip macOS, which has the fewest runners. A path or
 a `mise.toml` change it does not recognize selects everything. Pushes to `main`,
 the weekly **Upstream Health** run and manual full runs always run everything,
-so `main` still checks that the installers can install every updated tool. The
+so `main` still checks that the installers can install every updated tool. Only
+the `Windows installer (WSL)` job skips pushes to `main`. The
 Lint job runs `mise lock --check`, which fails when `mise.lock` lacks a platform
 of any root tool. When
 an installer, the Worker or their tests start to use a tool, remove it from
@@ -137,6 +138,19 @@ profiles, so two bootstraps cannot modify the same home or services at once. CI
 calls the script directly on its disposable runner before mise has been
 installed. Both require `GIT_COMMIT_SHA` (default: `HEAD`) to be available on
 GitHub.
+
+`tests/windows-wsl.ps1` runs the Windows installer twice with a real WSL
+distribution, including systemd. It refuses to run outside GitHub Actions,
+because it changes the machine: to reproduce a failure, push the commit and run
+the CI workflow manually on that branch. The job is not a required check, since
+it also depends on WSL prereleases. It cannot cover these parts, so check them
+by hand on a disposable Windows 11 machine when they change:
+
+- enabling the Windows features and restarting (WSL is already set up on the
+  runner), and starting without administrator rights
+- installing the applications of `win/mise.toml` (Logi Options+ fails on Windows
+  Server; `tests/windows-winget-smoke.ps1` installs only Microsoft Edit)
+- signing in to GitHub (`unix/setup-git.ts`)
 
 To inspect an existing installation without reinstalling, use
 `TEST_PROFILE=personal mise run verify:installation` (or `bare`). This includes
