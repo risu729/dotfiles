@@ -97,6 +97,18 @@ individual test commands always execute, even after a successful run with
 unchanged inputs. Installer tasks and watchers are deliberately outside the tag;
 CI retains its full validations and separate installer-job selection.
 
+On a PR, [`mise-tasks/ci/select`](mise-tasks/ci/select) limits the installer,
+Worker and Windows jobs to what the diff can affect. Linting configuration, the
+other workflows and version updates of tools that only linters run select none
+of them, and Worker changes skip macOS, which has the fewest runners. A path or
+a `mise.toml` change it does not recognize selects everything. Pushes to `main`,
+the weekly **Upstream Health** run and manual full runs always run everything,
+so `main` still checks that the installers can install every updated tool. The
+Lint job runs `mise lock --check`, which fails when `mise.lock` lacks a platform
+of any root tool. When
+an installer, the Worker or their tests start to use a tool, remove it from
+`lint_tools` there.
+
 To compare with a fetched baseline without changing your checkout, use
 `mise run --at origin/main test`. Mise runs that revision's own configuration in
 a temporary detached worktree, then removes it. Use the explicit `test` task
