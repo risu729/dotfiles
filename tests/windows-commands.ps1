@@ -91,13 +91,13 @@ $output = Invoke-WSLExecutable -FilePath '/path with spaces/tool' -ArgumentList 
 if ($output -ne 'fixture output') {
     throw 'WSL output was not preserved.'
 }
-Assert-Argument -Actual $calls[0] -Expected @('wsl', '--exec', '/path with spaces/tool', 'literal;value', '$(not-code)')
+Assert-Argument -Actual $calls[0] -Expected @('wsl', '--cd', '~', '--exec', '/path with spaces/tool', 'literal;value', '$(not-code)')
 
 $null = Invoke-WSLExecutable -Root -FilePath '/usr/bin/id'
-Assert-Argument -Actual $calls[1] -Expected @('wsl', '--user', 'root', '--exec', '/usr/bin/id')
+Assert-Argument -Actual $calls[1] -Expected @('wsl', '--user', 'root', '--cd', '~', '--exec', '/usr/bin/id')
 
 $null = Invoke-WSLCommand -Interactive -Root -Command 'printf %s "literal value"'
-Assert-Argument -Actual $calls[2] -Expected @('wsl', '--user', 'root', '--exec', '/usr/bin/env', 'bash', '-i', '-c', 'printf %s "literal value"')
+Assert-Argument -Actual $calls[2] -Expected @('wsl', '--user', 'root', '--cd', '~', '--exec', '/usr/bin/env', 'bash', '-i', '-c', 'printf %s "literal value"')
 
 $null = Install-Wsl
 Assert-Argument -Actual $calls[3] -Expected @('wsl', '--install', '--no-distribution')
@@ -201,7 +201,7 @@ if ($url -cne 'http://localhost:8080/wsl?profile=personal&ref=main') { throw "Un
 $calls.Clear()
 $null = Invoke-WslSetupScript -ScriptOrigin $origin -GitRef 'fix/a-b'
 Assert-Argument -Actual $calls[0] -Expected @(
-    'wsl', '--exec', '/usr/bin/env', 'bash', '-c',
+    'wsl', '--cd', '~', '--exec', '/usr/bin/env', 'bash', '-c',
     "bash <(curl -fsSL '$origin/wsl?profile=personal&ref=fix%2Fa-b')"
 )
 

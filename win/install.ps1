@@ -222,6 +222,10 @@ function Invoke-WSLExecutable {
         $wslArgs += 'root'
     }
 
+    # Without this, WSL starts in the current Windows directory, and mise fails
+    # when that directory or one above it has an untrusted mise config.
+    $wslArgs += '--cd'
+    $wslArgs += '~'
     $wslArgs += '--exec'
     $wslArgs += $FilePath
     $wslArgs += $ArgumentList
