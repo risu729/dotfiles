@@ -3,7 +3,9 @@
 Shared discovery defaults remain in `~/.config/mise/miserc.toml`. Bootstrap
 merges only the selected profile into `miserc.local.toml`, preserving other
 machine-local keys and comments. A checkout's `.miserc.local.toml` can override
-the machine choice and is globally ignored by Git.
+the machine choice. This repository's `.gitignore` excludes it; the global Git
+ignore file holds only operating system and editor files, so another repository
+must exclude it itself.
 
 New global tools, packages, and dotfiles go to the local fragments under
 `~/.config/mise/conf.d/90-tools.local.toml`, `91-packages.local.toml`, and
