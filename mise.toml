@@ -80,7 +80,7 @@ depends = ["worker:generate:types"]
 usage = '''
 flag "--lint" help="Run hk check instead of fix"
 '''
-# In GitHub Actions, also run hk's `ci` profile (GitHub API checks, hk-config ADR 0004).
+# In GitHub Actions, also run hk's `ci` profile (GitHub API checks, repo-checks ADR 0004).
 run = """
 hk \
   {% if usage.lint %}check{% else %}fix{% endif %} \
