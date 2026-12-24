@@ -77,7 +77,13 @@ with `softwareupdate` after asking for your password; this can take several
 minutes. The installer sets up mise, desktop apps, system preferences, and
 shared dotfiles.
 Homebrew itself is not required. Log out and back in for keyboard, mouse, and
-scrolling preferences to take effect.
+trackpad preferences to take effect.
+
+The trackpad scrolls and taps like a Windows touchpad. macOS applies its scroll
+direction to the mouse too, so reverse the mouse once: connect the Logitech
+mouse, open **Point & Scroll** in Logi Options+, select the scroll wheel, and
+set its direction to **Standard**. Mice from other vendors keep the trackpad's
+direction.
 
 macOS keeps zsh as the login shell. A managed block in `~/.zshrc` loads the
 shared configuration while preserving machine-local lines.
