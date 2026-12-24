@@ -96,6 +96,9 @@ individual test commands always execute, even after a successful run with
 unchanged inputs. Installer tasks and watchers are deliberately outside the tag;
 CI retains its full validations and separate installer-job selection.
 
+[CI Behavior](docs/ci.md) lists the jobs, tested revisions and required results
+for each event. Update it when you change `ci.yml`.
+
 On a PR, [`mise-tasks/ci/select`](mise-tasks/ci/select) limits the installer,
 Worker and Windows jobs to what the diff can affect. Linting configuration, the
 other workflows and version updates of tools that only linters run select none
