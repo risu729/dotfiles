@@ -166,6 +166,11 @@ jobs:
           add_shims_to_path: false
         env:
           MISE_NO_CONFIG: 1
+      - name: Test installer functions with fixtures
+        run: ./tests/windows-commands.ps1
+      - name: Test installer functions with fixtures in PowerShell 7
+        shell: pwsh
+        run: ./tests/windows-commands.ps1
       - name: Test policy with native mise and fixture WinGet
         run: ./tests/windows-packages.ps1
       - name: Test fixture policy in PowerShell 7

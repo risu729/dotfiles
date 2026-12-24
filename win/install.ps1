@@ -91,6 +91,48 @@ function Test-MinimumWindowsVersion {
 
 <#
     .SYNOPSIS
+    Builds the URL of an installer script served by the Worker.
+
+    .OUTPUTS
+    System.String
+#>
+function Get-InstallerUrl {
+    [OutputType([string])]
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        # The origin that served this script (e.g., "https://dot.risunosu.com").
+        [string]$ScriptOrigin,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('win', 'wsl')]
+        # The installer to request.
+        [string]$Installer,
+
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
+        # The Git reference (branch or tag) to use for the setup script.
+        [string]$GitRef
+    )
+
+    $query = @()
+    if ($Installer -eq 'wsl') {
+        # Windows is only set up on my own machines, so WSL gets the personal profile.
+        $query += 'profile=personal'
+    }
+    if ($GitRef -ne '') {
+        $query += "ref=$([uri]::EscapeDataString($GitRef))"
+    }
+
+    $url = [System.UriBuilder]::new($ScriptOrigin)
+    $url.Path = "/$Installer"
+    $url.Query = $query -join '&'
+    # ToString() would include the default port.
+    return $url.Uri.AbsoluteUri
+}
+
+<#
+    .SYNOPSIS
     Checks if the script is running with elevated privileges (Administrator).
     If not, it restarts the script with elevated privileges.
     If already elevated, it continues execution.
@@ -119,14 +161,10 @@ function Invoke-ElevatedScript {
 
     Write-Warning 'Administrator privileges required. Restarting script with administrator privileges...'
 
-    $winScriptUrl = [System.UriBuilder]::new($ScriptOrigin)
-    $winScriptUrl.Path = '/win'
-    if ($GitRef -ne '') {
-        $winScriptUrl.Query = "ref=$GitRef"
-    }
+    $url = Get-InstallerUrl -ScriptOrigin $ScriptOrigin -Installer win -GitRef $GitRef
     # Wait for the user to press Enter before closing the elevated PowerShell window
     $command = (
-        "try { Invoke-RestMethod $($winScriptUrl.ToString()) | Invoke-Expression } " +
+        "try { Invoke-RestMethod '$url' | Invoke-Expression } " +
         "catch { `$PSItem } " +
         "finally { Read-Host -Prompt 'Press Enter to exit' }"
     )
@@ -388,16 +426,9 @@ function Invoke-WslSetupScript {
         [string]$GitRef
     )
 
-    $wslScriptUrl = [System.UriBuilder]::new($ScriptOrigin)
-    $wslScriptUrl.Path = '/wsl'
-    # Windows is only set up on my own machines, so WSL gets the personal profile.
-    $query = 'profile=personal'
-    if ($GitRef -ne '') {
-        $query += "&ref=$([uri]::EscapeDataString($GitRef))"
-    }
-    $wslScriptUrl.Query = $query
+    $url = Get-InstallerUrl -ScriptOrigin $ScriptOrigin -Installer wsl -GitRef $GitRef
     # Quote the URL because an unquoted `&` would end the curl command in bash.
-    Invoke-WSLCommand -Command "bash <(curl -fsSL '$($wslScriptUrl.ToString())')"
+    Invoke-WSLCommand -Command "bash <(curl -fsSL '$url')"
 }
 
 <#
@@ -499,33 +530,69 @@ function Invoke-GitSetupInWsl {
     Invoke-WSLCommand -Interactive -Command "~/.ghr/github.com/$RepoName/unix/setup-git.ts"
 }
 
+<#
+    .SYNOPSIS
+    Sets up Windows and WSL. Every step must succeed before the next one starts.
+#>
+function Invoke-Installer {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        # The origin that served this script.
+        [string]$ScriptOrigin,
+
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
+        # The Git reference (branch or tag) to install.
+        [string]$GitRef,
+
+        [Parameter(Mandatory = $true)]
+        # The name of the dotfiles repository.
+        [string]$RepoName,
+
+        [Parameter(Mandatory = $true)]
+        # The name of the WSL distribution to install.
+        [string]$Distribution,
+
+        [Parameter(Mandatory = $true)]
+        # The username for the new WSL user.
+        [string]$Username
+    )
+
+    Test-MinimumWindowsVersion -MinimumBuild 26100 -RequiredDisplayVersionString '24H2'
+
+    Invoke-ElevatedScript -ScriptOrigin $ScriptOrigin -GitRef $GitRef
+
+    Install-Wsl
+
+    Install-WslDistribution -Distribution $Distribution -Username $Username
+
+    Invoke-WslSetupScript -ScriptOrigin $ScriptOrigin -GitRef $GitRef
+
+    $dotfilesPath = Invoke-WSLCommand -Command "eval `$(~/.local/bin/mise env --shell bash); wslpath -w `$(ghr path $RepoName)"
+
+    Install-WindowsPackage -DotfilesPath $dotfilesPath
+
+    Set-PowerToysBackupDirectory -DotfilesPath $dotfilesPath
+
+    Set-WSLENV
+
+    # Requires a browser in Windows to be installed, so run in the end
+    Invoke-GitSetupInWsl -RepoName $RepoName
+}
+
 # ===== Main Script Execution =====
 
 # must be edited by the worker to use the same script as requested by the user
 $scriptOrigin = ''
-$repoName = 'risu729/dotfiles'
 # might be edited by the worker to use a specific ref
 $gitRef = ''
-$wslDistribution = 'Ubuntu-26.04'
-$wslUsername = $env:USERNAME
 
-Test-MinimumWindowsVersion -MinimumBuild 26100 -RequiredDisplayVersionString '24H2'
-
-Invoke-ElevatedScript -ScriptOrigin $scriptOrigin -GitRef $gitRef
-
-Install-Wsl
-
-Install-WslDistribution -Distribution $wslDistribution -Username $wslUsername
-
-Invoke-WslSetupScript -ScriptOrigin $scriptOrigin -GitRef $gitRef
-
-$dotfilesPath = Invoke-WSLCommand -Command "eval `$(~/.local/bin/mise env --shell bash); wslpath -w `$(ghr path $repoName)"
-
-Install-WindowsPackage -DotfilesPath $dotfilesPath
-
-Set-PowerToysBackupDirectory -DotfilesPath $dotfilesPath
-
-Set-WSLENV
-
-# Requires a browser in Windows to be installed, so run in the end
-Invoke-GitSetupInWsl -RepoName $repoName
+# Tests load the functions above from the AST. Do not guard this call with the
+# invocation name, which differs when `Invoke-Expression` runs the served script.
+Invoke-Installer `
+    -ScriptOrigin $scriptOrigin `
+    -GitRef $gitRef `
+    -RepoName 'risu729/dotfiles' `
+    -Distribution 'Ubuntu-26.04' `
+    -Username $env:USERNAME
