@@ -70,11 +70,6 @@ linux)
 	assert_link "${HOME}/.bashrc"
 	assert_link "${HOME}/.config/mimeapps.list"
 	assert_link "${HOME}/.local/bin/wsl-open"
-	if [[ ${TEST_PROFILE} == personal ]]; then
-		test -f /etc/ssh/sshd_config.d/10-cloudflare-access.conf
-	else
-		assert_absent /etc/ssh/sshd_config.d/10-cloudflare-access.conf
-	fi
 	;;
 macos)
 	mise bootstrap macos defaults status --missing

@@ -1,7 +1,6 @@
 # ref: https://mise.jdx.dev/bootstrap.html
 
-# Hooks are Tera templates, so Linux-only steps are skipped on other platforms
-# and my own infrastructure is only set up with the personal profile.
+# Hooks are Tera templates, so Linux-only steps are skipped on other platforms.
 [bootstrap.hooks.pre-packages]
 description = "Remove Linux APT sources that duplicate mise-managed repositories"
 run = '''
@@ -15,21 +14,12 @@ bash "{{ config_root }}/unix/apt/prepare-vendor-sources.sh" bare
 '''
 
 [bootstrap.hooks.post-packages]
-description = "Grant Linux Docker access, enable user lingering and validate sshd"
+description = "Grant Linux Docker access"
 run = '''
 {% if os() == "linux" %}
 username=$(whoami)
 if ! groups "${username}" | grep --quiet --word-regexp docker; then
   sudo usermod --append --groups docker "${username}"
-fi
-
-{% endif %}
-{% if os() == "linux" and mise_env is defined and "personal" in mise_env %}
-username=$(whoami)
-if [ -d /run/systemd/system ]; then
-  sudo loginctl enable-linger "${username}"
-  # Managed files apply in pre-packages; validate them before native services.
-  sudo /usr/sbin/sshd -t
 fi
 {% endif %}
 '''

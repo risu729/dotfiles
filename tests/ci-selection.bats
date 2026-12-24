@@ -34,11 +34,7 @@ assert_selection() {
 
 @test "Linux system configuration selects installers" {
 	assert_selection true true false false unix/codex/config.toml
-	assert_selection true true false false unix/ssh/ca.pub
-	assert_selection true false false false unix/systemd/wsl-cloudflare-ip.service
-	assert_selection true false false false mise.linux.toml mise/linux-services.toml
-	# The personal profile includes this fallback on macOS as well.
-	assert_selection true true false false mise/linux-files.toml
+	assert_selection true false false false unix/apt/prepare-vendor-sources.sh mise.linux.toml
 }
 
 @test "macOS configuration selects only the macOS installer" {

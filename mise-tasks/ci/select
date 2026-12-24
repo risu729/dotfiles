@@ -39,10 +39,9 @@ select_checks() {
 			windows=true
 			;;
 		.github/workflows/*) ;;
-		unix/apt/* | unix/systemd/* | mise.linux.toml | mise/linux-services.toml) linux=true ;;
+		unix/apt/* | mise.linux.toml) linux=true ;;
 		macos/* | mise.macos.toml | tests/ghr-shell.bats) macos=true ;;
-		# macOS loads linux-files.toml too; only its os keys make it inert there.
-		unix/home/* | unix/codex/* | unix/ssh/* | wsl/* | mise/linux-files.toml)
+		unix/home/* | unix/codex/* | wsl/*)
 			linux=true
 			macos=true
 			;;
