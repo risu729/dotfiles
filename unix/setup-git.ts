@@ -57,7 +57,10 @@ const ensureGitHubTokenScopes = async (): Promise<void> => {
       if (url) {
         // Open the url automatically in the default browser: of Windows from WSL, or of macOS
         const opener = platform === "darwin" ? "open" : "xdg-open";
-        await $`${opener} ${url}`.nothrow();
+        const { exitCode: openerExitCode } = await $`${opener} ${url}`.nothrow();
+        if (openerExitCode !== 0) {
+          console.error(`Failed to open the browser. Open it manually: ${url}`);
+        }
       }
     }
 
