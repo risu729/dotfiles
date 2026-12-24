@@ -93,9 +93,9 @@ bash -i <(curl -fsSL "https://dot.risunosu.com/wsl?profile=personal")
 bash <(curl -fsSL "https://dot.risunosu.com/mac?profile=personal")
 ```
 
-The profile is saved in `~/.config/mise/miserc.toml` for later runs. To return
-to the shared profile, remove its `env` line and rerun the installer. Existing
-personal-profile links may remain.
+The profile is saved in `~/.config/mise/miserc.local.toml` for later runs. To
+return to the shared profile, remove its `env` line and rerun the installer.
+Existing personal-profile links may remain.
 
 ## Updating and Choosing a Revision
 
@@ -221,9 +221,9 @@ missing or empty input fails without replacing the file. Restart the service
 after a successful apply so it reads the new token.
 
 The `cloudflare-tunnel` profile is only for this explicit token operation; do
-not persist it in `miserc.toml` or use it for normal installation. Ordinary bare
-and personal bootstraps neither require a token nor change an existing one. The
-template is selected only on Linux with both profiles enabled.
+not persist it in `miserc.local.toml` or use it for normal installation.
+Ordinary bare and personal bootstraps neither require a token nor change an
+existing one. The template is selected only on Linux with both profiles enabled.
 
 The personal profile includes `glab`. To authenticate with UNSW CSE GitLab:
 
