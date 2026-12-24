@@ -52,7 +52,8 @@
     // preset's mise group, so a schema that tombi cannot check does not hold
     // back mise itself. tombi 1.12.2 in strict mode rejects every key of
     // [bootstrap.apt.sources.*] under the schema of mise 2026.12.15, which
-    // moved those keys' oneOf into an if/else (risu729/dotfiles#5011).
+    // moved the entry's oneOf into the else of an if/else
+    // (risu729/dotfiles#5011).
     {
       matchFileNames: ["tombi.toml"],
       matchPackageNames: ["jdx/mise"],
