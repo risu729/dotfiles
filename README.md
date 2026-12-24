@@ -97,6 +97,16 @@ To check or repeat this later:
 macOS keeps zsh as the login shell. A managed block in `~/.zshrc` loads the
 shared configuration while preserving machine-local lines.
 
+My Mac uses only the shared configuration (2026-12-24). These parts of the
+Linux setup are deliberately left out on macOS:
+
+- Commit signing and SSH keys: no key provider is set up, so the personal
+  profile's signing would fail there.
+- Containers: no runtime is installed, so containers must run elsewhere.
+
+The setup does not manage the default browser or which app opens a file or URL
+either; choose them in System Settings and Finder.
+
 ### Profiles
 
 The WSL2 and macOS commands above install the shared configuration. Add
