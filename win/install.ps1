@@ -223,9 +223,10 @@ function Invoke-WSLExecutable {
     }
 
     # Without this, WSL starts in the current Windows directory, and mise fails
-    # when that directory or one above it has an untrusted mise config.
+    # when that directory or one above it has an untrusted mise config. Do not
+    # pass `~`: recent PowerShell 7 versions replace it with the Windows home.
     $wslArgs += '--cd'
-    $wslArgs += '~'
+    $wslArgs += '/'
     $wslArgs += '--exec'
     $wslArgs += $FilePath
     $wslArgs += $ArgumentList
@@ -531,7 +532,7 @@ function Invoke-GitSetupInWsl {
         [string]$RepoName
     )
 
-    Invoke-WSLCommand -Interactive -Command "~/.ghr/github.com/$RepoName/unix/setup-git.ts"
+    Invoke-WSLCommand -Interactive -Command "`$HOME/.ghr/github.com/$RepoName/unix/setup-git.ts"
 }
 
 <#
