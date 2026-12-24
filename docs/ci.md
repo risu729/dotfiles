@@ -73,7 +73,9 @@ must always be intentional:
 - The check name of a matrix job contains its matrix value, for example
   `Linux installer (bare)`. The ruleset requires one guard job per matrix
   instead: `Mise backends`, `Linux installer`, `macOS installer` and
-  `Worker container`.
+  `Worker container`. `macOS installer (bare)` is no matrix any more, since the
+  Mac does not use the personal profile, but it keeps its guard and the required
+  name.
 
 | Matrix result                         | Guard     | Merge   |
 | ------------------------------------- | --------- | ------- |

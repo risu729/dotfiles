@@ -105,8 +105,9 @@ To check or repeat this later:
 macOS keeps zsh as the login shell. A managed block in `~/.zshrc` loads the
 shared configuration while preserving machine-local lines.
 
-My Mac uses only the shared configuration (2026-12-24). These parts of the
-Linux setup are deliberately left out on macOS:
+My Mac uses only the shared configuration (2026-12-24), so CI does not test the
+personal profile on macOS. These parts of the Linux setup are deliberately left
+out there:
 
 - Commit signing and SSH keys: no key provider is set up, so the personal
   profile's signing would fail there.
