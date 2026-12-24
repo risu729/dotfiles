@@ -25,7 +25,9 @@ and uninstall OneDrive if present, then run in Windows Terminal:
 powershell -c "irm dot.risunosu.com/win | iex"
 ```
 
-This also sets up WSL2 with the personal profile. After installation, restore
+This also sets up WSL2 with the personal profile. If WSL needs a restart, the
+installer asks before restarting and continues after you sign in again; approve
+the administrator prompt once more. After installation, restore
 [PowerToys settings][powertoys-backup]
 from the backup in [`win/`](win/).
 
