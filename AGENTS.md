@@ -443,10 +443,10 @@ released version, and Renovate updates the pin.
 - [renovate-config](https://github.com/risu729/renovate-config) provides the
   Renovate preset. Consumers extend it in `.github/renovate.json5`, for example
   `extends: ["github>risu729/renovate-config#3.23.2"]`.
-- [hk-config](https://github.com/risu729/hk-config) provides hk `presets.pkl`
+- [repo-checks](https://github.com/risu729/repo-checks) provides hk `presets.pkl`
   and `helpers.pkl`. Consumers amend and import them in `hk.pkl` by tagged URL,
   for example
-  `https://raw.githubusercontent.com/risu729/hk-config/v3.1.0/presets.pkl`.
+  `https://raw.githubusercontent.com/risu729/repo-checks/v3.1.0/presets.pkl`.
 - [tsconfigs](https://github.com/risu729/tsconfigs) provides the npm package
   `@risu729/tsconfigs`. Consumers pin it in `package.json`, for example
   `"@risu729/tsconfigs": "3.0.1"`, and extend it from `tsconfig.json`.
@@ -464,9 +464,9 @@ released version, and Renovate updates the pin.
 configurations and call wrangler-deploy-action.
 [railnet](https://github.com/risu729/railnet) consumes the shared configurations
 and calls wrangler-deploy-action. wrangler-deploy-action uses renovate-config
-and hk-config. The shared configuration repositories also consume each other:
-renovate-config uses hk-config and tsconfigs, tsconfigs uses renovate-config and
-hk-config, and hk-config uses renovate-config.
+and repo-checks. The shared configuration repositories also consume each other:
+renovate-config uses repo-checks and tsconfigs, tsconfigs uses renovate-config and
+repo-checks, and repo-checks uses renovate-config.
 
 The shared configuration repositories and wrangler-deploy-action also have
 other consumers. Before changing one, follow its AGENTS.md.

@@ -44,7 +44,7 @@ jobs:
           # composite
           # actions, but actions/unpinned-tag credits the lockfile only in
           # workflow files.
-          # arbitre and gh-actions-lock check the pins instead (hk-config ADR
+          # arbitre and gh-actions-lock check the pins instead (repo-checks ADR
           # 0005).
           config: |-
             query-filters:
