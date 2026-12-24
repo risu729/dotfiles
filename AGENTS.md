@@ -410,7 +410,7 @@ version when there is no tag), in the PR or document that depends on it.
 
 Every mise configuration here that installs a tool with the npm backend, as
 `npm:<package>` or through a registry shorthand that `mise.lock` resolves to
-`backend = "npm:..."` (such as `oxfmt`), also configures `node`. mise can
+`backend = "npm:..."`, also configures `node`. mise can
 install these packages without node (with its embedded aube by default) and
 uses node only when the configuration already has it
 ([`get_dependencies`][mise-npm-deps]). The installed command still runs the
