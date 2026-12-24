@@ -97,7 +97,13 @@ foreach ($run in 1..2) {
     Assert-WslOutput -Command 'sudo --non-interactive id --user' -Expected '0'
     Assert-WslOutput -Command 'ps --pid 1 --format comm=' -Expected 'systemd'
     Assert-WslOutput -Command 'systemctl is-active docker.socket' -Expected 'active'
-    Invoke-WSLCommand -Command '~/.ghr/github.com/risu729/dotfiles/mise-tasks/verify/installation'
+    # The installer trusts only the configs that it uses. `CI` is not set in WSL,
+    # because mise would then trust every config and hide a missing one.
+    Invoke-WSLCommand -Command (
+        'cd ~/.ghr/github.com/risu729/dotfiles && ' +
+        '~/.local/bin/mise trust --yes mise/doctor/mise.toml && ' +
+        'mise-tasks/verify/installation'
+    )
 }
 
 if ($visitedPaths.Count -ne 2) {
