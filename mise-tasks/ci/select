@@ -40,7 +40,7 @@ select_checks() {
 			;;
 		.github/workflows/*) ;;
 		unix/apt/* | mise.linux.toml) linux=true ;;
-		macos/* | mise.macos.toml | tests/ghr-shell.bats) macos=true ;;
+		macos/* | mise.macos.toml | tests/ghr-shell.bats | tests/setup-git.bats) macos=true ;;
 		unix/home/* | unix/codex/* | wsl/*)
 			linux=true
 			macos=true
