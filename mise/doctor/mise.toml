@@ -31,8 +31,8 @@ hint = "Run bash -x mise/doctor/check.sh linux to locate the missing link."
 
 [doctor.checks.linux-shell]
 depends = ["shared", "linux-state"]
-description = "A fresh interactive Bash can run eza and find mise and ghr"
-run = "eza --version && command -v mise && command -v ghr"
+description = "A fresh interactive Bash can run eza, find mise and resolve repositories with ghr"
+run = "eza --version && command -v mise && ghr path risu729/dotfiles"
 dir = "../.."
 shell = "bash -ic"
 os = "linux"
@@ -49,9 +49,9 @@ hint = "Run bash -x mise/doctor/check.sh macos to locate preference drift, a mis
 
 [doctor.checks.macos-shell]
 depends = ["shared", "macos-state"]
-description = "A fresh interactive Zsh can run eza and btop and load gh, mise and ghr completions"
+description = "A fresh interactive Zsh can run eza, btop and ghr and load gh, mise and ghr completions"
 run = '''
-eza --version && btop --version &&
+eza --version && btop --version && ghr path risu729/dotfiles &&
   whence -w compdef | grep --quiet function &&
   [[ -n ${_comps[gh]} && -n ${_comps[mise]} && -n ${_comps[ghr]} ]]
 '''
