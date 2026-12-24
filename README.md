@@ -27,9 +27,8 @@ powershell -c "irm dot.risunosu.com/win | iex"
 
 This also sets up WSL2 with the personal profile. If WSL needs a restart, the
 installer asks before restarting and continues after you sign in again; approve
-the administrator prompt once more. After installation, restore
-[PowerToys settings][powertoys-backup]
-from the backup in [`win/`](win/).
+the administrator prompt once more. Then follow the
+[sign-in and first-run steps](win/README.md#after-installing).
 
 [`mise.windows.toml`](mise.windows.toml) uses the existing mise dotfile merge
 to apply [`win/codex.toml`](win/codex.toml) on native Windows. With mise
@@ -51,8 +50,6 @@ Remove unnecessary pre-installed software and install these apps separately:
 - [Lenovo Vantage](https://www.lenovo.com/us/en/software/vantage)
 - [Minecraft Launcher](https://aka.ms/minecraftClientGameCoreWindows)
 - [LINE](https://desktop.line-scdn.net/win/new/LineInst.exe)
-
-[powertoys-backup]: https://learn.microsoft.com/windows/powertoys/general#backup--restore
 
 ### WSL2
 
