@@ -86,19 +86,9 @@ claude = { version = "latest", minimum_release_age = "0s" }
 hunk = "latest"
 herdr = "latest"
 
-# linter/formatter tools
+# The global MCP servers of Claude Code and Codex run `hk mcp`. Repositories pin
+# their own hk, linters and formatters.
 hk = "latest"
-biome = "latest"
-oxlint = "latest"
-oxfmt = "latest"
-arbitre = "latest"
-gh-actions-lock = "latest"
-taplo = "latest"
-prettier = "latest"
-shfmt = "latest"
-shellcheck = "latest"
-"aqua:owenlamont/ryl" = "latest"
-hadolint = "latest"
 
 # calculator
 numbat = { version = "latest", lazy = true }
