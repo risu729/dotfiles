@@ -64,6 +64,14 @@ The WSL2 and macOS commands use process substitution (`<()`) so the script
 comes from a file descriptor while standard input stays available for
 interactive prompts. Piping into Bash would use standard input for the script.
 
+The first install skips the private repositories of the personal profile with a
+warning, because nobody is signed in to GitHub yet. After the sign-in, clone
+them from a new shell:
+
+```bash
+mise --cd ~/.ghr/github.com/risu729/dotfiles bootstrap repos apply
+```
+
 ### macOS
 
 Run in a terminal:
