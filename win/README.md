@@ -7,7 +7,8 @@ operations may prompt for elevation; use the same Windows account that owns the
 apps. WSL's Linux mise cannot run the WinGet bootstrap manager.
 
 ```powershell
-# Install native mise if missing, then install missing applications.
+# Install native mise if missing, remove a WinGet mise, then install missing
+# applications.
 .\win\packages.ps1 -Action Apply -BootstrapMise
 
 # Read-only status and preview (require winget.exe and native mise.exe on PATH).
@@ -19,7 +20,7 @@ apps. WSL's Linux mise cannot run the WinGet bootstrap manager.
 config environment directives, and restores its process configuration after
 success or failure. It does not execute the Unix root bootstrap, install
 development tools, or modify the user's mise configuration. The config's
-`min_version` (2026.9.3) guards the WinGet manager; Windows CI tests the mise
+`min_version` guards the WinGet manager; Windows CI tests the mise
 version pinned in the workflow.
 
 The full Windows installer invokes `Apply -BootstrapMise` after WSL setup and
@@ -58,12 +59,16 @@ packages `apply --update` refreshes source metadata when installing missing
 packages; it is **not** an app-upgrade command. Upgrade refreshes metadata
 itself.
 
-mise itself is bootstrapped separately with exact `jdx.mise`, `--source winget`
-and `--no-upgrade`. The commands above never update it. Update it deliberately
-using its original installation method; for a WinGet installation:
+mise itself comes from its [official PowerShell script][s25], not from WinGet
+(risu, 2026-11-17): the WinGet package can lag releases by days and disables
+`mise self-update`. `-BootstrapMise` installs the `min_version` of `mise.toml`
+to `~\.local\bin`, which the script adds to the user `Path`, then uninstalls the
+`jdx.mise` WinGet package that this repository used before. mise's tools and
+cache are stored elsewhere and stay. An existing `~\.local\bin\mise.exe` keeps
+its version; update it with:
 
 ```powershell
-winget upgrade --id jdx.mise --exact --source winget
+mise self-update
 ```
 
 ## Update Ownership by Application
@@ -135,8 +140,7 @@ conservatively excluded too.
   [Automatic update setting][s22];
   verify enabled.
 
-- **jdx.mise** (Explicit separate update only): Bootstrap prerequisite, outside
-  the app declarations.
+- **mise** (Separate): Not a WinGet package here. Use `mise self-update`.
 
 When adding an app to `mise.toml`, establish who owns its updates first and
 record it here. Document a named upgrade command only after verifying that
@@ -190,8 +194,8 @@ status-parser error.
 If App Installer or mise was just installed, open a new PowerShell session and
 check `Get-Command winget.exe,mise.exe` and `mise.exe --version`. The wrapper
 also refreshes process PATH when mise is missing. An existing mise older than
-`min_version` fails with mise's own error and is not replaced. Dry-run requires
-both executables already installed.
+`min_version` fails with mise's own error and is not replaced; run
+`mise self-update`. Dry-run requires both executables already installed.
 
 Operations are incremental, not transactional. On partial failure, repair the
 reported problem and rerun Apply; already recognized apps remain untouched.
@@ -214,3 +218,4 @@ logs outside the checkout and delete them when no longer needed.
 [s22]: https://support.logi.com/hc/en-us/articles/26554436904727-How-do-I-update-Logi-Options
 [s23]: https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows
 [s24]: https://developers.openai.com/docs/enterprise/windows-deployment
+[s25]: https://mise.jdx.dev/installing-mise.html#windows-script
