@@ -280,9 +280,9 @@ still trail the pins for up to about an hour; the next Renovate run aligns them.
 
 Use English for everything published to GitHub: repository files, code comments,
 commit messages, branch names, and the titles, descriptions and comments of pull
-requests and issues. Do not translate existing content only to change its
-language. Preserve intentional localizations, locale-specific fixtures, quoted
-source text, and data whose exact wording is required for correctness.
+requests and issues. Preserve intentional localizations, locale-specific
+fixtures, quoted source text, and data whose exact wording is required for
+correctness.
 
 ## Generated Lockfiles
 
