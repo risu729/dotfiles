@@ -287,6 +287,23 @@ lockfile together. The package-local `.npmrc` files keep new lockfiles in
 pnpm format. Do not run `aube import`, which would create a higher-precedence
 `aube-lock.yaml`.
 
+## Issue Labels
+
+Label each issue when opening it. When you encounter an issue missing a
+type or an applicable area, infer the missing labels from the report and
+discussion and add them without asking. Preserve existing labels. Use only
+labels already available in this repository. Keep pull requests unlabeled.
+
+Choose a primary type from `type: bug`, `type: feature`, `type: refactor`,
+`type: docs`, `type: task` and `type: security`. Use `type: security` for
+security work, including alongside a more specific type such as `type: bug`
+when both apply.
+
+Choose the closest applicable area. Use `area: windows`, `area: wsl` or
+`area: macos` for platform setup and behavior. Use `area: tooling` for
+shared tool configuration, `area: worker` for the Cloudflare Worker,
+`area: ci` for CI workflows and `area: dependencies` for dependency updates.
+
 ## Change Workflow
 
 - The optional `Audit mise tools` job runs on PRs that change mise TOML
