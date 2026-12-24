@@ -200,8 +200,7 @@ shell, tools, or the `bootstrap` task. Use
 
 These are native mise inspection commands; do not run them through a task that
 prepares dependencies first. Inspecting trusted templates can evaluate their
-`exec()` expressions. Keep secret prompting opt-in; ordinary inspection should
-not provision the Cloudflare Tunnel token.
+`exec()` expressions.
 
 ## Worker Maintenance
 

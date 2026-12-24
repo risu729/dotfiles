@@ -3,18 +3,9 @@
 # base config (`mise.toml` and `.config/mise/conf.d/`) holds what is safe on any
 # machine and this file adds the rest.
 
-[bootstrap.linux.systemd.units.cloudflared]
-description = "Cloudflare Tunnel client"
-after = ["network-online.target"]
-wants = ["network-online.target"]
-exec_start = "/usr/bin/cloudflared tunnel --no-autoupdate run --token-file %h/.config/cloudflared/tunnel-token"
-restart = "on-failure"
-restart_sec = "5s"
-
 [bootstrap.packages]
-# The matching APT sources below apply only with this personal profile.
-"apt:cloudflared" = "latest"
-# kuebiko drives it with `--browser-command google-chrome`.
+# kuebiko drives it with `--browser-command google-chrome`. The APT source below
+# also applies only with this personal profile.
 "apt:google-chrome-stable" = "latest"
 
 [bootstrap.repos]
@@ -32,14 +23,6 @@ restart_sec = "5s"
 "~/.ghr/github.com/risu729/mise-action" = { url = "https://github.com/risu729/mise-action.git", optional = true }
 "~/.ghr/github.com/risu729/renovate-config" = { url = "https://github.com/risu729/renovate-config.git", optional = true }
 "~/.ghr/github.com/risu729/tsconfigs" = { url = "https://github.com/risu729/tsconfigs.git", optional = true }
-
-# ref: https://pkg.cloudflare.com/
-[bootstrap.apt.sources.cloudflared]
-uris = "https://pkg.cloudflare.com/cloudflared"
-suites = "any"
-components = "main"
-key = "https://pkg.cloudflare.com/cloudflare-main.gpg"
-fingerprint = "CC94B39C77AE7342A68B89628A682D308D4E5E73"
 
 # ref: https://www.google.com/linuxrepositories/
 [bootstrap.apt.sources.google-chrome]

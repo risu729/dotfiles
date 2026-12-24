@@ -13,7 +13,7 @@ exec "$@"
 SH
 	chmod +x "${BATS_TEST_TMPDIR}/bin/sudo"
 	export PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
-	for source in docker.list cloudflared.list google-chrome.sources google-chrome.list; do
+	for source in docker.list google-chrome.sources google-chrome.list; do
 		touch "${fixture}/apt/sources.list.d/${source}"
 	done
 	touch "${fixture}/apt/sources.list.d/mise-docker.sources" \
@@ -23,7 +23,6 @@ SH
 @test "bare migration removes only the previously managed Docker list" {
 	run -0 bash "${root}/unix/apt/prepare-vendor-sources.sh" bare "${fixture}"
 	[[ ! -e ${fixture}/apt/sources.list.d/docker.list ]]
-	[[ -e ${fixture}/apt/sources.list.d/cloudflared.list ]]
 	[[ -e ${fixture}/apt/sources.list.d/google-chrome.sources ]]
 	[[ ! -e ${fixture}/default/google-chrome ]]
 }
@@ -33,7 +32,7 @@ SH
 	printf '%s\n' 'repo_add_once="true"' 'repo_reenable_on_distupgrade="true"' \
 		'CUSTOM_OPTION=keep' >>"${fixture}/default/google-chrome"
 	run -0 bash "${root}/unix/apt/prepare-vendor-sources.sh" personal "${fixture}"
-	for source in docker.list cloudflared.list google-chrome.sources google-chrome.list; do
+	for source in docker.list google-chrome.sources google-chrome.list; do
 		[[ ! -e ${fixture}/apt/sources.list.d/${source} ]]
 	done
 	[[ -e ${fixture}/apt/sources.list.d/custom.sources ]]
