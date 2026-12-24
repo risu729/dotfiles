@@ -42,7 +42,8 @@ jobs:
     permissions:
       contents: read  # for checkout
     outputs:
-      installers: ${{ steps.select.outputs.installers }}
+      linux: ${{ steps.select.outputs.linux }}
+      macos: ${{ steps.select.outputs.macos }}
       worker: ${{ steps.select.outputs.worker }}
       windows: ${{ steps.select.outputs.windows }}
     steps:
@@ -179,7 +180,7 @@ jobs:
         run: ./tests/windows-winget-smoke.ps1
   test-linux:
     needs: changes
-    if: ${{ needs.changes.outputs.installers == 'true' }}
+    if: ${{ needs.changes.outputs.linux == 'true' }}
     name: Linux installer (${{ matrix.profile }})
     strategy:
       fail-fast: false
@@ -282,7 +283,7 @@ jobs:
             github.sha) }}
   test-macos:
     needs: changes
-    if: ${{ needs.changes.outputs.installers == 'true' }}
+    if: ${{ needs.changes.outputs.macos == 'true' }}
     name: macOS installer (${{ matrix.profile }})
     strategy:
       fail-fast: false
@@ -609,9 +610,9 @@ jobs:
       - test-linux
     if: >-
       ${{ !cancelled() && !(
-      (needs.changes.outputs.installers == 'true' && needs.test-linux.result ==
+      (needs.changes.outputs.linux == 'true' && needs.test-linux.result ==
       'success') ||
-      (needs.changes.outputs.installers == 'false' && needs.test-linux.result ==
+      (needs.changes.outputs.linux == 'false' && needs.test-linux.result ==
       'skipped')) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
@@ -625,9 +626,9 @@ jobs:
       - test-macos
     if: >-
       ${{ !cancelled() && !(
-      (needs.changes.outputs.installers == 'true' && needs.test-macos.result ==
+      (needs.changes.outputs.macos == 'true' && needs.test-macos.result ==
       'success') ||
-      (needs.changes.outputs.installers == 'false' && needs.test-macos.result ==
+      (needs.changes.outputs.macos == 'false' && needs.test-macos.result ==
       'skipped')) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
