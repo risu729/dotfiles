@@ -188,6 +188,36 @@ jobs:
       - name: Test real WinGet with Microsoft.Edit (PowerShell 7)
         shell: pwsh
         run: ./tests/windows-winget-smoke.ps1
+  test-windows-wsl:
+    needs: changes
+    # Informational for the merge and the deployment: it depends on WSL
+    # prereleases and takes long, so main skips it and the weekly run covers it.
+    if: >-
+      ${{ needs.changes.outputs.windows == 'true' && github.event_name != 'push'
+      }}
+    name: Windows installer (WSL)
+    runs-on: windows-2025
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run installer twice with real WSL
+        run: ./tests/windows-wsl.ps1 -GitRef $env:REVISION
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # use head sha for pull requests because github.sha is set to the
+          # merge commit
+          REVISION: >-
+            ${{ case(github.event_name == 'pull_request',
+            github.event.pull_request.head.sha,
+            github.sha) }}
   test-linux:
     needs: changes
     if: ${{ needs.changes.outputs.linux == 'true' }}
@@ -669,6 +699,7 @@ jobs:
       - mise-backends
       - test-bats
       - test-windows-packages
+      - test-windows-wsl
       - test-linux
       - test-macos
       - test-worker-container
