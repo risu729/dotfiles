@@ -18,13 +18,15 @@ services:
       # A cold boot downloads pinned tool artifacts before the HTTP server
       # starts.
       start_period: 90s
+      start_interval: 1s
       interval: 10s
       timeout: 5s
       retries: 5
   test-linux:
-    build:
-      context: .
-      dockerfile: ./docker/wsl/Dockerfile
+    # mise-tasks/test/installer-linux imports it from wsl-amd64.wsl. The Worker
+    # container test loads this file without it, so the name needs a default.
+    image: ${WSL_IMAGE:-dotfiles-wsl}
+    pull_policy: never
     depends_on:
       worker:
         condition: service_healthy
