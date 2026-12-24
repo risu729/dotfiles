@@ -324,13 +324,8 @@ jobs:
   test-macos:
     needs: changes
     if: ${{ needs.changes.outputs.macos == 'true' }}
-    name: macOS installer (${{ matrix.profile }})
-    strategy:
-      fail-fast: false
-      matrix:
-        profile:
-          - bare
-          - personal
+    # The Mac uses only the shared profile; see the macOS section of README.md.
+    name: macOS installer (bare)
     runs-on: macos-26
     timeout-minutes: 60
     permissions:
@@ -344,7 +339,7 @@ jobs:
         # The first installer pass must bootstrap mise on the fresh runner.
         run: bash mise-tasks/test/installer-macos
         env:
-          TEST_PROFILE: ${{ matrix.profile }}
+          TEST_PROFILE: bare
           GITHUB_TOKEN: ${{ github.token }}
           __CI: true
           GIT_COMMIT_SHA: >-
@@ -353,7 +348,6 @@ jobs:
             github.sha) }}
           MISE_LOG_LEVEL: ${{ case(runner.debug == '1', 'debug', 'info') }}
       - name: Check shell navigation and GitHub login
-        if: ${{ matrix.profile == 'bare' }}
         env:
           MISE_ENABLE_TOOLS: bats,bun
         run: |-
