@@ -74,7 +74,7 @@ done
 '''
 
 [bootstrap.hooks.final]
-description = "Configure Git interactively when a terminal is available"
+description = "Configure Git and approve Kanata interactively when a terminal is available"
 run = '''
 if [ -t 0 ] && [ -t 1 ]; then
   dotfiles_root=$(git rev-parse --show-toplevel)
@@ -82,4 +82,14 @@ if [ -t 0 ] && [ -t 1 ]; then
     echo "Git setup failed; run unix/setup-git.ts manually if needed." >&2
   fi
 fi
+{% if os() == "macos" %}
+kanata_guide=
+if [ -t 0 ] && [ -t 1 ]; then
+  kanata_guide=--guide
+fi
+# An unquoted empty value passes no argument. Missing approvals must not fail setup.
+if ! /bin/bash "{{ config_root }}/macos/check-kanata.sh" ${kanata_guide}; then
+  echo "Kanata is not ready, so the keyboard keeps its default layout." >&2
+fi
+{% endif %}
 '''
