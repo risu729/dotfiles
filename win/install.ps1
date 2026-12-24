@@ -366,13 +366,88 @@ function New-WslUser {
 
 <#
     .SYNOPSIS
-    Sets up WSL.
+    Installs WSL and the Windows components it needs.
 #>
 function Install-Wsl {
     [CmdletBinding()]
     param()
 
     Invoke-ExternalCommand -FilePath 'wsl' -ArgumentList @('--install', '--no-distribution')
+}
+
+<#
+    .SYNOPSIS
+    Tests if Windows must restart before WSL can run a distribution.
+
+    .NOTES
+    `wsl --install` exits with 0 whether or not a restart is needed, and only its
+    localized output tells. Like WSL itself, check the services that the Virtual
+    Machine Platform registers during the restart and the state of the component,
+    which is EnablePending until then.
+    ref: https://github.com/microsoft/WSL/blob/0629695/src/windows/common/wslutil.cpp#L1474-L1493
+#>
+function Test-WslRestartRequired {
+    [OutputType([bool])]
+    [CmdletBinding()]
+    param()
+
+    foreach ($name in @('HNS', 'vmcompute', 'vfpext')) {
+        if ($null -eq (Get-Service -Name $name -ErrorAction SilentlyContinue)) {
+            return $true
+        }
+    }
+    $feature = Get-WindowsOptionalFeature -Online -FeatureName 'VirtualMachinePlatform'
+    return "$($feature.State)" -ne 'Enabled'
+}
+
+<#
+    .SYNOPSIS
+    Restarts Windows after confirmation and continues the installer at the next sign-in.
+#>
+function Request-InstallerRestart {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        # The origin that served this script.
+        [string]$ScriptOrigin,
+
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
+        # The Git reference (branch or tag) to install.
+        [string]$GitRef
+    )
+
+    $url = Get-InstallerUrl -ScriptOrigin $ScriptOrigin -Installer win -GitRef $GitRef
+    # Windows removes the value and then runs the command once, without elevation;
+    # the script elevates itself again. The network may not be up yet after the
+    # sign-in, so retry the download. Keep the window open to show a failure, such
+    # as a declined elevation. The command must not exceed 260 characters.
+    # ref: https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys
+    $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+    if (-not (Test-Path -Path $key)) {
+        $null = New-Item -Path $key
+    }
+    $command = "do{try{`$s=irm '$url'}catch{`$_;sleep 5}}until(`$s);iex `$s"
+    Set-ItemProperty -Path $key -Name 'dotfiles' -Value "powershell -NoExit -NoProfile -Command `"$command`""
+
+    Write-Warning 'WSL needs a Windows restart. The installer continues after you sign in again.'
+    $null = Read-Host -Prompt 'Save your work, then press Enter to restart now (Ctrl+C to restart later)'
+    Restart-Computer
+}
+
+<#
+    .SYNOPSIS
+    Updates WSL and makes WSL 2 the default.
+#>
+function Update-Wsl {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute(
+        'PSUseShouldProcessForStateChangingFunctions',
+        '',
+        Justification = 'No confirmation needed for this script'
+    )]
+    [CmdletBinding()]
+    param()
+
     Invoke-ExternalCommand -FilePath 'wsl' -ArgumentList @('--set-default-version', '2')
     Invoke-ExternalCommand -FilePath 'wsl' -ArgumentList @('--update', '--pre-release')
 }
@@ -569,6 +644,13 @@ function Invoke-Installer {
     Invoke-ElevatedScript -ScriptOrigin $ScriptOrigin -GitRef $GitRef
 
     Install-Wsl
+
+    if (Test-WslRestartRequired) {
+        Request-InstallerRestart -ScriptOrigin $ScriptOrigin -GitRef $GitRef
+        return
+    }
+
+    Update-Wsl
 
     Install-WslDistribution -Distribution $Distribution -Username $Username
 

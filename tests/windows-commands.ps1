@@ -14,7 +14,8 @@ if ($parseErrors.Count -ne 0) {
 $names = @(
     'Test-MinimumWindowsVersion', 'Get-InstallerUrl', 'Invoke-WslSetupScript', 'Invoke-Installer',
     'Invoke-ExternalCommand', 'Invoke-WSLExecutable', 'Invoke-WSLCommand',
-    'Test-WslDistributionInstalled', 'Install-Wsl', 'Install-WslDistribution'
+    'Test-WslDistributionInstalled', 'Install-Wsl', 'Test-WslRestartRequired', 'Request-InstallerRestart',
+    'Update-Wsl', 'Install-WslDistribution'
 )
 foreach ($name in $names) {
     $definition = $tree.Find({
@@ -100,21 +101,22 @@ $null = Invoke-WSLCommand -Interactive -Root -Command 'printf %s "literal value"
 Assert-Argument -Actual $calls[2] -Expected @('wsl', '--user', 'root', '--cd', '/', '--exec', '/usr/bin/env', 'bash', '-i', '-c', 'printf %s "literal value"')
 
 $null = Install-Wsl
+$null = Update-Wsl
 Assert-Argument -Actual $calls[3] -Expected @('wsl', '--install', '--no-distribution')
 Assert-Argument -Actual $calls[4] -Expected @('wsl', '--set-default-version', '2')
 Assert-Argument -Actual $calls[5] -Expected @('wsl', '--update', '--pre-release')
 
-# A failed install must not continue updating or changing the default version.
+# A failure must not continue updating WSL.
 $calls.Clear()
 $failAtCall = 1
 try {
-    $null = Install-Wsl
-    throw 'Install-Wsl ignored a native failure.'
+    $null = Update-Wsl
+    throw 'Update-Wsl ignored a native failure.'
 }
 catch {
     if ($_.Exception.Message -ne 'Fixture native failure') { throw }
 }
-if ($calls.Count -ne 1) { throw 'Install-Wsl continued after a native failure.' }
+if ($calls.Count -ne 1) { throw 'Update-Wsl continued after a native failure.' }
 $failAtCall = 0
 
 # Exercise the migrated list call, including WSL's embedded NULL characters.
@@ -230,20 +232,58 @@ foreach ($case in $versions) {
     }
 }
 
+# A restart is needed until the Virtual Machine Platform and its services are ready.
+Set-Item -Path 'Function:\Get-Service' -Value {
+    [CmdletBinding()]
+    param([string]$Name)
+    if ($services -contains $Name) { return [pscustomobject]@{ Name = $Name } }
+}
+$services = @('HNS', 'vmcompute', 'vfpext')
+Set-Item -Path 'Function:\Get-WindowsOptionalFeature' -Value { return [pscustomobject]@{ State = $featureState } }
+$featureState = 'Enabled'
+if (Test-WslRestartRequired) { throw 'A restart was required although WSL is ready.' }
+$featureState = 'EnablePending'
+if (-not (Test-WslRestartRequired)) { throw 'A pending component did not require a restart.' }
+$featureState = 'Enabled'
+$services = @('HNS', 'vmcompute')
+if (-not (Test-WslRestartRequired)) { throw 'A missing service did not require a restart.' }
+
+# The restart must be confirmed after the installer is registered to continue.
+$keyExists = $false
+Set-Item -Path 'Function:\Test-Path' -Value { return $keyExists }
+foreach ($name in @('New-Item', 'Set-ItemProperty', 'Read-Host', 'Restart-Computer')) {
+    Set-Item -Path "Function:\$name" -Value ([scriptblock]::Create("`$calls.Add(@('$name') + `$args)"))
+}
+$calls.Clear()
+Request-InstallerRestart -ScriptOrigin $origin -GitRef 'fix/a-b' 3>$null
+Assert-Argument -Actual @($calls | ForEach-Object { $_[0] }) -Expected @('New-Item', 'Set-ItemProperty', 'Read-Host', 'Restart-Computer')
+$runOnce = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+Assert-Argument -Actual $calls[1] -Expected @(
+    'Set-ItemProperty', '-Path', $runOnce, '-Name', 'dotfiles', '-Value',
+    "powershell -NoExit -NoProfile -Command `"do{try{`$s=irm '$origin/win?ref=fix%2Fa-b'}catch{`$_;sleep 5}}until(`$s);iex `$s`""
+)
+if ($calls[1][-1].Length -gt 260) { throw 'The RunOnce command is longer than Windows allows.' }
+$keyExists = $true
+$calls.Clear()
+Request-InstallerRestart -ScriptOrigin $origin -GitRef '' 3>$null
+Assert-Argument -Actual @($calls | ForEach-Object { $_[0] }) -Expected @('Set-ItemProperty', 'Read-Host', 'Restart-Computer')
+Remove-Item -Path 'Function:\Test-Path', 'Function:\New-Item', 'Function:\Set-ItemProperty', 'Function:\Read-Host', 'Function:\Restart-Computer', 'Function:\Get-Service', 'Function:\Get-WindowsOptionalFeature'
+
 # Replace every installation step to check their order and arguments.
 $steps = @(
-    'Test-MinimumWindowsVersion', 'Invoke-ElevatedScript', 'Install-Wsl', 'Install-WslDistribution',
-    'Invoke-WslSetupScript', 'Invoke-WSLCommand', 'Install-WindowsPackage',
+    'Test-MinimumWindowsVersion', 'Invoke-ElevatedScript', 'Install-Wsl', 'Test-WslRestartRequired',
+    'Update-Wsl', 'Install-WslDistribution', 'Invoke-WslSetupScript', 'Invoke-WSLCommand', 'Install-WindowsPackage',
     'Set-PowerToysBackupDirectory', 'Set-WSLENV', 'Invoke-GitSetupInWsl'
 )
 $failAtStep = ''
-foreach ($step in $steps) {
+$replies = @{ 'Test-WslRestartRequired' = $false; 'Invoke-WSLCommand' = '\\wsl.localhost\Fixture\dotfiles' }
+foreach ($step in $steps + 'Request-InstallerRestart') {
     Set-Item -Path "Function:\$step" -Value ([scriptblock]::Create(@"
 `$record = @('$step')
 for (`$i = 0; `$i -lt `$args.Count; `$i++) { `$record += [string]`$args[`$i] }
 `$calls.Add(`$record)
 if (`$failAtStep -eq '$step') { throw 'Fixture step failure' }
-if ('$step' -eq 'Invoke-WSLCommand') { return '\\wsl.localhost\Fixture\dotfiles' }
+return `$replies['$step']
 "@))
 }
 $parameters = @{
@@ -257,16 +297,24 @@ $calls.Clear()
 $null = Invoke-Installer @parameters
 Assert-Argument -Actual @($calls | ForEach-Object { $_[0] }) -Expected $steps
 Assert-Argument -Actual $calls[0] -Expected @('Test-MinimumWindowsVersion', '-MinimumBuild', '26100', '-RequiredDisplayVersionString', '24H2')
-Assert-Argument -Actual $calls[5] -Expected @(
+Assert-Argument -Actual $calls[7] -Expected @(
     'Invoke-WSLCommand', '-Command', 'eval $(~/.local/bin/mise env --shell bash); wslpath -w $(ghr path owner/repo)'
 )
 Assert-Argument -Actual $calls[1] -Expected @('Invoke-ElevatedScript', '-ScriptOrigin', $origin, '-GitRef', 'fix/a-b')
-Assert-Argument -Actual $calls[3] -Expected @('Install-WslDistribution', '-Distribution', 'Fixture Distro', '-Username', 'fixture-user')
-Assert-Argument -Actual $calls[4] -Expected @('Invoke-WslSetupScript', '-ScriptOrigin', $origin, '-GitRef', 'fix/a-b')
-foreach ($index in 6, 7) {
-    Assert-Argument -Actual $calls[$index] -Expected @($steps[$index], '-DotfilesPath', '\\wsl.localhost\Fixture\dotfiles')
+Assert-Argument -Actual $calls[5] -Expected @('Install-WslDistribution', '-Distribution', 'Fixture Distro', '-Username', 'fixture-user')
+Assert-Argument -Actual $calls[6] -Expected @('Invoke-WslSetupScript', '-ScriptOrigin', $origin, '-GitRef', 'fix/a-b')
+foreach ($index in 8, 9) {
+    Assert-Argument -Actual $calls[$index] -Expected @($steps[$index], '-DotfilesPath', $replies['Invoke-WSLCommand'])
 }
-Assert-Argument -Actual $calls[9] -Expected @('Invoke-GitSetupInWsl', '-RepoName', 'owner/repo')
+Assert-Argument -Actual $calls[11] -Expected @('Invoke-GitSetupInWsl', '-RepoName', 'owner/repo')
+
+# A pending restart ends this run before anything needs a distribution.
+$replies['Test-WslRestartRequired'] = $true
+$calls.Clear()
+$null = Invoke-Installer @parameters
+Assert-Argument -Actual @($calls | ForEach-Object { $_[0] }) -Expected ($steps[0..3] + 'Request-InstallerRestart')
+Assert-Argument -Actual $calls[4] -Expected @('Request-InstallerRestart', '-ScriptOrigin', $origin, '-GitRef', 'fix/a-b')
+$replies['Test-WslRestartRequired'] = $false
 
 for ($index = 0; $index -lt $steps.Count; $index++) {
     $failAtStep = $steps[$index]
