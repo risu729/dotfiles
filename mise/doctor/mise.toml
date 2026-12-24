@@ -4,6 +4,9 @@
 # repository root; the shared probe script resolves that root itself.
 # Shell probes wait for their managed files and tools so a missing prerequisite
 # reports its repair hint without starting a second, misleading shell failure.
+# mise runs a check in a background process group. In a terminal, an interactive
+# shell there stops until it is moved to the foreground, so these start their
+# own session. macOS has no setsid command.
 
 [doctor.checks.shared]
 description = "Shared dotfiles, merged Codex settings, eza/kubectl tools and system files are installed"
@@ -34,7 +37,7 @@ depends = ["shared", "linux-state"]
 description = "A fresh interactive Bash can run eza, find mise and resolve repositories with ghr"
 run = "eza --version && command -v mise && ghr path risu729/dotfiles"
 dir = "../.."
-shell = "bash -ic"
+shell = "setsid --wait bash -ic"
 os = "linux"
 timeout = "60s"
 hint = "Open a new Bash shell and check ~/.bashrc, mise activation and PATH."
@@ -56,7 +59,7 @@ eza --version && btop --version && ghr path risu729/dotfiles &&
   [[ -n ${_comps[gh]} && -n ${_comps[mise]} && -n ${_comps[ghr]} ]]
 '''
 dir = "../.."
-shell = "zsh -ic"
+shell = '''perl -MPOSIX=setsid -e 'if ($p = fork) { waitpid $p, 0; exit($? >> 8 || $? & 127) } setsid; exec @ARGV or exit 127' zsh -ic'''
 os = "macos"
 timeout = "60s"
 hint = "Open a new Zsh shell and check ~/.zshrc, ~/.config/zsh/zshrc, mise activation, btop and completion initialization."
