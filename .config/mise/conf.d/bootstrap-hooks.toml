@@ -44,11 +44,12 @@ bash "{{ config_root }}/unix/codex/migrate-system-config.sh"
 '''
 
 [bootstrap.hooks.post-defaults]
-description = "Configure macOS brightness and keyboard remapping"
+description = "Configure macOS brightness, input shortcuts and keyboard remapping"
 run = '''
 {% if os() == "macos" %}
 /bin/sh "{{ config_root }}/macos/disable-auto-brightness.sh"
 /bin/bash "{{ config_root }}/macos/disable-battery-dimming.sh"
+/bin/bash "{{ config_root }}/macos/set-input-hotkeys.sh"
 /bin/bash "{{ config_root }}/macos/setup-kanata.sh"
 {% endif %}
 '''
