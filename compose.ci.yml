@@ -23,8 +23,9 @@ services:
       timeout: 5s
       retries: 5
   test-linux:
-    # mise-tasks/test/installer-linux imports it from wsl-amd64.wsl.
-    image: ${WSL_IMAGE:?}
+    # mise-tasks/test/installer-linux imports it from wsl-amd64.wsl. The Worker
+    # container test loads this file without it, so the name needs a default.
+    image: ${WSL_IMAGE:-dotfiles-wsl}
     pull_policy: never
     depends_on:
       worker:

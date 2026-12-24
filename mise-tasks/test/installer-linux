@@ -10,7 +10,8 @@ export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-dotfiles-test-${TEST_PROFIL
 export WSL_IMAGE="${COMPOSE_PROJECT_NAME}-wsl"
 # Removing the containers takes long and a GitHub-hosted runner is discarded.
 if [[ ${GITHUB_ACTIONS:-} != true ]]; then
-	trap 'docker compose --file compose.ci.yml down --volumes --remove-orphans; docker image rm --force "${WSL_IMAGE}"' EXIT
+	# A failed Worker build can leave the import running; wait before removing it.
+	trap 'wait || true; docker compose --file compose.ci.yml down --volumes --remove-orphans; docker image rm --force "${WSL_IMAGE}"' EXIT
 fi
 # Importing keeps the compressed layer, while a Dockerfile's ADD compresses the
 # whole file system again.
