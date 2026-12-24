@@ -281,6 +281,30 @@ relock_action() {
 	[[ ${output} == $'linux=true\nmacos=true\nworker=true\nwindows=true' ]]
 }
 
+@test "relocking selects every expensive check when actions of ci.yml use other actions" {
+	setup_tools_repository
+	awk '
+		{ print }
+		/^    .risu729\/wrangler-deploy-action@.*:$/ { print "        uses:"; print "            - \047github/codeql-action@v4\047" }
+	' .github/workflows/actions.lock >actions.lock.new
+	mv actions.lock.new .github/workflows/actions.lock
+	git commit --quiet --all -m nested
+	relock_action github/codeql-action
+	[[ ${output} == $'linux=true\nmacos=true\nworker=true\nwindows=true' ]]
+}
+
+@test "relocking selects every expensive check when the lockfile format is unknown" {
+	setup_tools_repository
+	tr -d "'" <.github/workflows/actions.lock >actions.lock.new
+	mv actions.lock.new .github/workflows/actions.lock
+	git commit --quiet --all -m format
+	sed '/actions.checkout@.*:$/,/commit:/s/sha1-.*/sha1-0000/' .github/workflows/actions.lock >actions.lock.new
+	mv actions.lock.new .github/workflows/actions.lock
+	git commit --quiet --all -m relock
+	select_last_commit
+	[[ ${output} == $'linux=true\nmacos=true\nworker=true\nwindows=true' ]]
+}
+
 @test "a deleted mise.lock selects every expensive check" {
 	setup_tools_repository
 	git rm --quiet mise.lock

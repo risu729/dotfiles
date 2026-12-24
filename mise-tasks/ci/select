@@ -112,7 +112,8 @@ without_lint_tools() {
 	'
 }
 
-# Print the locked actions that ci.yml uses. Fails when it finds none.
+# Print the locked actions that ci.yml uses. Fails when it finds none, or when
+# one of them uses other actions, which ci.yml's own list leaves out.
 ci_actions() {
 	local revision="$1" path="$2"
 	git show "${revision}:${path}" | awk '
@@ -131,8 +132,9 @@ ci_actions() {
 			gsub(/^ +- \047|\047$/, "", name)
 			used[name] = 1
 		}
+		section == "dependencies:" && keep && /^        uses:/ { nested = 1 }
 		keep { print }
-		END { exit !found }
+		END { exit !found || nested }
 	'
 }
 
