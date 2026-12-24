@@ -85,6 +85,15 @@ mouse, open **Point & Scroll** in Logi Options+, select the scroll wheel, and
 set its direction to **Standard**. Mice from other vendors keep the trackpad's
 direction.
 
+[Kanata](https://github.com/jtroo/kanata) remaps the built-in keyboard once you
+approve its driver and two privacy permissions. When run in a terminal, the
+installer opens the matching System Settings panes at the end and waits for you.
+To check or repeat this later:
+
+```bash
+~/.ghr/github.com/risu729/dotfiles/macos/check-kanata.sh --guide
+```
+
 macOS keeps zsh as the login shell. A managed block in `~/.zshrc` loads the
 shared configuration while preserving machine-local lines.
 

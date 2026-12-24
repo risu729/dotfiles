@@ -122,8 +122,4 @@ for domain in com.google.Chrome com.google.Chrome.beta; do
 		'Show Full History' '@h' 'Hide Google Chrome' '@^h'
 done
 
-echo 'Allow /Library/Application Support/Kanata/kanata in System Settings > Privacy & Security > Input Monitoring and Accessibility.'
-echo 'Allow the Karabiner driver in General > Login Items & Extensions > Driver Extensions.'
-echo 'Driver activation status: /var/log/kanata-driver-activation.log'
-echo 'Then run: sudo launchctl kickstart -k system/dev.kanata.kanata'
 echo "Previous settings are backed up in ${backup}"
