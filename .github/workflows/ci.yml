@@ -85,6 +85,11 @@ jobs:
         run: mise run check --lint
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # PRs that only update lint tools skip the installers, so check that every
+      # platform is locked. This runs offline.
+      - name: Check repository lockfile
+        if: ${{ !cancelled() }}
+        run: mise lock --check
       # Runs with the pinned mise, and also when the lint failed.
       - name: Check global lockfiles
         if: ${{ !cancelled() }}

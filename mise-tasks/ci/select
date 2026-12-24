@@ -31,16 +31,18 @@ select_checks() {
 		hk.pkl | worker/hk.pkl | tombi.toml | .oxfmtrc.json | .oxlintrc.json) ;;
 		.github/renovate.json5 | .github/arbitre.yaml | github/rulesets.json) ;;
 		.mise/locks/npm-renovate/* | .mise/locks/npm-typescript/*) ;;
-		.github/workflows/ci.yml)
+		# main drops an actions.lock whose changes do not concern ci.yml.
+		.github/workflows/ci.yml | .github/workflows/actions.lock)
 			linux=true
 			macos=true
 			worker=true
 			windows=true
 			;;
 		.github/workflows/*) ;;
-		unix/apt/* | unix/systemd/* | docker/wsl/* | mise.linux.toml | mise/linux-*.toml) linux=true ;;
+		unix/apt/* | unix/systemd/* | docker/wsl/* | mise.linux.toml | mise/linux-services.toml) linux=true ;;
 		macos/* | mise.macos.toml | tests/ghr-shell.bats) macos=true ;;
-		unix/home/* | unix/codex/* | unix/ssh/* | wsl/*)
+		# macOS loads linux-files.toml too; only its os keys make it inert there.
+		unix/home/* | unix/codex/* | unix/ssh/* | wsl/* | mise/linux-files.toml)
 			linux=true
 			macos=true
 			;;
@@ -77,7 +79,7 @@ select_checks() {
 # their tables.
 without_lint_tools() {
 	local revision="$1" path="$2"
-	git show "${revision}:${path}" | awk -v tools="${lint_tools[*]}" '
+	git show "${revision}:${path}" | awk -v tools="${lint_tools[*]}" -v path="${path}" '
 		BEGIN {
 			count = split(tools, names, " ")
 			for (i = 1; i <= count; i++) lint[names[i]] = 1
@@ -86,7 +88,7 @@ without_lint_tools() {
 			in_tools = ($0 == "[tools]")
 			skip = 0
 			name = $0
-			if (sub(/^\[+tools\./, "", name)) {
+			if (path == "mise.lock" && sub(/^\[+tools\./, "", name)) {
 				if (name ~ /^"/) {
 					name = substr(name, 2)
 					sub(/".*/, "", name)
@@ -110,12 +112,42 @@ without_lint_tools() {
 	'
 }
 
-# Any other difference, such as a tool option or min_version, returns false.
+# Print the locked actions that ci.yml uses. Fails when it finds none.
+ci_actions() {
+	local revision="$1" path="$2"
+	git show "${revision}:${path}" | awk '
+		/^[^ ]/ { section = $1; keep = 1 }
+		/^    [^ ]/ {
+			name = $0
+			gsub(/^ +\047|\047:.*$/, "", name)
+			if (section == "workflows:") keep = (name == ".github/workflows/ci.yml")
+			if (section == "dependencies:") {
+				keep = (name in used)
+				if (keep) found = 1
+			}
+		}
+		section == "workflows:" && keep && /^        - / {
+			name = $0
+			gsub(/^ +- \047|\047$/, "", name)
+			used[name] = 1
+		}
+		keep { print }
+		END { exit !found }
+	'
+}
+
+# Succeeds when a file changed only in parts that no expensive job uses. Any
+# other difference, such as a tool option or min_version, returns false.
 # shellcheck disable=SC2310,SC2311 # The pipeline status is propagated explicitly.
-changes_only_lint_tools() {
-	local base="$1" head="$2" path="$3" before after
-	before=$(without_lint_tools "${base}" "${path}") || return
-	after=$(without_lint_tools "${head}" "${path}") || return
+changes_are_irrelevant() {
+	local base="$1" head="$2" path="$3" filter before after
+	case "${path}" in
+	mise.toml | mise.lock) filter=without_lint_tools ;;
+	.github/workflows/actions.lock) filter=ci_actions ;;
+	*) return 1 ;;
+	esac
+	before=$("${filter}" "${base}" "${path}") || return
+	after=$("${filter}" "${head}" "${path}") || return
 	[[ ${before} == "${after}" ]]
 }
 
@@ -146,11 +178,9 @@ main() {
 		return
 	fi
 	while IFS= read -r -d '' path; do
-		if [[ ${path} == mise.toml || ${path} == mise.lock ]]; then
-			# shellcheck disable=SC2310 # A failed comparison keeps the path.
-			if changes_only_lint_tools "${base}" "${HEAD_SHA}" "${path}"; then
-				continue
-			fi
+		# shellcheck disable=SC2310 # A failed comparison keeps the path.
+		if changes_are_irrelevant "${base}" "${HEAD_SHA}" "${path}"; then
+			continue
 		fi
 		set -- "$@" "${path}"
 	done <"${changes}"

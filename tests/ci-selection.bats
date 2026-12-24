@@ -37,6 +37,8 @@ assert_selection() {
 	assert_selection true true false false unix/ssh/ca.pub
 	assert_selection true false false false unix/systemd/wsl-cloudflare-ip.service
 	assert_selection true false false false mise.linux.toml mise/linux-services.toml
+	# The personal profile includes this fallback on macOS as well.
+	assert_selection true true false false mise/linux-files.toml
 }
 
 @test "macOS configuration selects only the macOS installer" {
@@ -67,6 +69,13 @@ assert_selection() {
 	assert_selection true true true true mise-tasks/verify/installation
 }
 
+@test "bootstrap configuration selects every expensive check" {
+	local path
+	for path in .config/mise/conf.d/bootstrap.toml .miserc.toml mise.personal.toml package.json compose.ci.yml; do
+		assert_selection true true true true "${path}"
+	done
+}
+
 @test "inputs of the jobs that always run skip expensive checks" {
 	assert_selection false false false false hk.pkl worker/hk.pkl tombi.toml .oxfmtrc.json .oxlintrc.json
 	assert_selection false false false false .github/renovate.json5 .github/arbitre.yaml tests/mise-lock.bats
@@ -79,7 +88,7 @@ assert_selection() {
 }
 
 @test "other workflows skip expensive checks" {
-	assert_selection false false false false .github/workflows/codeql.yml .github/workflows/actions.lock
+	assert_selection false false false false .github/workflows/codeql.yml .github/workflows/mise-audit.yml
 }
 
 @test "unknown paths select every expensive check" {
@@ -152,6 +161,8 @@ setup_diverged_repository() {
 setup_tools_repository() {
 	setup_changed_repository
 	cp "${root}/mise.toml" "${root}/mise.lock" .
+	mkdir -p .github/workflows
+	cp "${root}/.github/workflows/actions.lock" .github/workflows/
 	git add .
 	git commit --quiet -m tools
 }
@@ -226,6 +237,48 @@ select_last_commit() {
 		select_last_commit
 		[[ ${output} == $'linux=true\nmacos=true\nworker=true\nwindows=true' ]]
 	done
+}
+
+@test "options of a lint tool in its own table select every expensive check" {
+	setup_tools_repository
+	printf '\n[tools.hk]\nversion = "2.18.0"\n' >>mise.toml
+	git commit --quiet --all -m table
+	printf 'os = ["linux"]\n' >>mise.toml
+	git commit --quiet --all -m option
+	select_last_commit
+	[[ ${output} == $'linux=true\nmacos=true\nworker=true\nwindows=true' ]]
+}
+
+@test "a comparison that fails for both revisions selects every expensive check" {
+	setup_tools_repository
+	bump_tool tombi
+	git commit --quiet --all -m bump
+	mkdir "${BATS_TEST_TMPDIR}/bin"
+	printf '#!/bin/sh\nexit 1\n' >"${BATS_TEST_TMPDIR}/bin/awk"
+	chmod +x "${BATS_TEST_TMPDIR}/bin/awk"
+	PATH="${BATS_TEST_TMPDIR}/bin:${PATH}" select_last_commit
+	[[ ${output} == $'linux=true\nmacos=true\nworker=true\nwindows=true' ]]
+}
+
+# Replace the locked commit of one action, as relocking a moved tag does.
+relock_action() {
+	awk -v action="$1" '
+		/^    [^ ]/ { current = index($0, "\047" action "@") }
+		current && /commit:/ { sub(/sha1-[0-9a-f]+/, "sha1-0000"); found = 1 }
+		{ print }
+		END { exit !found }
+	' .github/workflows/actions.lock >actions.lock.new
+	mv actions.lock.new .github/workflows/actions.lock
+	git commit --quiet --all -m "relock $1"
+	select_last_commit
+}
+
+@test "relocking an action selects expensive checks only when ci.yml uses it" {
+	setup_tools_repository
+	relock_action github/codeql-action
+	[[ ${output} == $'linux=false\nmacos=false\nworker=false\nwindows=false' ]]
+	relock_action actions/checkout
+	[[ ${output} == $'linux=true\nmacos=true\nworker=true\nwindows=true' ]]
 }
 
 @test "a deleted mise.lock selects every expensive check" {

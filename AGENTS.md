@@ -103,7 +103,9 @@ other workflows and version updates of tools that only linters run select none
 of them, and Worker changes skip macOS, which has the fewest runners. A path or
 a `mise.toml` change it does not recognize selects everything. Pushes to `main`,
 the weekly **Upstream Health** run and manual full runs always run everything,
-so `main` still checks that the installers can install every updated tool. When
+so `main` still checks that the installers can install every updated tool. The
+Lint job runs `mise lock --check`, which fails when `mise.lock` lacks a platform
+of any root tool. When
 an installer, the Worker or their tests start to use a tool, remove it from
 `lint_tools` there.
 
