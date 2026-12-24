@@ -181,7 +181,9 @@ $statements = @($tree.EndBlock.Statements | Where-Object {
         $_ -isnot [System.Management.Automation.Language.AssignmentStatementAst]
     } | ForEach-Object { ($_.Extent.Text -split '\s+')[0] })
 Assert-Argument -Actual $statements -Expected @('Set-StrictMode', 'Invoke-Installer')
+$call = $tree.EndBlock.Statements[-1].Extent.Text
 foreach ($name in @('scriptOrigin', 'gitRef')) {
+    if ($call -notmatch "-$name \`$$name\b") { throw "The installer call does not pass $name." }
     $assignments = [regex]::Matches($tree.Extent.Text, "(?i)$name\s*=\s*[`"']{2}")
     if ($assignments.Count -ne 1) { throw "Expected one empty assignment of $name." }
 }
@@ -254,6 +256,10 @@ $parameters = @{
 $calls.Clear()
 $null = Invoke-Installer @parameters
 Assert-Argument -Actual @($calls | ForEach-Object { $_[0] }) -Expected $steps
+Assert-Argument -Actual $calls[0] -Expected @('Test-MinimumWindowsVersion', '-MinimumBuild', '26100', '-RequiredDisplayVersionString', '24H2')
+Assert-Argument -Actual $calls[5] -Expected @(
+    'Invoke-WSLCommand', '-Command', 'eval $(~/.local/bin/mise env --shell bash); wslpath -w $(ghr path owner/repo)'
+)
 Assert-Argument -Actual $calls[1] -Expected @('Invoke-ElevatedScript', '-ScriptOrigin', $origin, '-GitRef', 'fix/a-b')
 Assert-Argument -Actual $calls[3] -Expected @('Install-WslDistribution', '-Distribution', 'Fixture Distro', '-Username', 'fixture-user')
 Assert-Argument -Actual $calls[4] -Expected @('Invoke-WslSetupScript', '-ScriptOrigin', $origin, '-GitRef', 'fix/a-b')
@@ -274,3 +280,6 @@ for ($index = 0; $index -lt $steps.Count; $index++) {
 }
 
 Write-Output 'Windows command construction checks passed.'
+
+# The expected child process failure above must not become the Actions step exit code.
+exit 0
