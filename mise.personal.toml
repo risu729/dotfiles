@@ -3,10 +3,6 @@
 # base config (`mise.toml` and `.config/mise/conf.d/`) holds what is safe on any
 # machine and this file adds the rest.
 
-# System services are unavailable on non-systemd Linux and other platforms.
-# Local includes keep all relative sources owned by this root config.
-include = ["{% if os() == 'linux' and '/run/systemd/system' is dir %}./mise/linux-services.toml{% else %}./mise/linux-files.toml{% endif %}"]
-
 [bootstrap.linux.systemd.units.cloudflared]
 description = "Cloudflare Tunnel client"
 after = ["network-online.target"]
@@ -53,17 +49,3 @@ components = "main"
 architectures = "amd64"
 key = "https://dl.google.com/linux/linux_signing_key.pub"
 fingerprint = "EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796"
-
-# Keep source-bearing declarations at the repository root. These files must
-# exist before the post-packages hook validates sshd and activates the units.
-[bootstrap.directories."/etc/ssh/sshd_config.d"]
-phase = "pre-packages"
-owner = "root"
-group = "root"
-os = "linux"
-
-[bootstrap.directories."/etc/systemd/system"]
-phase = "pre-packages"
-owner = "root"
-group = "root"
-os = "linux"

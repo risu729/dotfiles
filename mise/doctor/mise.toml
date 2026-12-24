@@ -22,12 +22,12 @@ timeout = "30s"
 hint = "Set TEST_PROFILE=bare or personal; run bash -x mise/doctor/check.sh profile to inspect profile state, personal links, biwa and glab."
 
 [doctor.checks.linux-state]
-description = "Linux links and profile-specific services are installed"
+description = "Linux links are installed"
 run = "bash check.sh linux"
 shell = "bash -c"
 os = "linux"
 timeout = "10s"
-hint = "Run bash -x mise/doctor/check.sh linux to locate the missing link, system file or personal service config."
+hint = "Run bash -x mise/doctor/check.sh linux to locate the missing link."
 
 [doctor.checks.linux-shell]
 depends = ["shared", "linux-state"]

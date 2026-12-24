@@ -6,8 +6,7 @@
 - Bootstrap hooks and declarations live in `.config/mise/conf.d/`; keep
   repository tools, tasks, and relative dotfile sources in root configs
   to preserve their lockfile ownership and path resolution. Platform and
-  personal overlays remain in `mise.<env>.toml`; some Linux-only declarations
-  live in the conditional `mise/linux-*.toml` includes of `mise.personal.toml`.
+  personal overlays remain in `mise.<env>.toml`.
 - Root mise configuration bootstraps the machine and provides repository tools;
   `unix/home/.config/mise/` becomes the user's global mise configuration. Put
   tool changes in the configuration that owns them.
