@@ -520,8 +520,7 @@ jobs:
       - name: Build and deploy Preview
         id: preview
         if: ${{ steps.current.outputs.run == 'true' }}
-        # cf previews deploy builds with Preview context, which drops production
-        # domains.
+        # cf previews deploy builds with Preview context.
         uses: risu729/wrangler-deploy-action@v4.2.0
         with:
           mode: worker-preview
@@ -621,8 +620,8 @@ jobs:
           working-directory: worker
           worker: dotfiles-worker
           build-mode: production
-          # Reconcile the configured domain after verifying the deployed
-          # version.
+          # Reconcile the workers.dev and Preview URL settings after verifying
+          # the deployed version.
           deploy-triggers: 'true'
           cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
