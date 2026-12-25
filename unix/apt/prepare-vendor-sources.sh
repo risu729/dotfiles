@@ -13,8 +13,7 @@ sudo rm -f -- "${etc_root}/apt/sources.list.d/docker.list"
 if [[ ${profile} != personal ]]; then
 	exit 0
 fi
-sudo rm -f -- "${etc_root}/apt/sources.list.d/cloudflared.list" \
-	"${etc_root}/apt/sources.list.d/google-chrome.sources" \
+sudo rm -f -- "${etc_root}/apt/sources.list.d/google-chrome.sources" \
 	"${etc_root}/apt/sources.list.d/google-chrome.list"
 
 # Chrome's postinst recreates its source when this flag is true, its old

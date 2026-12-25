@@ -227,14 +227,13 @@ url = "https://gitlab.com/gitlab-org/cli/-/releases/v1.140.0/downloads/glab_1.14
 url_api = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/1%2E140%2E0/glab_1%2E140%2E0_darwin_arm64%2Etar%2Egz"
 
 [[tools."npm:resend-cli"]]
-version = "2.33.0"
-aube = { path = "locks/mise.personal/npm-resend-cli/2.33.0~4adf1931", digest = "sha256:74731b5b263f0788882053ec74ecf77878a499ce90e05c7be29c5328d7a5d324" }
+version = "2.36.0"
+aube = { path = "locks/mise.personal/npm-resend-cli/2.36.0~67c33a45", digest = "sha256:3d02cc4e10aa98631f68aa4b2cf70606464a09a463f1137e329e59bc4d3f4a6a" }
 backend = "npm:resend-cli"
 specifiers = ["latest"]
 
 [tools."npm:resend-cli".options]
 allow_builds = '["esbuild"]'
-trust_policy_excludes = '["resend@>=6.18.1"]'
 
 [tools."npm:resend-cli".provenance]
 repository = "github.com/resend/resend-cli"

@@ -10,6 +10,15 @@ assert_absent() {
 	test ! -e "$1" && test ! -L "$1"
 }
 
+assert_hotkey() {
+	local shortcuts parameters enabled
+	shortcuts=$(defaults export com.apple.symbolichotkeys -)
+	parameters=$(plutil -extract "AppleSymbolicHotKeys.$1.value.parameters" json -o - - <<<"${shortcuts}")
+	test "${parameters}" = "[32,49,$2]"
+	enabled=$(plutil -extract "AppleSymbolicHotKeys.$1.enabled" raw -o - - <<<"${shortcuts}")
+	test "${enabled}" = true
+}
+
 assert_profile() {
 	# Machine-owned TOML keeps its formatting and comments when a merge is unchanged.
 	bun -e '
@@ -61,14 +70,12 @@ linux)
 	assert_link "${HOME}/.bashrc"
 	assert_link "${HOME}/.config/mimeapps.list"
 	assert_link "${HOME}/.local/bin/wsl-open"
-	if [[ ${TEST_PROFILE} == personal ]]; then
-		test -f /etc/ssh/sshd_config.d/10-cloudflare-access.conf
-	else
-		assert_absent /etc/ssh/sshd_config.d/10-cloudflare-access.conf
-	fi
 	;;
 macos)
 	mise bootstrap macos defaults status --missing
+	assert_hotkey 60 262144  # input source: Control-Space
+	assert_hotkey 64 1048576 # Spotlight: Command-Space
+	assert_hotkey 65 1572864 # Finder search: Command-Option-Space
 	test -d "${HOME}/Pictures/Screenshots"
 	grep --quiet '^source .*/\.config/zsh/zshrc"$' "${HOME}/.zshrc"
 	assert_link "${HOME}/.config/zsh/zshrc"

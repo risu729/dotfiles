@@ -2,13 +2,57 @@
 #MISE description="Select expensive CI jobs from the changed paths, or run the full suite."
 set -euo pipefail
 
+# Root tools that only linters and other development checks run. The installers
+# install them too, but do not use them. Pushes to main still run everything.
+lint_tools=(
+	aqua:owenlamont/ryl
+	aqua:oxc-project/oxc/oxfmt
+	arbitre
+	betterleaks
+	gh-actions-lock
+	hadolint
+	hk
+	npm:renovate
+	npm:typescript
+	oxlint
+	pkl
+	powershell
+	rumdl
+	shellcheck
+	shfmt
+	tombi
+)
+
 select_checks() {
-	local installers=false worker=false windows=false path
+	local linux=false macos=false worker=false windows=false path
 	for path in "$@"; do
 		case "${path}" in
-		unix/home/* | unix/codex/* | unix/ssh/* | unix/systemd/* | wsl/*) installers=true ;;
-		unix/* | worker/*)
-			installers=true
+		# Inputs of jobs that always run (Lint, Bats) or of other workflows.
+		hk.pkl | worker/hk.pkl | tombi.toml | .oxfmtrc.json | .oxlintrc.json) ;;
+		.github/renovate.json5 | .github/arbitre.yaml | github/rulesets.json) ;;
+		.mise/locks/npm-renovate/* | .mise/locks/npm-typescript/*) ;;
+		# main drops an actions.lock whose changes do not concern ci.yml.
+		.github/workflows/ci.yml | .github/workflows/actions.lock)
+			linux=true
+			macos=true
+			worker=true
+			windows=true
+			;;
+		.github/workflows/*) ;;
+		unix/apt/* | mise.linux.toml) linux=true ;;
+		macos/* | mise.macos.toml | tests/ghr-shell.bats | tests/setup-git.bats) macos=true ;;
+		unix/home/* | unix/codex/* | wsl/*)
+			linux=true
+			macos=true
+			;;
+		unix/*)
+			linux=true
+			macos=true
+			worker=true
+			;;
+		# The Linux test downloads its installer from the Worker; macOS does not.
+		worker/*)
+			linux=true
 			worker=true
 			;;
 		win/*)
@@ -16,15 +60,96 @@ select_checks() {
 			windows=true
 			;;
 		tests/windows-*.ps1 | tests/fixtures/winget.cs) windows=true ;;
-		docs/* | *.md) ;;
+		docs/* | *.md | LICENSE) ;;
+		tests/*.bats | tests/*.test.ts) ;;
 		*)
-			installers=true
+			linux=true
+			macos=true
 			worker=true
 			windows=true
 			;;
 		esac
 	done
-	printf 'installers=%s\nworker=%s\nwindows=%s\n' "${installers}" "${worker}" "${windows}"
+	printf 'linux=%s\nmacos=%s\nworker=%s\nwindows=%s\n' \
+		"${linux}" "${macos}" "${worker}" "${windows}"
+}
+
+# Print mise.toml without the versions of the lint tools, or mise.lock without
+# their tables.
+without_lint_tools() {
+	local revision="$1" path="$2"
+	git show "${revision}:${path}" | awk -v tools="${lint_tools[*]}" -v path="${path}" '
+		BEGIN {
+			count = split(tools, names, " ")
+			for (i = 1; i <= count; i++) lint[names[i]] = 1
+		}
+		/^\[/ {
+			in_tools = ($0 == "[tools]")
+			skip = 0
+			name = $0
+			if (path == "mise.lock" && sub(/^\[+tools\./, "", name)) {
+				if (name ~ /^"/) {
+					name = substr(name, 2)
+					sub(/".*/, "", name)
+				} else sub(/[].].*/, "", name)
+				skip = (name in lint)
+			}
+		}
+		skip { next }
+		in_tools && / = / {
+			name = $0
+			sub(/ = .*/, "", name)
+			gsub(/"/, "", name)
+			if (name in lint) {
+				value = substr($0, index($0, " = "))
+				sub(/"v?[0-9][^"]*"/, "\"\"", value)
+				print name value
+				next
+			}
+		}
+		{ print }
+	'
+}
+
+# Print the locked actions that ci.yml uses. Fails when it finds none, or when
+# one of them uses other actions, which ci.yml's own list leaves out.
+ci_actions() {
+	local revision="$1" path="$2"
+	git show "${revision}:${path}" | awk '
+		/^[^ ]/ { section = $1; keep = 1 }
+		/^    [^ ]/ {
+			name = $0
+			gsub(/^ +\047|\047:.*$/, "", name)
+			if (section == "workflows:") keep = (name == ".github/workflows/ci.yml")
+			if (section == "dependencies:") {
+				keep = (name in used)
+				if (keep) found = 1
+			}
+		}
+		section == "workflows:" && keep && /^        - / {
+			name = $0
+			gsub(/^ +- \047|\047$/, "", name)
+			used[name] = 1
+		}
+		section == "dependencies:" && keep && /^        uses:/ { nested = 1 }
+		keep { print }
+		END { exit !found || nested }
+	'
+}
+
+# Succeeds when a file changed only in parts that no expensive job uses. Any
+# other difference, such as a tool option or min_version, returns false.
+# shellcheck disable=SC2310,SC2311 # The pipeline status is propagated explicitly.
+changes_are_irrelevant() {
+	local base="$1" head="$2" path="$3" filter before after
+	case "${path}" in
+	mise.toml | mise.lock) filter=without_lint_tools ;;
+	.github/workflows/actions.lock) filter=ci_actions ;;
+	*) return 1 ;;
+	esac
+	before=$("${filter}" "${base}" "${path}") || return
+	after=$("${filter}" "${head}" "${path}") || return
+	[[ ${before} == "${after}" ]]
 }
 
 main() {
@@ -54,6 +179,10 @@ main() {
 		return
 	fi
 	while IFS= read -r -d '' path; do
+		# shellcheck disable=SC2310 # A failed comparison keeps the path.
+		if changes_are_irrelevant "${base}" "${HEAD_SHA}" "${path}"; then
+			continue
+		fi
 		set -- "$@" "${path}"
 	done <"${changes}"
 	rm -f "${changes}"

@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo_name="risu729/dotfiles"
 # Keep the installer on the version validated by CI; Renovate updates the pin.
-mise_version="2026.12.15"
+mise_version="2026.12.16"
 # might be edited by the worker to checkout a specific ref
 git_ref=""
 # Direct invocations can select the same revision as the Worker ref parameter.
@@ -186,7 +186,12 @@ main() {
 	# https://github.com/jdx/mise/pull/11938#issuecomment-5293784273
 	export CARGO_HOME="${CARGO_HOME:-${HOME}/.cargo}"
 	export RUSTUP_HOME="${RUSTUP_HOME:-${HOME}/.rustup}"
-	mise --cd "${dotfiles_dir}" bootstrap --yes --update --force-dotfiles --locked --skip-dirty
+	# Private repositories cannot be cloned before the GitHub sign-in at the end.
+	# Without this, git waits for a username on the terminal and the installer
+	# stops there. They are optional, so mise warns and continues. README.md
+	# describes how to clone them after the sign-in.
+	GIT_TERMINAL_PROMPT=0 \
+		mise --cd "${dotfiles_dir}" bootstrap --yes --update --force-dotfiles --locked --skip-dirty
 	# Tool installation and post-tools hooks can leave stale shims behind.
 	# Refresh them before a fresh shell runs the read-only installation checks.
 	mise --cd "${dotfiles_dir}" reshim || return

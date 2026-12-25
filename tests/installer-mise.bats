@@ -103,3 +103,14 @@ INSTALLER
 	install_mise
 	[[ ! -e ${INSTALLER_LOG} ]]
 }
+
+@test "bootstrap never waits for Git credentials on the terminal" {
+	unset GIT_TERMINAL_PROMPT
+	install_mise() { :; }
+	clone_or_update_dotfiles_repo() { echo "${BATS_TEST_TMPDIR}"; }
+	trust_configs() { :; }
+	mise() { echo "$3 ${GIT_TERMINAL_PROMPT-unset}" >>"${INSTALLER_LOG}"; }
+	main
+	run cat "${INSTALLER_LOG}"
+	[[ ${lines[0]} == 'bootstrap 0' ]]
+}

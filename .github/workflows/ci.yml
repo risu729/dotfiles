@@ -42,7 +42,8 @@ jobs:
     permissions:
       contents: read  # for checkout
     outputs:
-      installers: ${{ steps.select.outputs.installers }}
+      linux: ${{ steps.select.outputs.linux }}
+      macos: ${{ steps.select.outputs.macos }}
       worker: ${{ steps.select.outputs.worker }}
       windows: ${{ steps.select.outputs.windows }}
     steps:
@@ -84,6 +85,11 @@ jobs:
         run: mise run check --lint
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # PRs that only update lint tools skip the installers, so check that every
+      # platform is locked. This runs offline.
+      - name: Check repository lockfile
+        if: ${{ !cancelled() }}
+        run: mise lock --check
       # Runs with the pinned mise, and also when the lint failed.
       - name: Check global lockfiles
         if: ${{ !cancelled() }}
@@ -153,13 +159,18 @@ jobs:
       - name: Install native mise without Unix repository tools
         uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.12.15
+          version: 2026.12.16
           install: false
           cache: false
           env: false
           add_shims_to_path: false
         env:
           MISE_NO_CONFIG: 1
+      - name: Test installer functions with fixtures
+        run: ./tests/windows-commands.ps1
+      - name: Test installer functions with fixtures in PowerShell 7
+        shell: pwsh
+        run: ./tests/windows-commands.ps1
       - name: Test policy with native mise and fixture WinGet
         run: ./tests/windows-packages.ps1
       - name: Test fixture policy in PowerShell 7
@@ -177,9 +188,39 @@ jobs:
       - name: Test real WinGet with Microsoft.Edit (PowerShell 7)
         shell: pwsh
         run: ./tests/windows-winget-smoke.ps1
+  test-windows-wsl:
+    needs: changes
+    # Informational for the merge and the deployment: it depends on WSL
+    # prereleases and takes long, so main skips it and the weekly run covers it.
+    if: >-
+      ${{ needs.changes.outputs.windows == 'true' && github.event_name != 'push'
+      }}
+    name: Windows installer (WSL)
+    runs-on: windows-2025
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run installer twice with real WSL
+        run: ./tests/windows-wsl.ps1 -GitRef $env:REVISION
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # use head sha for pull requests because github.sha is set to the
+          # merge commit
+          REVISION: >-
+            ${{ case(github.event_name == 'pull_request',
+            github.event.pull_request.head.sha,
+            github.sha) }}
   test-linux:
     needs: changes
-    if: ${{ needs.changes.outputs.installers == 'true' }}
+    if: ${{ needs.changes.outputs.linux == 'true' }}
     name: Linux installer (${{ matrix.profile }})
     strategy:
       fail-fast: false
@@ -282,14 +323,9 @@ jobs:
             github.sha) }}
   test-macos:
     needs: changes
-    if: ${{ needs.changes.outputs.installers == 'true' }}
-    name: macOS installer (${{ matrix.profile }})
-    strategy:
-      fail-fast: false
-      matrix:
-        profile:
-          - bare
-          - personal
+    if: ${{ needs.changes.outputs.macos == 'true' }}
+    # The Mac uses only the shared profile; see the macOS section of README.md.
+    name: macOS installer (bare)
     runs-on: macos-26
     timeout-minutes: 60
     permissions:
@@ -303,7 +339,7 @@ jobs:
         # The first installer pass must bootstrap mise on the fresh runner.
         run: bash mise-tasks/test/installer-macos
         env:
-          TEST_PROFILE: ${{ matrix.profile }}
+          TEST_PROFILE: bare
           GITHUB_TOKEN: ${{ github.token }}
           __CI: true
           GIT_COMMIT_SHA: >-
@@ -311,16 +347,16 @@ jobs:
             github.event.pull_request.head.sha,
             github.sha) }}
           MISE_LOG_LEVEL: ${{ case(runner.debug == '1', 'debug', 'info') }}
-      - name: Check Bash and Zsh navigation
-        if: ${{ matrix.profile == 'bare' }}
+      - name: Check shell navigation and GitHub login
         env:
-          MISE_ENABLE_TOOLS: bats
+          MISE_ENABLE_TOOLS: bats,bun
         run: |-
           command -v zsh >/dev/null
           # Bootstrap already installed the root's pinned Bats in this trusted
           # checkout.
           cd "${HOME}/.ghr/github.com/risu729/dotfiles"
-          "${HOME}/.local/bin/mise" exec --no-deps -- bats tests/ghr-shell.bats
+          "${HOME}/.local/bin/mise" exec --no-deps -- \
+            bats tests/ghr-shell.bats tests/setup-git.bats
   test-worker:
     needs: changes
     name: Worker (Vitest)
@@ -609,9 +645,9 @@ jobs:
       - test-linux
     if: >-
       ${{ !cancelled() && !(
-      (needs.changes.outputs.installers == 'true' && needs.test-linux.result ==
+      (needs.changes.outputs.linux == 'true' && needs.test-linux.result ==
       'success') ||
-      (needs.changes.outputs.installers == 'false' && needs.test-linux.result ==
+      (needs.changes.outputs.linux == 'false' && needs.test-linux.result ==
       'skipped')) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
@@ -625,9 +661,9 @@ jobs:
       - test-macos
     if: >-
       ${{ !cancelled() && !(
-      (needs.changes.outputs.installers == 'true' && needs.test-macos.result ==
+      (needs.changes.outputs.macos == 'true' && needs.test-macos.result ==
       'success') ||
-      (needs.changes.outputs.installers == 'false' && needs.test-macos.result ==
+      (needs.changes.outputs.macos == 'false' && needs.test-macos.result ==
       'skipped')) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
@@ -657,6 +693,7 @@ jobs:
       - mise-backends
       - test-bats
       - test-windows-packages
+      - test-windows-wsl
       - test-linux
       - test-macos
       - test-worker-container

@@ -6,8 +6,7 @@
 - Bootstrap hooks and declarations live in `.config/mise/conf.d/`; keep
   repository tools, tasks, and relative dotfile sources in root configs
   to preserve their lockfile ownership and path resolution. Platform and
-  personal overlays remain in `mise.<env>.toml`; some Linux-only declarations
-  live in the conditional `mise/linux-*.toml` includes of `mise.personal.toml`.
+  personal overlays remain in `mise.<env>.toml`.
 - Root mise configuration bootstraps the machine and provides repository tools;
   `unix/home/.config/mise/` becomes the user's global mise configuration. Put
   tool changes in the configuration that owns them.
@@ -97,6 +96,22 @@ individual test commands always execute, even after a successful run with
 unchanged inputs. Installer tasks and watchers are deliberately outside the tag;
 CI retains its full validations and separate installer-job selection.
 
+[CI Behavior](docs/ci.md) lists the jobs, tested revisions and required results
+for each event. Update it when you change `ci.yml`.
+
+On a PR, [`mise-tasks/ci/select`](mise-tasks/ci/select) limits the installer,
+Worker and Windows jobs to what the diff can affect. Linting configuration, the
+other workflows and version updates of tools that only linters run select none
+of them, and Worker changes skip macOS, which has the fewest runners. A path or
+a `mise.toml` change it does not recognize selects everything. Pushes to `main`,
+the weekly **Upstream Health** run and manual full runs always run everything,
+so `main` still checks that the installers can install every updated tool. Only
+the `Windows installer (WSL)` job skips pushes to `main`. The
+Lint job runs `mise lock --check`, which fails when `mise.lock` lacks a platform
+of any root tool. When
+an installer, the Worker or their tests start to use a tool, remove it from
+`lint_tools` there.
+
 To compare with a fetched baseline without changing your checkout, use
 `mise run --at origin/main test`. Mise runs that revision's own configuration in
 a temporary detached worktree, then removes it. Use the explicit `test` task
@@ -123,6 +138,19 @@ profiles, so two bootstraps cannot modify the same home or services at once. CI
 calls the script directly on its disposable runner before mise has been
 installed. Both require `GIT_COMMIT_SHA` (default: `HEAD`) to be available on
 GitHub.
+
+`tests/windows-wsl.ps1` runs the Windows installer twice with a real WSL
+distribution, including systemd. It refuses to run outside GitHub Actions,
+because it changes the machine: to reproduce a failure, push the commit and run
+the CI workflow manually on that branch. The job is not a required check, since
+it also depends on WSL prereleases. It cannot cover these parts, so check them
+by hand on a disposable Windows 11 machine when they change:
+
+- enabling the Windows features and restarting (WSL is already set up on the
+  runner), and starting without administrator rights
+- installing the applications of `win/mise.toml` (Logi Options+ fails on Windows
+  Server; `tests/windows-winget-smoke.ps1` installs only Microsoft Edit)
+- signing in to GitHub (`unix/setup-git.ts`)
 
 To inspect an existing installation without reinstalling, use
 `TEST_PROFILE=personal mise run verify:installation` (or `bare`). This includes
@@ -189,8 +217,7 @@ shell, tools, or the `bootstrap` task. Use
 
 These are native mise inspection commands; do not run them through a task that
 prepares dependencies first. Inspecting trusted templates can evaluate their
-`exec()` expressions. Keep secret prompting opt-in; ordinary inspection should
-not provision the Cloudflare Tunnel token.
+`exec()` expressions.
 
 ## Worker Maintenance
 
@@ -268,9 +295,9 @@ still trail the pins for up to about an hour; the next Renovate run aligns them.
 
 Use English for everything published to GitHub: repository files, code comments,
 commit messages, branch names, and the titles, descriptions and comments of pull
-requests and issues. Do not translate existing content only to change its
-language. Preserve intentional localizations, locale-specific fixtures, quoted
-source text, and data whose exact wording is required for correctness.
+requests and issues. Preserve intentional localizations, locale-specific
+fixtures, quoted source text, and data whose exact wording is required for
+correctness.
 
 ## Generated Lockfiles
 
@@ -398,7 +425,7 @@ version when there is no tag), in the PR or document that depends on it.
 
 Every mise configuration here that installs a tool with the npm backend, as
 `npm:<package>` or through a registry shorthand that `mise.lock` resolves to
-`backend = "npm:..."` (such as `oxfmt`), also configures `node`. mise can
+`backend = "npm:..."`, also configures `node`. mise can
 install these packages without node (with its embedded aube by default) and
 uses node only when the configuration already has it
 ([`get_dependencies`][mise-npm-deps]). The installed command still runs the
@@ -416,10 +443,10 @@ released version, and Renovate updates the pin.
 - [renovate-config](https://github.com/risu729/renovate-config) provides the
   Renovate preset. Consumers extend it in `.github/renovate.json5`, for example
   `extends: ["github>risu729/renovate-config#3.23.2"]`.
-- [hk-config](https://github.com/risu729/hk-config) provides hk `presets.pkl`
-  and `helpers.pkl`. Consumers amend and import them in `hk.pkl` by tagged URL,
-  for example
-  `https://raw.githubusercontent.com/risu729/hk-config/v3.1.0/presets.pkl`.
+- [repo-checks](https://github.com/risu729/repo-checks) provides hk
+  `presets.pkl` and `helpers.pkl`. Consumers amend and import them in `hk.pkl`
+  by tagged URL, for example
+  `https://raw.githubusercontent.com/risu729/repo-checks/v3.1.0/presets.pkl`.
 - [tsconfigs](https://github.com/risu729/tsconfigs) provides the npm package
   `@risu729/tsconfigs`. Consumers pin it in `package.json`, for example
   `"@risu729/tsconfigs": "3.0.1"`, and extend it from `tsconfig.json`.
@@ -437,9 +464,9 @@ released version, and Renovate updates the pin.
 configurations and call wrangler-deploy-action.
 [railnet](https://github.com/risu729/railnet) consumes the shared configurations
 and calls wrangler-deploy-action. wrangler-deploy-action uses renovate-config
-and hk-config. The shared configuration repositories also consume each other:
-renovate-config uses hk-config and tsconfigs, tsconfigs uses renovate-config and
-hk-config, and hk-config uses renovate-config.
+and repo-checks. The shared configuration repositories also consume each other:
+renovate-config uses repo-checks and tsconfigs, tsconfigs uses renovate-config
+and repo-checks, and repo-checks uses renovate-config.
 
 The shared configuration repositories and wrangler-deploy-action also have
 other consumers. Before changing one, follow its AGENTS.md.

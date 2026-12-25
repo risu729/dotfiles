@@ -9,8 +9,10 @@ command_line_tools = true
 # macOS preferences. They are inert on Linux and can be applied alone with
 # `mise bootstrap macos defaults apply`.
 [bootstrap.settings.macos.defaults.NSGlobalDomain]
-# Disable natural scrolling.
-"com.apple.swipescrolldirection" = false
+# Natural scrolling, so that the trackpad moves content like a Windows touchpad.
+# macOS shares this setting with the mouse; Logi Options+ reverses the mouse
+# (see README.md). Keep the default value: it replaces an earlier `false`.
+"com.apple.swipescrolldirection" = true
 # Mouse tracking speed.
 "com.apple.mouse.scaling" = 2.5
 # Mouse scroll speed.
@@ -75,6 +77,17 @@ press_and_hold = false
 automatic_capitalization = false
 automatic_spelling_correction = false
 
+[bootstrap.settings.macos.trackpad]
+# A one-finger tap clicks and a two-finger tap right-clicks, as on Windows.
+tap_to_click = true
+
+# System Settings writes this together with the trackpad's own keys.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.tapBehavior"
+host = "current"
+value = 1
+
 [bootstrap.packages]
 "apt:bubblewrap" = "latest"
 "apt:build-essential" = "latest"
@@ -96,7 +109,6 @@ automatic_spelling_correction = false
 "apt:libicu-dev" = "latest"
 "apt:libssl-dev" = "latest"
 "apt:llvm" = "latest"
-"apt:openssh-server" = "latest"
 "apt:parallel" = "latest"
 "apt:pkg-config" = "latest"
 "apt:strace" = "latest"

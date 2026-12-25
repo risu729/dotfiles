@@ -25,9 +25,10 @@ and uninstall OneDrive if present, then run in Windows Terminal:
 powershell -c "irm dot.risunosu.com/win | iex"
 ```
 
-This also sets up WSL2 with the personal profile. After installation, restore
-[PowerToys settings][powertoys-backup]
-from the backup in [`win/`](win/).
+This also sets up WSL2 with the personal profile. If WSL needs a restart, the
+installer asks before restarting and continues after you sign in again; approve
+the administrator prompt once more. Then follow the
+[sign-in and first-run steps](win/README.md#after-installing).
 
 [`mise.windows.toml`](mise.windows.toml) uses the existing mise dotfile merge
 to apply [`win/codex.toml`](win/codex.toml) on native Windows. With mise
@@ -50,8 +51,6 @@ Remove unnecessary pre-installed software and install these apps separately:
 - [Minecraft Launcher](https://aka.ms/minecraftClientGameCoreWindows)
 - [LINE](https://desktop.line-scdn.net/win/new/LineInst.exe)
 
-[powertoys-backup]: https://learn.microsoft.com/windows/powertoys/general#backup--restore
-
 ### WSL2
 
 For an existing or reset WSL2 environment, run in Bash:
@@ -63,6 +62,14 @@ bash -i <(curl -fsSL https://dot.risunosu.com/wsl)
 The WSL2 and macOS commands use process substitution (`<()`) so the script
 comes from a file descriptor while standard input stays available for
 interactive prompts. Piping into Bash would use standard input for the script.
+
+The first install skips the private repositories of the personal profile with a
+warning, because nobody is signed in to GitHub yet. After the sign-in, clone
+them from a new shell:
+
+```bash
+mise --cd ~/.ghr/github.com/risu729/dotfiles bootstrap repos apply
+```
 
 ### macOS
 
@@ -77,10 +84,36 @@ with `softwareupdate` after asking for your password; this can take several
 minutes. The installer sets up mise, desktop apps, system preferences, and
 shared dotfiles.
 Homebrew itself is not required. Log out and back in for keyboard, mouse, and
-scrolling preferences to take effect.
+trackpad preferences to take effect.
+
+The trackpad scrolls and taps like a Windows touchpad. macOS applies its scroll
+direction to the mouse too, so reverse the mouse once: connect the Logitech
+mouse, open **Point & Scroll** in Logi Options+, select the scroll wheel, and
+set its direction to **Standard**. Mice from other vendors keep the trackpad's
+direction.
+
+[Kanata](https://github.com/jtroo/kanata) remaps the built-in keyboard once you
+approve its driver and two privacy permissions. When run in a terminal, the
+installer opens the matching System Settings panes at the end and waits for you.
+To check or repeat this later:
+
+```bash
+~/.ghr/github.com/risu729/dotfiles/macos/check-kanata.sh --guide
+```
 
 macOS keeps zsh as the login shell. A managed block in `~/.zshrc` loads the
 shared configuration while preserving machine-local lines.
+
+My Mac uses only the shared configuration (2026-12-24), so CI does not test the
+personal profile on macOS. These parts of the Linux setup are deliberately left
+out there:
+
+- Commit signing and SSH keys: no key provider is set up, so the personal
+  profile's signing would fail there.
+- Containers: no runtime is installed, so containers must run elsewhere.
+
+The setup does not manage the default browser or which app opens a file or URL
+either; choose them in System Settings and Finder.
 
 ### Profiles
 
@@ -93,9 +126,9 @@ bash -i <(curl -fsSL "https://dot.risunosu.com/wsl?profile=personal")
 bash <(curl -fsSL "https://dot.risunosu.com/mac?profile=personal")
 ```
 
-The profile is saved in `~/.config/mise/miserc.toml` for later runs. To return
-to the shared profile, remove its `env` line and rerun the installer. Existing
-personal-profile links may remain.
+The profile is saved in `~/.config/mise/miserc.local.toml` for later runs. To
+return to the shared profile, remove its `env` line and rerun the installer.
+Existing personal-profile links may remain.
 
 ## Updating and Choosing a Revision
 
@@ -203,27 +236,6 @@ and merged keys in place; it stops applying that group on later runs.
 On macOS, machine-local Claude Code credentials can go in
 `/Library/Application Support/ClaudeCode/managed-settings.d/*.json`; the
 installer manages `~/.claude/settings.json`.
-
-For the personal WSL Cloudflare Tunnel, provision or rotate the remotely managed
-tunnel token from the repository root:
-
-```bash
-mise -E personal,cloudflare-tunnel dot apply --prompt-secrets --yes --force \
-  '~/.config/cloudflared/tunnel-token'
-systemctl --user restart cloudflared.service
-```
-
-mise prompts for the token without echoing it, or reads
-`CLOUDFLARE_TUNNEL_TOKEN` if supplied by a secret manager. Its secret template
-writes a regular file at `~/.config/cloudflared/tunnel-token` with permissions
-`0600`. `--force` allows replacing an existing manually provisioned token. A
-missing or empty input fails without replacing the file. Restart the service
-after a successful apply so it reads the new token.
-
-The `cloudflare-tunnel` profile is only for this explicit token operation; do
-not persist it in `miserc.toml` or use it for normal installation. Ordinary bare
-and personal bootstraps neither require a token nor change an existing one. The
-template is selected only on Linux with both profiles enabled.
 
 The personal profile includes `glab`. To authenticate with UNSW CSE GitLab:
 

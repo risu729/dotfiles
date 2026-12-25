@@ -1,7 +1,6 @@
 # ref: https://mise.jdx.dev/bootstrap.html
 
-# Hooks are Tera templates, so Linux-only steps are skipped on other platforms
-# and my own infrastructure is only set up with the personal profile.
+# Hooks are Tera templates, so Linux-only steps are skipped on other platforms.
 [bootstrap.hooks.pre-packages]
 description = "Remove Linux APT sources that duplicate mise-managed repositories"
 run = '''
@@ -15,21 +14,12 @@ bash "{{ config_root }}/unix/apt/prepare-vendor-sources.sh" bare
 '''
 
 [bootstrap.hooks.post-packages]
-description = "Grant Linux Docker access, enable user lingering and validate sshd"
+description = "Grant Linux Docker access"
 run = '''
 {% if os() == "linux" %}
 username=$(whoami)
 if ! groups "${username}" | grep --quiet --word-regexp docker; then
   sudo usermod --append --groups docker "${username}"
-fi
-
-{% endif %}
-{% if os() == "linux" and mise_env is defined and "personal" in mise_env %}
-username=$(whoami)
-if [ -d /run/systemd/system ]; then
-  sudo loginctl enable-linger "${username}"
-  # Managed files apply in pre-packages; validate them before native services.
-  sudo /usr/sbin/sshd -t
 fi
 {% endif %}
 '''
@@ -44,11 +34,12 @@ bash "{{ config_root }}/unix/codex/migrate-system-config.sh"
 '''
 
 [bootstrap.hooks.post-defaults]
-description = "Configure macOS brightness and keyboard remapping"
+description = "Configure macOS brightness, input shortcuts and keyboard remapping"
 run = '''
 {% if os() == "macos" %}
 /bin/sh "{{ config_root }}/macos/disable-auto-brightness.sh"
 /bin/bash "{{ config_root }}/macos/disable-battery-dimming.sh"
+/bin/bash "{{ config_root }}/macos/set-input-hotkeys.sh"
 /bin/bash "{{ config_root }}/macos/setup-kanata.sh"
 {% endif %}
 '''
@@ -73,7 +64,7 @@ done
 '''
 
 [bootstrap.hooks.final]
-description = "Configure Git interactively when a terminal is available"
+description = "Configure Git and approve Kanata interactively when a terminal is available"
 run = '''
 if [ -t 0 ] && [ -t 1 ]; then
   dotfiles_root=$(git rev-parse --show-toplevel)
@@ -81,4 +72,14 @@ if [ -t 0 ] && [ -t 1 ]; then
     echo "Git setup failed; run unix/setup-git.ts manually if needed." >&2
   fi
 fi
+{% if os() == "macos" %}
+kanata_guide=
+if [ -t 0 ] && [ -t 1 ]; then
+  kanata_guide=--guide
+fi
+# An unquoted empty value passes no argument. Missing approvals must not fail setup.
+if ! /bin/bash "{{ config_root }}/macos/check-kanata.sh" ${kanata_guide}; then
+  echo "Kanata is not ready, so the keyboard keeps its default layout." >&2
+fi
+{% endif %}
 '''
