@@ -22,7 +22,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'github/codeql-action@v4.39.7'
         - 'jdx/mise-action@v5.7.0'
-        - 'risu729/repo-checks@v12.1.0'
+        - 'risu729/repo-checks@v12.2.0'
 dependencies:
     'actions/cache@v6.1.0':
         ref: 'v6.1.0'
@@ -59,9 +59,9 @@ dependencies:
         commit: 'sha1-d547cc51bd6e8016ac50219eeb29a9eb385a2546'
         owner_id: 1324862
         repo_id: 681708168
-    'risu729/repo-checks@v12.1.0':
-        ref: 'v12.1.0'
-        commit: 'sha1-9da70932ebdede38645ef7a2834bf5cb1ab56f69'
+    'risu729/repo-checks@v12.2.0':
+        ref: 'v12.2.0'
+        commit: 'sha1-46082136ccdd7215e36fe915a136febdb1fc1516'
         owner_id: 79110363
         repo_id: 1278627399
     'risu729/wrangler-deploy-action@v4.2.0':
