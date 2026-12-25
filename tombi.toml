@@ -6,5 +6,5 @@ extends = ["https://raw.githubusercontent.com/risu729/repo-checks/v11.2.0/tombi.
 # Keep mise schema changes reviewable. Renovate updates these release pins.
 # Store the URLs as TOML values so its JSONata manager can read them.
 [[schemas]]
-path = "https://raw.githubusercontent.com/jdx/mise/v2026.12.14/schema/mise.json"
+path = "https://raw.githubusercontent.com/jdx/mise/v2026.12.16/schema/mise.json"
 include = ["mise*.toml", ".config/mise/conf.d/*.toml", "unix/home/.config/mise/config*.toml"]
