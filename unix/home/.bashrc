@@ -81,7 +81,8 @@ if ! shopt -oq posix && [[ -f /usr/share/bash-completion/bash_completion ]]; the
 	source /usr/share/bash-completion/bash_completion
 fi
 
-# kubectl completion (`__start_kubectl` is required for kubecolor below)
+# kubectl completion. mise would load it on the first Tab of kubectl, but
+# kubecolor below needs `__start_kubectl` from the start.
 # ref: https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/#enable-shell-autocompletion
 # ref: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_completion/
 if command -v kubectl &>/dev/null; then
@@ -96,12 +97,6 @@ if command -v kubectl &>/dev/null && command -v kubecolor &>/dev/null; then
 	complete -o default -F __start_kubectl k
 fi
 
-# ref: https://mikefarah.gitbook.io/yq/v/v4.x/commands/shell-completion
-if command -v yq &>/dev/null; then
-	yq_completion="$(yq shell-completion bash)"
-	eval "${yq_completion}"
-fi
-
 # Activate zoxide
 if command -v zoxide &>/dev/null; then
 	zoxide_init="$(zoxide init bash --cmd z)"
@@ -109,28 +104,20 @@ if command -v zoxide &>/dev/null; then
 	unset zoxide_init
 fi
 
-# Activated mise loads hk Packslip completions on demand.
+# Activated mise loads tool completions, such as gh, ghr and yq, on the first Tab.
 # Enable completion for mise itself.
 if command -v mise &>/dev/null; then
 	mise_completion="$(mise completion bash)"
 	eval "${mise_completion}"
 fi
 
-# Enable gh completion
-if command -v gh &>/dev/null; then
-	gh_completion="$(gh completion --shell bash)"
-	eval "${gh_completion}"
-fi
-
-# Shared repository navigation; completion remains shell-specific.
+# Shared repository navigation
 if command -v ghr >/dev/null 2>&1; then
 	# A checkout can be updated before bootstrap installs the new shared file.
 	if [[ -r ${HOME}/.config/shell/ghr.sh ]]; then
 		# shellcheck source=unix/home/.config/shell/ghr.sh
 		source "${HOME}/.config/shell/ghr.sh"
 	fi
-	ghr_completion="$(command ghr shell bash --completion)"
-	eval "${ghr_completion}"
 fi
 
 # mise shell_alias completions (`m` → mise, `mx` → mise x)

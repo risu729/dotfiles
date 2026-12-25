@@ -16,10 +16,9 @@ export PATH="${HOME}/.local/bin:/opt/homebrew/bin:${PATH}"
 # with the default dump file instead of the one below.
 if [[ -o interactive ]]; then
 	fpath=(/opt/homebrew/share/zsh/site-functions "${fpath[@]}")
-	autoload -Uz compinit bashcompinit
+	autoload -Uz compinit
 	mkdir -p "${XDG_CACHE_HOME:-${HOME}/.cache}/zsh"
 	compinit -d "${XDG_CACHE_HOME:-${HOME}/.cache}/zsh/zcompdump"
-	bashcompinit
 	zstyle ':completion:*' menu select
 	zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 fi
@@ -44,13 +43,10 @@ HISTSIZE=10000
 SAVEHIST=10000
 setopt HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS SHARE_HISTORY
 
-# Activated mise loads hk Packslip completions on demand.
+# Activated mise loads tool completions, such as gh, ghr and yq, on the first Tab.
 # Other completion scripts register with compdef after compinit.
 if command -v mise >/dev/null 2>&1; then
 	eval "$(mise completion zsh)"
-fi
-if command -v gh >/dev/null 2>&1; then
-	eval "$(gh completion --shell zsh)"
 fi
 # ref: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_completion/
 if command -v kubectl >/dev/null 2>&1; then
@@ -62,16 +58,8 @@ fi
 if command -v kubectl >/dev/null 2>&1 && command -v kubecolor >/dev/null 2>&1; then
 	compdef kubecolor=kubectl
 fi
-# ref: https://mikefarah.gitbook.io/yq/v/v4.x/commands/shell-completion
-if command -v yq >/dev/null 2>&1; then
-	eval "$(yq shell-completion zsh)"
-fi
-# ghr only generates bash completion, which zsh loads through bashcompinit.
-if command -v ghr >/dev/null 2>&1; then
-	eval "$(ghr shell bash --completion)"
-fi
 
-# Shared repository navigation; completion remains shell-specific.
+# Shared repository navigation
 if command -v ghr >/dev/null 2>&1; then
 	# A checkout can be updated before bootstrap installs the new shared file.
 	if [[ -r ${HOME}/.config/shell/ghr.sh ]]; then
