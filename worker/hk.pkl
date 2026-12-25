@@ -1,8 +1,8 @@
 amends
-  "package://github.com/risu729/repo-checks/releases/download/v12.1.0/repo-checks@12.1.0#/presets.pkl"
+  "package://github.com/risu729/repo-checks/releases/download/v12.2.0/repo-checks@12.2.0#/presets.pkl"
 
 import
-  "package://github.com/risu729/repo-checks/releases/download/v12.1.0/repo-checks@12.1.0#/helpers.pkl"
+  "package://github.com/risu729/repo-checks/releases/download/v12.2.0/repo-checks@12.2.0#/helpers.pkl"
 
 local tsc = helpers.pick(new Listing { "tsc" })["tsc"] as Step
 
