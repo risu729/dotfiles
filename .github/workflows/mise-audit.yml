@@ -38,7 +38,7 @@ jobs:
           install: false
           cache: false
       - name: Audit tool versions
-        uses: risu729/repo-checks/.github/actions/mise-audit@v12.0.0
+        uses: risu729/repo-checks/.github/actions/mise-audit@v12.1.0
       - name: Upload to code scanning
         uses: github/codeql-action/upload-sarif@v4.39.7
         with:
