@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       renovate:
-        specifier: 45.49.12
-        version: 45.49.12(supports-color@7.2.0)(typanion@3.14.0)
+        specifier: 45.49.13
+        version: 45.49.13(supports-color@7.2.0)(typanion@3.14.0)
 
 packages:
 
@@ -1874,8 +1874,8 @@ packages:
   remark@15.0.1:
     resolution: {integrity: sha512-Eht5w30ruCXgFmxVUSlNWQ9iiimq07URKeFS3hNc8cUWy1llX4KDWfyEDZRycMc+znsN9Ux5/tJ/BFdgdOwA3A==}
 
-  renovate@45.49.12:
-    resolution: {integrity: sha512-KNja0dWq2sX4DU55My4hX2vsYhSpe38Lxh/BMAJps2KEKWS5XkLFnd/9H1UsWqZ9DyfRQEM/9BIlgHfjpWN6XQ==}
+  renovate@45.49.13:
+    resolution: {integrity: sha512-ivLS5kKzY7dHcfCDhsHybsP5thPdZ+p4OxZ1AJ4iwjU+5gxK36Lap7NR+bIn+NQU8YIJQqXVIUR2RNqJn2a3Iw==}
     engines: {node: ^24.22.3 || ^26.13.1, pnpm: ^11.0.0}
     hasBin: true
 
@@ -1923,8 +1923,8 @@ packages:
     resolution: {integrity: sha512-b3rppTKm9T+PsVCBEOUR46GWI7fdOs00VKZ1+9c1EWDaDMvjQc6tUwuFyIprgGgTcWoVHSKrU8H31ZHA2e0RHA==}
     engines: {node: '>=10'}
 
-  sax@1.8.0:
-    resolution: {integrity: sha512-f92gKc12rBI6yXlvk3mBZph6DgEbgLexxFXoRJl5zBiG9KtP3vb3PW3NCVoMkZ7mAlxJbWTjW1hsdCHnE4XU4A==}
+  sax@1.8.1:
+    resolution: {integrity: sha512-eeTfYeNqx5qwVmnVcjreqzKR0tI7o/eTIKSEUjD3Wwje1jnjM0tJSvt4uCgn3HuXbBe7gC58sGhMklF6uCSOpQ==}
     engines: {node: '>=11.0.0'}
 
   semver-compare@1.0.0:
@@ -4530,7 +4530,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  renovate@45.49.12(supports-color@7.2.0)(typanion@3.14.0):
+  renovate@45.49.13(supports-color@7.2.0)(typanion@3.14.0):
     dependencies:
       '@aws-sdk/client-codecommit': 3.1176.0
       '@aws-sdk/client-ec2': 3.1176.0
@@ -4636,7 +4636,7 @@ snapshots:
       remark-gfm: 4.0.1(supports-color@7.2.0)
       remark-github: 12.0.0
       safe-stable-stringify: 2.5.0
-      sax: 1.8.0
+      sax: 1.8.1
       semver: 7.8.6
       semver-stable: 3.0.0
       semver-utils: 1.1.4
@@ -4709,7 +4709,7 @@ snapshots:
 
   safe-stable-stringify@2.5.0: {}
 
-  sax@1.8.0: {}
+  sax@1.8.1: {}
 
   semver-compare@1.0.0: {}
 
@@ -4989,7 +4989,7 @@ snapshots:
 
   xmldoc@3.0.0:
     dependencies:
-      sax: 1.8.0
+      sax: 1.8.1
 
   xtend@4.0.2: {}
 
