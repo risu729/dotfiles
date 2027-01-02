@@ -1,0 +1,109 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      tsrs:
+        specifier: 7.1.2
+        version: 7.1.2
+
+packages:
+
+  '@tsrs/darwin-arm64@7.1.2':
+    resolution: {integrity: sha512-1njXPZcyRDs/7sLqUypT4WFFC3EhA46OwPE6eVM0ygdiCr3dK4meBfXplmAp9M28CHNF+6eBseSngX8cWLQZoQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@tsrs/darwin-x64@7.1.2':
+    resolution: {integrity: sha512-x4/K/ZuiJuiPdnMvFjZTWULrbtmE8+n4O8T/G3OtwaocOKJf+ILkD1J6H/+pjUrccdD8Le9jyT4uBDNOVOsfkw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@tsrs/linux-arm64-gnu@7.1.2':
+    resolution: {integrity: sha512-iXZ6NwjHJP/tJsIqwuzJihdUrFpHbvL0k4ai0sEeJkRLMMAK0g19vqUlEiGDyd+ppqEGDyn4xH10Dc9Gq0fs7w==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@tsrs/linux-arm64-musl@7.1.2':
+    resolution: {integrity: sha512-mRgSntq7JuxZOp/EAIDKmf4HyUd8mkpYf7mzLWB8kMt8uPku4HXuTlUMikzEpessLdngyPk4/T1tTUkmciZjng==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@tsrs/linux-x64-gnu@7.1.2':
+    resolution: {integrity: sha512-J+k6dGGIWMjH1IjfhYzKYkU4o5A5daRT19K4+MZxm8dTDDOPOyIbU4klnDhQFAnVS9xEyTFKrdILhSQL2yfrmg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@tsrs/linux-x64-musl@7.1.2':
+    resolution: {integrity: sha512-asoypyd3H5+IpS75ijOEzk8x34E59emN9mac+RE520vxCsYfIXB61TaLKEpfKOXM+WM4ZgIzif8qIzbo0yIv/A==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@tsrs/win32-arm64@7.1.2':
+    resolution: {integrity: sha512-ad7BgBeb6AwFoMopdypytJRqgZWZhQ5NwIPwXrBMR37utdC8kMyguVOKa7s7I5lRrfMBK/+Tv0pW/RK+UrnvzQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@tsrs/win32-x64@7.1.2':
+    resolution: {integrity: sha512-A9Bttjj/wrXTaZoYsL4J9sCyHFRIjHXnVwtovB/xS9WzJ+RpeHYiJwy9ZiCADmc0UC03WsTeYS3bZqmqBvlJfw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [win32]
+
+  tsrs@7.1.2:
+    resolution: {integrity: sha512-RnZ/vZfYyLKB73T+XjI2NjOQB/rpAsuBPO3sJNrqPJ1rFtPSoyND/nBSqPhx4nBJx4SYNE4qO3KUeU6Xc3x+1g==}
+    engines: {node: '>=16.20.0'}
+    hasBin: true
+
+snapshots:
+
+  '@tsrs/darwin-arm64@7.1.2':
+    optional: true
+
+  '@tsrs/darwin-x64@7.1.2':
+    optional: true
+
+  '@tsrs/linux-arm64-gnu@7.1.2':
+    optional: true
+
+  '@tsrs/linux-arm64-musl@7.1.2':
+    optional: true
+
+  '@tsrs/linux-x64-gnu@7.1.2':
+    optional: true
+
+  '@tsrs/linux-x64-musl@7.1.2':
+    optional: true
+
+  '@tsrs/win32-arm64@7.1.2':
+    optional: true
+
+  '@tsrs/win32-x64@7.1.2':
+    optional: true
+
+  tsrs@7.1.2:
+    optionalDependencies:
+      '@tsrs/darwin-arm64': 7.1.2
+      '@tsrs/darwin-x64': 7.1.2
+      '@tsrs/linux-arm64-gnu': 7.1.2
+      '@tsrs/linux-arm64-musl': 7.1.2
+      '@tsrs/linux-x64-gnu': 7.1.2
+      '@tsrs/linux-x64-musl': 7.1.2
+      '@tsrs/win32-arm64': 7.1.2
+      '@tsrs/win32-x64': 7.1.2

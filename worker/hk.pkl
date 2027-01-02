@@ -1,29 +1,29 @@
 amends
-  "package://github.com/risu729/repo-checks/releases/download/v12.2.0/repo-checks@12.2.0#/presets.pkl"
+  "package://github.com/risu729/repo-checks/releases/download/v13.0.0/repo-checks@13.0.0#/presets.pkl"
 
 import
-  "package://github.com/risu729/repo-checks/releases/download/v12.2.0/repo-checks@12.2.0#/helpers.pkl"
+  "package://github.com/risu729/repo-checks/releases/download/v13.0.0/repo-checks@13.0.0#/helpers.pkl"
 
-local tsc = helpers.pick(new Listing { "tsc" })["tsc"] as Step
+local tsrs = helpers.pick(new Listing { "tsrs" })["tsrs"] as Step
 
 steps = new Mapping<String, Step | Group> {
   ["generate-types"] = new Step {
     check = "aube exec --no-install -- cf workers types"
     hide = true
   }
-  ["tsc:base"] = (tsc) {
+  ["tsrs:base"] = (tsrs) {
     // The subproject fixes the working directory, so each check can target its config directly.
     workspace_indicator = null
-    check = "tsc --noEmit -p tsconfig.base.json"
+    check = "tsrs --noEmit -p tsconfig.base.json"
   }
-  ["tsc:src"] = (tsc) {
+  ["tsrs:src"] = (tsrs) {
     workspace_indicator = null
     depends = List("generate-types")
-    check = "tsc --noEmit -p tsconfig.src.json"
+    check = "tsrs --noEmit -p tsconfig.src.json"
   }
-  ["tsc:test"] = (tsc) {
+  ["tsrs:test"] = (tsrs) {
     workspace_indicator = null
     depends = List("generate-types")
-    check = "tsc --noEmit -p tsconfig.test.json"
+    check = "tsrs --noEmit -p tsconfig.test.json"
   }
 }
