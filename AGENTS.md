@@ -150,6 +150,8 @@ by hand on a disposable Windows 11 machine when they change:
   runner), and starting without administrator rights
 - installing the applications of `win/mise.toml` (Logi Options+ fails on Windows
   Server; `tests/windows-winget-smoke.ps1` installs only Microsoft Edit)
+- applying the PowerToys settings from the elevated installer (the runner has no
+  UAC; `tests/windows-powertoys.ps1` applies them as a standard user)
 - signing in to GitHub (`unix/setup-git.ts`)
 
 To inspect an existing installation without reinstalling, use

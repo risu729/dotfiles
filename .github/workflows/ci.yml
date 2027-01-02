@@ -188,6 +188,8 @@ jobs:
       - name: Test real WinGet with Microsoft.Edit (PowerShell 7)
         shell: pwsh
         run: ./tests/windows-winget-smoke.ps1
+      - name: Test settings with a real PowerToys
+        run: ./tests/windows-powertoys.ps1
   test-windows-wsl:
     needs: changes
     # Informational for the merge and the deployment: it depends on WSL

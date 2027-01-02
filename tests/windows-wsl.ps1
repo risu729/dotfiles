@@ -53,6 +53,14 @@ function Install-WindowsPackage {
     $visitedPaths.Add($DotfilesPath)
 }
 
+# tests/windows-powertoys.ps1 covers the settings with a real PowerToys.
+function Invoke-PowerToysSetup {
+    param([string]$DotfilesPath)
+    if (-not (Test-Path -LiteralPath "$DotfilesPath\win\powertoys.ps1")) {
+        throw "Windows cannot read the PowerToys settings in WSL: $DotfilesPath"
+    }
+}
+
 # It signs in to GitHub with a browser.
 function Invoke-GitSetupInWsl {
     param([string]$RepoName)

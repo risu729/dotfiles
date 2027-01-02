@@ -24,8 +24,8 @@ development tools, or modify the user's mise configuration. The config's
 version pinned in the workflow.
 
 The full Windows installer invokes `Apply -BootstrapMise` after WSL setup and
-still configures the PowerToys backup path, persists WSLENV, and removes desktop
-shortcuts. Standalone package commands do not remove shortcuts.
+applies the [PowerToys settings](#powertoys-settings), persists WSLENV, and
+removes desktop shortcuts. Standalone package commands do not remove shortcuts.
 
 ## After Installing
 
@@ -42,16 +42,14 @@ order. Apps from `mise.toml` that are not listed need no setup.
    `~/.ghr/github.com/risu729/dotfiles/unix/setup-git.ts` in WSL. Check signing
    with a test commit, then [clone the private repositories](../README.md#wsl2)
    that the installer skipped.
-4. **PowerToys**: restore the backup under **General > Back up & restore**. The
-   installer has already set the directory.
-5. **Cloudflare WARP**: finish the first run and sign in to the Zero Trust
+4. **Cloudflare WARP**: finish the first run and sign in to the Zero Trust
    organization.
-6. **Google Drive**: sign in and choose what to sync.
-7. **Visual Studio Code Insiders**: sign in and turn on Settings Sync.
-8. **Claude** and **ChatGPT**: sign in. For ChatGPT, also apply the
+5. **Google Drive**: sign in and choose what to sync.
+6. **Visual Studio Code Insiders**: sign in and turn on Settings Sync.
+7. **Claude** and **ChatGPT**: sign in. For ChatGPT, also apply the
    [Codex setting](../README.md#windows-11).
-9. **Discord Canary**, **Zoom** and **Termius**: sign in.
-10. **Logi Options+**: connect the devices and check their settings.
+8. **Discord Canary**, **Zoom** and **Termius**: sign in.
+9. **Logi Options+**: connect the devices and check their settings.
 
 Install the apps that WinGet does not cover from the
 [main README](../README.md#windows-11).
@@ -176,6 +174,54 @@ record it here. Document a named upgrade command only after verifying that
 managed upgrades are appropriate. If the app needs a sign-in or first-run setup,
 add it to [After Installing](#after-installing); remove its entry with the app.
 
+## PowerToys Settings
+
+[`powertoys.json`](powertoys.json) holds the PowerToys settings, and
+[`powertoys.ps1`](powertoys.ps1) applies them: it closes PowerToys, writes the
+settings and starts PowerToys again. The installer runs it. To apply a change,
+run it in PowerShell **without administrator rights**:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\win\powertoys.ps1
+```
+
+Change a setting in `powertoys.json`, not only in the PowerToys window: the next
+run replaces it. Each part of the file is applied in its own way:
+
+- `settings`: `PowerToys.DSC.exe set --resource settings`, by module. It
+  replaces the whole module, so a value that is not listed returns to the
+  default of PowerToys. `{}` therefore resets a module.
+- `profile`: `PowerToys.DSC.exe set --resource profile`, the remappings of
+  Keyboard Manager. [Its documentation][s26] lists the key names.
+- `files`: written as they are to `%LOCALAPPDATA%\Microsoft\PowerToys`.
+  `PowerToys.DSC.exe` does not support the File Explorer add-ons and the preview
+  settings of Peek. For PowerRename it writes a [file][s27] that PowerRename
+  does [not read][s28]. Move a part to `settings` once PowerToys supports it.
+
+The file lists only values that differ from the defaults, with two exceptions.
+`enabled` lists every module, because PowerToys has changed those defaults
+between versions and updates itself. `power-rename-settings.json` lists every
+value, because the PowerToys window reads a missing one as off.
+
+Choices that the file cannot explain (risu, 2026-11-21 to 2026-11-29):
+
+- `enable_warnings_elevated_apps` is off because Always On Top otherwise shows a
+  notification whenever Task Manager or another elevated window opens.
+- An empty shortcut (`{ "value": {} }`) is disabled.
+- `CapsLock` sends Alt+Kanji (`VK25`), which toggles the IME. `Win+Shift+F23` is
+  the Copilot key.
+- Image Resizer has no Phone size. The names of the sizes are Japanese because
+  they become part of the names of resized files.
+- `svg-previewer-background-color-mode` 2 is the checkered background.
+- PowerDisplay stays on until [#4810][s29] decides on it.
+
+Not managed: the state of Awake, which PowerToys stores with its settings, and
+File Locksmith, which uses only defaults.
+
+CI applies the file to the PowerToys version that WinGet installs and reads
+every value back, since PowerToys ignores unknown settings without an error. It
+warns about modules that `enabled` does not list yet.
+
 ## WinGet Source Selection and Troubleshooting
 
 Unlike the old JSON import, mise 2026.12.6 does **not** pass `--source winget`.
@@ -249,3 +295,7 @@ logs outside the checkout and delete them when no longer needed.
 [s23]: https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows
 [s24]: https://developers.openai.com/docs/enterprise/windows-deployment
 [s25]: https://mise.jdx.dev/installing-mise.html#windows-script
+[s26]: https://github.com/microsoft/PowerToys/blob/v0.103.3622/doc/dsc/profile-resource.md#key-names
+[s27]: https://github.com/microsoft/PowerToys/blob/v0.103.3622/src/dsc/v3/PowerToys.DSC/Models/FunctionData/SettingsFunctionData%601.cs#L94
+[s28]: https://github.com/microsoft/PowerToys/blob/v0.103.3622/src/modules/powerrename/lib/Settings.cpp#L16
+[s29]: https://github.com/risu729/dotfiles/issues/4810
