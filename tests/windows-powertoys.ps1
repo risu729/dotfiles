@@ -171,7 +171,11 @@ foreach ($file in $configuration.files.PSObject.Properties) {
     }
 }
 $result = Read-Json -Path "$shared\profile.result.json"
-Assert-Setting -Actual $result.profile -Expected $configuration.profile -Name 'profile'
+# PowerToys sorts the remaps by key code, so their order is not compared.
+foreach ($remap in 'keys', 'shortcuts') {
+    Assert-Setting -Actual @($result.profile.$remap | Sort-Object -Property from) `
+        -Expected @($configuration.profile.$remap | Sort-Object -Property from) -Name "profile.$remap"
+}
 
 # An empty shortcut must not fall back to the default one.
 $properties = (Read-Json -Path "$data\AlwaysOnTop\settings.json").properties
