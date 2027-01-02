@@ -601,7 +601,8 @@ function Invoke-PowerToysSetup {
         Invoke-UnelevatedScript -Path (Join-Path $directory 'powertoys.ps1')
     }
     finally {
-        Remove-Item -LiteralPath $directory -Recurse -Force
+        # A leftover copy must not hide why the script failed.
+        Remove-Item -LiteralPath $directory -Recurse -Force -ErrorAction SilentlyContinue
     }
     Write-Information 'PowerToys settings applied successfully.'
 }
@@ -646,6 +647,7 @@ function Invoke-UnelevatedScript {
         $pending = @(0x41301, 0x41303, 0x41325)
         do {
             if ([DateTime]::UtcNow -gt $deadline) {
+                Stop-ScheduledTask -TaskName $task.TaskName
                 throw "The script did not finish within $TimeoutSeconds seconds: $Path"
             }
             Start-Sleep -Milliseconds 500

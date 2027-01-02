@@ -198,10 +198,12 @@ run replaces it. Each part of the file is applied in its own way:
   settings of Peek. For PowerRename it writes a [file][s27] that PowerRename
   does [not read][s28]. Move a part to `settings` once PowerToys supports it.
 
-The file lists only values that differ from the defaults, with two exceptions.
+The file lists only values that differ from the defaults, with three exceptions.
 `enabled` lists every module, because PowerToys has changed those defaults
 between versions and updates itself. `power-rename-settings.json` lists every
-value, because the PowerToys window reads a missing one as off.
+value, because the PowerToys window reads a missing one as off. The File
+Explorer add-ons list every previewer and thumbnail, because PowerToys
+leaves a missing one as it was.
 
 Choices that the file cannot explain (risu, 2026-11-21 to 2026-11-29):
 
@@ -216,10 +218,12 @@ Choices that the file cannot explain (risu, 2026-11-21 to 2026-11-29):
 - PowerDisplay stays on until [#4810][s29] decides on it.
 
 Not managed: the state of Awake, which PowerToys stores with its settings, and
-File Locksmith, which uses only defaults.
+File Locksmith, which uses only defaults. Image Resizer stores its last choices
+and the custom size with its settings, so each run resets them.
 
-CI applies the file to the PowerToys version that WinGet installs and reads
-every value back, since PowerToys ignores unknown settings without an error. It
+CI applies the file to the PowerToys version that WinGet installs. PowerToys
+ignores unknown settings without an error, so CI reads the `settings` and the
+`profile` back and looks for the names in `files` in PowerToys' library. It
 warns about modules that `enabled` does not list yet.
 
 ## WinGet Source Selection and Troubleshooting

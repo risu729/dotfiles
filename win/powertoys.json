@@ -88,13 +88,24 @@
   "files": {
     "File Explorer/settings.json": {
       "properties": {
+        "svg-previewer-toggle-setting": { "value": true },
         "svg-previewer-background-color-mode": { "value": 2 },
+        "svg-thumbnail-toggle-setting": { "value": true },
+        "md-previewer-toggle-setting": { "value": true },
         "md-previewer-local-images-setting": { "value": true },
+        "monaco-previewer-toggle-setting": { "value": true },
         "monaco-previewer-toggle-try-format": { "value": true },
         "monaco-previewer-max-file-size": { "value": 10240 },
         "monaco-previewer-minimap": { "value": true },
         "pdf-previewer-toggle-setting": { "value": true },
-        "pdf-thumbnail-toggle-setting": { "value": true }
+        "pdf-thumbnail-toggle-setting": { "value": true },
+        "gcode-previewer-toggle-setting": { "value": true },
+        "gcode-thumbnail-toggle-setting": { "value": true },
+        "bgcode-previewer-toggle-setting": { "value": true },
+        "bgcode-thumbnail-toggle-setting": { "value": true },
+        "qoi-previewer-toggle-setting": { "value": true },
+        "qoi-thumbnail-toggle-setting": { "value": true },
+        "stl-thumbnail-toggle-setting": { "value": true }
       },
       "name": "File Explorer",
       "version": "1"

@@ -126,7 +126,6 @@ foreach ($module in $configuration.settings.PSObject.Properties.Name) {
 }
 & "$Directory\PowerToys.DSC.exe" get --resource profile --module KeyboardManager |
     Set-Content -LiteralPath "$PSScriptRoot\profile.result.json" -Encoding UTF8
-Copy-Item -LiteralPath "$env:LOCALAPPDATA\Microsoft\PowerToys" -Destination "$PSScriptRoot\PowerToys" -Recurse
 '@
 
 $name = 'dotfiles-test'
@@ -150,19 +149,32 @@ if (-not $finished -or $process.ExitCode -ne 0) {
 }
 
 $configuration = Read-Json -Path "$repo\win\powertoys.json"
+$data = "$env:SystemDrive\Users\$name\AppData\Local\Microsoft\PowerToys"
+# Nothing reads the copied files back, so look for the name of each setting in
+# the library that reads them.
+$library = [IO.File]::ReadAllText("$directory\PowerToys.Settings.UI.Lib.dll", [Text.Encoding]::GetEncoding(28591))
 foreach ($module in $configuration.settings.PSObject.Properties) {
     $result = Read-Json -Path "$shared\$($module.Name).result.json"
     Assert-Setting -Actual $result.settings -Expected $module.Value -Name $module.Name
 }
 foreach ($file in $configuration.files.PSObject.Properties) {
-    $result = Read-Json -Path "$shared\PowerToys\$($file.Name)"
+    $result = Read-Json -Path "$data\$($file.Name)"
     Assert-Setting -Actual $result -Expected $file.Value -Name $file.Name
+    $settings = $file.Value
+    if ($null -ne $settings.PSObject.Properties['properties']) {
+        $settings = $settings.properties
+    }
+    foreach ($setting in $settings.PSObject.Properties.Name) {
+        if (-not $library.Contains($setting)) {
+            throw "PowerToys does not know the setting: $($file.Name) $setting"
+        }
+    }
 }
 $result = Read-Json -Path "$shared\profile.result.json"
 Assert-Setting -Actual $result.profile -Expected $configuration.profile -Name 'profile'
 
 # An empty shortcut must not fall back to the default one.
-$properties = (Read-Json -Path "$shared\PowerToys\AlwaysOnTop\settings.json").properties
+$properties = (Read-Json -Path "$data\AlwaysOnTop\settings.json").properties
 foreach ($shortcut in 'increase-opacity-hotkey', 'decrease-opacity-hotkey') {
     if ($properties.$shortcut.value.code -ne 0) {
         throw "AlwaysOnTop still has the shortcut: $shortcut"

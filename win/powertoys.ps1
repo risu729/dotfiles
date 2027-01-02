@@ -3,7 +3,7 @@
     Applies the PowerToys settings of powertoys.json.
 
     .NOTES
-    Compatible with Windows PowerShell 5.1 and PowerShell 7. Run it without
+    Written for Windows PowerShell 5.1, which every machine has. Run it without
     administrator rights: PowerToys refuses Keyboard Manager remappings from an
     elevated process, and PowerToys itself must not start elevated.
     README.md explains the format of powertoys.json.
@@ -64,13 +64,21 @@ function Invoke-WhilePowerToysIsClosed {
             Where-Object { "$($_.Path)".StartsWith("$Directory\", [StringComparison]::OrdinalIgnoreCase) } |
             Stop-Process -Force -ErrorAction SilentlyContinue
         $created = $false
-        $mutex = New-Object -TypeName System.Threading.Mutex -ArgumentList @(
-            $true, 'Local\PowerToys_Runner_MSI_InstanceMutex', ([ref]$created)
-        )
-        if ($created) {
-            break
+        try {
+            $mutex = New-Object -TypeName System.Threading.Mutex -ArgumentList @(
+                $true, 'Local\PowerToys_Runner_MSI_InstanceMutex', ([ref]$created)
+            )
+            if ($created) {
+                break
+            }
+            $mutex.Dispose()
         }
-        $mutex.Dispose()
+        catch {
+            # The mutex of an elevated PowerToys denies access.
+            if ($_.Exception.GetBaseException() -isnot [UnauthorizedAccessException]) {
+                throw
+            }
+        }
         if ([DateTime]::UtcNow -gt $deadline) {
             throw 'PowerToys is still running. If it runs as administrator, exit it from its tray icon.'
         }
