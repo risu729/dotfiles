@@ -528,10 +528,10 @@ trust_policy_excludes = '["@yarnpkg/libzip@3.2.2"]'
 [tools."npm:renovate".provenance]
 repository = "github.com/renovatebot/renovate"
 
-[[tools."npm:typescript"]]
+[[tools."npm:tsrs"]]
 version = "7.1.2"
-aube = { path = ".mise/locks/npm-typescript/7.1.2", digest = "sha256:0b55d5da4fc13e60abde9157379855fd7f019bc1e00b5efe783bbf1bd64dd964" }
-backend = "npm:typescript"
+aube = { path = ".mise/locks/npm-tsrs/7.1.2", digest = "sha256:9ddcb5c7c8dfc5b533287d87603231fa837a8bc7f63c2e019bce8a39d2c0486f" }
+backend = "npm:tsrs"
 specifiers = ["7.1.2"]
 
 [[tools.oxlint]]

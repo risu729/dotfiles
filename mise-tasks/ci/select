@@ -14,7 +14,7 @@ lint_tools=(
 	hadolint
 	hk
 	npm:renovate
-	npm:typescript
+	npm:tsrs
 	oxlint
 	pkl
 	powershell
@@ -31,7 +31,7 @@ select_checks() {
 		# Inputs of jobs that always run (Lint, Bats) or of other workflows.
 		hk.pkl | worker/hk.pkl | tombi.toml | .oxfmtrc.json | .oxlintrc.json) ;;
 		.github/renovate.json5 | .github/arbitre.yaml | github/rulesets.json) ;;
-		.mise/locks/npm-renovate/* | .mise/locks/npm-typescript/*) ;;
+		.mise/locks/npm-renovate/* | .mise/locks/npm-tsrs/*) ;;
 		# main drops an actions.lock whose changes do not concern ci.yml.
 		.github/workflows/ci.yml | .github/workflows/actions.lock)
 			linux=true
