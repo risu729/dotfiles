@@ -273,7 +273,7 @@ Remove-Item -Path 'Function:\Test-Path', 'Function:\New-Item', 'Function:\Set-It
 $steps = @(
     'Test-MinimumWindowsVersion', 'Invoke-ElevatedScript', 'Install-Wsl', 'Test-WslRestartRequired',
     'Update-Wsl', 'Install-WslDistribution', 'Invoke-WslSetupScript', 'Invoke-WSLCommand', 'Install-WindowsPackage',
-    'Set-PowerToysBackupDirectory', 'Set-WSLENV', 'Invoke-GitSetupInWsl'
+    'Set-PowerToysBackupDirectory', 'Invoke-PowerToysSetup', 'Set-WSLENV', 'Invoke-GitSetupInWsl'
 )
 $failAtStep = ''
 $replies = @{ 'Test-WslRestartRequired' = $false; 'Invoke-WSLCommand' = '\\wsl.localhost\Fixture\dotfiles' }
@@ -303,10 +303,10 @@ Assert-Argument -Actual $calls[7] -Expected @(
 Assert-Argument -Actual $calls[1] -Expected @('Invoke-ElevatedScript', '-ScriptOrigin', $origin, '-GitRef', 'fix/a-b')
 Assert-Argument -Actual $calls[5] -Expected @('Install-WslDistribution', '-Distribution', 'Fixture Distro', '-Username', 'fixture-user')
 Assert-Argument -Actual $calls[6] -Expected @('Invoke-WslSetupScript', '-ScriptOrigin', $origin, '-GitRef', 'fix/a-b')
-foreach ($index in 8, 9) {
+foreach ($index in 8, 9, 10) {
     Assert-Argument -Actual $calls[$index] -Expected @($steps[$index], '-DotfilesPath', $replies['Invoke-WSLCommand'])
 }
-Assert-Argument -Actual $calls[11] -Expected @('Invoke-GitSetupInWsl', '-RepoName', 'owner/repo')
+Assert-Argument -Actual $calls[12] -Expected @('Invoke-GitSetupInWsl', '-RepoName', 'owner/repo')
 
 # A pending restart ends this run before anything needs a distribution.
 $replies['Test-WslRestartRequired'] = $true

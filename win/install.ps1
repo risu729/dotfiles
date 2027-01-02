@@ -576,6 +576,100 @@ function Set-PowerToysBackupDirectory {
 
 <#
     .SYNOPSIS
+    Applies the PowerToys settings of this repository without administrator rights.
+
+    .NOTES
+    Requires access to the WSL filesystem via \\wsl.localhost.
+    PowerToys refuses Keyboard Manager remappings from an elevated process, and
+    only a scheduled task can leave the elevation of this script.
+#>
+function Invoke-PowerToysSetup {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        # The path to the dotfiles repository on the WSL filesystem starting with `\\wsl.localhost`.
+        [string]$DotfilesPath
+    )
+
+    # The task reads local copies: it does not need WSL then.
+    $directory = Join-Path ([System.IO.Path]::GetTempPath()) "dotfiles-powertoys-$([guid]::NewGuid())"
+    $null = New-Item -ItemType Directory -Path $directory
+    try {
+        foreach ($name in @('powertoys.ps1', 'powertoys.json')) {
+            Copy-Item -LiteralPath "$DotfilesPath\win\$name" -Destination $directory
+        }
+        Invoke-UnelevatedScript -Path (Join-Path $directory 'powertoys.ps1')
+    }
+    finally {
+        # A leftover copy must not hide why the script failed.
+        Remove-Item -LiteralPath $directory -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    Write-Information 'PowerToys settings applied successfully.'
+}
+
+<#
+    .SYNOPSIS
+    Runs a local PowerShell script as the current user without administrator rights.
+
+    .NOTES
+    Writes the output of the script next to it, and throws when the script fails.
+#>
+function Invoke-UnelevatedScript {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        # The path to the script on a local drive.
+        [string]$Path,
+
+        [Parameter(Mandatory = $false)]
+        [int]$TimeoutSeconds = 300
+    )
+
+    $log = "$Path.log"
+    # cmd also records the error that ends the script.
+    $command = "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$Path`" > `"$log`" 2>&1"
+    $task = @{
+        TaskName = "dotfiles-$([guid]::NewGuid())"
+        Action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/d /c `"$command`""
+        Principal = New-ScheduledTaskPrincipal `
+            -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) `
+            -LogonType Interactive `
+            -RunLevel Limited
+        # By default, tasks wait for AC power. Their low priority would also pass
+        # on to every application that the script starts.
+        Settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Priority 4
+    }
+    $null = Register-ScheduledTask @task
+    try {
+        Start-ScheduledTask -TaskName $task.TaskName
+        $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
+        # SCHED_S_TASK_RUNNING, SCHED_S_TASK_HAS_NOT_RUN and SCHED_S_TASK_QUEUED
+        $pending = @(0x41301, 0x41303, 0x41325)
+        do {
+            if ([DateTime]::UtcNow -gt $deadline) {
+                Stop-ScheduledTask -TaskName $task.TaskName
+                throw "The script did not finish within $TimeoutSeconds seconds: $Path"
+            }
+            Start-Sleep -Milliseconds 500
+            $result = (Get-ScheduledTaskInfo -TaskName $task.TaskName).LastTaskResult
+        } while ($pending -contains $result)
+    }
+    finally {
+        Unregister-ScheduledTask -TaskName $task.TaskName -Confirm:$false
+    }
+
+    $output = ''
+    if (Test-Path -LiteralPath $log) {
+        $output = Get-Content -LiteralPath $log -Raw
+    }
+    if ($result -ne 0) {
+        throw "The script failed (exit $result): $Path`n$output"
+    }
+    Write-Information "$output"
+}
+
+<#
+    .SYNOPSIS
     Sets the WSLENV environment variable to share environment variables between Windows and WSL.
 #>
 function Set-WSLENV {
@@ -661,6 +755,8 @@ function Invoke-Installer {
     Install-WindowsPackage -DotfilesPath $dotfilesPath
 
     Set-PowerToysBackupDirectory -DotfilesPath $dotfilesPath
+
+    Invoke-PowerToysSetup -DotfilesPath $dotfilesPath
 
     Set-WSLENV
 

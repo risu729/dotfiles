@@ -1,0 +1,127 @@
+{
+  "settings": {
+    "App": {
+      "startup": true,
+      "enable_warnings_elevated_apps": false,
+      "enable_quick_access": false,
+      "include_prerelease_updates": true,
+      "show_whats_new_after_updates": false,
+      "enabled": {
+        "AdvancedPaste": false,
+        "AltWindowCycle": false,
+        "AlwaysOnTop": true,
+        "AutoHideCursor": false,
+        "Awake": true,
+        "CmdNotFound": false,
+        "CmdPal": false,
+        "ColorPicker": false,
+        "CropAndLock": false,
+        "CursorWrap": false,
+        "EnvironmentVariables": false,
+        "FancyZones": false,
+        "File Explorer Preview": true,
+        "File Locksmith": true,
+        "FindMyMouse": true,
+        "GrabAndMove": false,
+        "Hosts": false,
+        "Image Resizer": true,
+        "Keyboard Manager": true,
+        "LightSwitch": false,
+        "Measure Tool": false,
+        "MouseButtonLock": false,
+        "MouseHighlighter": false,
+        "MouseJump": false,
+        "MousePointerCrosshairs": false,
+        "MouseWithoutBorders": false,
+        "NewPlus": false,
+        "Peek": true,
+        "PowerDisplay": true,
+        "PowerRename": true,
+        "PowerToys Run": false,
+        "QuickAccent": false,
+        "RegistryPreview": true,
+        "Shortcut Guide": false,
+        "TextExtractor": false,
+        "Workspaces": false,
+        "ZoomIt": false
+      }
+    },
+    "AlwaysOnTop": {
+      "properties": {
+        "show-in-system-menu": { "value": true },
+        "increase-opacity-hotkey": { "value": {} },
+        "decrease-opacity-hotkey": { "value": {} }
+      }
+    },
+    "FindMyMouse": {},
+    "ImageResizer": {
+      "properties": {
+        "imageresizer_keepDateModified": { "value": true },
+        "imageresizer_sizes": {
+          "value": [
+            { "Id": 0, "name": "小", "width": 854, "height": 480 },
+            { "Id": 1, "name": "中", "width": 1366, "height": 768 },
+            { "Id": 2, "name": "大", "width": 1920, "height": 1080 }
+          ]
+        }
+      }
+    },
+    "Peek": {
+      "properties": {
+        "CloseAfterLosingFocus": { "value": true }
+      }
+    },
+    "RegistryPreview": {
+      "properties": {
+        "default_reg_app": true
+      }
+    }
+  },
+  "profile": {
+    "keys": [
+      { "from": "Insert", "to": "PrintScreen" },
+      { "from": "NumLock", "to": "Disable" },
+      { "from": "CapsLock", "to": "LAlt+VK25" }
+    ],
+    "shortcuts": [{ "from": "LWin+LShift+F23", "openUri": "https://chatgpt.com/" }]
+  },
+  "files": {
+    "File Explorer/settings.json": {
+      "properties": {
+        "svg-previewer-toggle-setting": { "value": true },
+        "svg-previewer-background-color-mode": { "value": 2 },
+        "svg-thumbnail-toggle-setting": { "value": true },
+        "md-previewer-toggle-setting": { "value": true },
+        "md-previewer-local-images-setting": { "value": true },
+        "monaco-previewer-toggle-setting": { "value": true },
+        "monaco-previewer-toggle-try-format": { "value": true },
+        "monaco-previewer-max-file-size": { "value": 10240 },
+        "monaco-previewer-minimap": { "value": true },
+        "pdf-previewer-toggle-setting": { "value": true },
+        "pdf-thumbnail-toggle-setting": { "value": true },
+        "gcode-previewer-toggle-setting": { "value": true },
+        "gcode-thumbnail-toggle-setting": { "value": true },
+        "bgcode-previewer-toggle-setting": { "value": true },
+        "bgcode-thumbnail-toggle-setting": { "value": true },
+        "qoi-previewer-toggle-setting": { "value": true },
+        "qoi-thumbnail-toggle-setting": { "value": true },
+        "stl-thumbnail-toggle-setting": { "value": true }
+      },
+      "name": "File Explorer",
+      "version": "1"
+    },
+    "Peek/preview-settings.json": {
+      "SourceCodeWrapText": { "value": true },
+      "SourceCodeTryFormat": { "value": true },
+      "SourceCodeMinimap": { "value": true }
+    },
+    "PowerRename/power-rename-settings.json": {
+      "ShowIcon": true,
+      "ExtendedContextMenuOnly": false,
+      "PersistState": true,
+      "MRUEnabled": true,
+      "MaxMRUSize": 10,
+      "UseBoostLib": true
+    }
+  }
+}
